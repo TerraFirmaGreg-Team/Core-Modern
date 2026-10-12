@@ -9,7 +9,6 @@ import com.gregtechceu.gtceu.api.registry.GTRegistries;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -29,8 +28,9 @@ import dev.emi.emi.registry.EmiTags;
 import lombok.Getter;
 
 import su.terrafirmagreg.core.TFGCore;
+import su.terrafirmagreg.core.compat.emi.widgets.OreVeinGraphWidget;
 
-@SuppressWarnings("NoTranslation")
+@SuppressWarnings({ "NoTranslation", "UnnecessaryLocalVariable"})
 public class OreVeinInfoRecipe implements EmiRecipe {
     public record WeightedBlock(String ore, int weightPercent) {
     }
@@ -38,13 +38,18 @@ public class OreVeinInfoRecipe implements EmiRecipe {
     public record WeightedItem(Item ore, int weightPercent) {
     }
 
+    private static final int WIDTH = 200;
+    private static final int HEIGHT = 300;
+    private static final int OFFSET = 6;
+
     private final String ID;
     @Nullable
     private final String[] emiInfo;
     @Getter
     private final ResourceLocation dimension;
     private final int rarity, minY, maxY, size, height, radius, indicatorDepth;
-    private final boolean nearLava, project, projectOffset;
+    private final boolean nearLava;
+    private final boolean project;
     private final double density;
     @Nullable
     private final String biomeTag;
@@ -78,7 +83,6 @@ public class OreVeinInfoRecipe implements EmiRecipe {
         this.radius = radius;
         this.nearLava = nearLava;
         this.project = project;
-        this.projectOffset = projectOffset;
         this.indicatorDepth = indicatorDepth;
         this.rockTypes = types;
         this.ores = blocks;
@@ -137,7 +141,7 @@ public class OreVeinInfoRecipe implements EmiRecipe {
 
     @Override
     public int getDisplayWidth() {
-        return 140;
+        return WIDTH;
     }
 
     @Override
@@ -151,12 +155,26 @@ public class OreVeinInfoRecipe implements EmiRecipe {
         int offsetY = 0;
         offsetY = createOreItemWidgets(widgets, offsetY);
         createVeinInfoTooltip(widgets, offsetY);
-        offsetY = createVeinInfoText(widgets, offsetY);
+        offsetY = createVeinInfoSection(widgets, offsetY);
         offsetY = createBiomeText(widgets, offsetY);
         offsetY = createClimateText(widgets, offsetY);
         offsetY = createRockTypesWidget(widgets, offsetY);
         offsetY = createInfoWidget(widgets, offsetY);
         createDimensionMarker(widgets, offsetY);
+    }
+
+    private int createVeinInfoSection(WidgetHolder holder, int offsetY) {
+        int graphWidth = WIDTH - 30;
+        int graphHeight = HEIGHT / 3;
+        int graphX = getDisplayWidth() - graphWidth - 2;
+        int graphY = offsetY;
+
+        var graphWidget = new OreVeinGraphWidget(graphX, graphY, graphWidth, graphHeight,
+                minY, maxY, size, height, radius, density, project, indicatorDepth);
+        holder.add(graphWidget);
+
+        int textOffsetY = createVeinInfoText(holder, offsetY);
+        return Math.max(textOffsetY, graphY + graphHeight) + 3;
     }
 
     private int createOreItemWidgets(WidgetHolder holder, int offsetY) {
@@ -184,8 +202,6 @@ public class OreVeinInfoRecipe implements EmiRecipe {
         var lineH = Minecraft.getInstance().font.lineHeight;
         holder.addText(Component.translatable("tfg.emi.ore_veins.rarity", rarity).append(rarityText()), 2, offsetY, 0, false);
         offsetY += lineH;
-        holder.addText(Component.translatable("tfg.emi.ore_veins.density", (int) (density * 100)).append("%"), 2, offsetY, 0, false);
-        offsetY += lineH;
 
         if (project) {
             holder.addText(Component.translatable("tfg.emi.ore_veins.projected", minY, maxY), 2, offsetY, 0, false);
@@ -194,24 +210,8 @@ public class OreVeinInfoRecipe implements EmiRecipe {
         }
         offsetY += lineH;
 
-        if (size != 0) {
-            holder.addText(Component.translatable("tfg.emi.ore_veins.size", size), 2, offsetY, 0, false);
-            offsetY += lineH;
-        }
-        if (height != 0) {
-            holder.addText(Component.translatable("tfg.emi.ore_veins.height", height), 2, offsetY, 0, false);
-            offsetY += lineH;
-        }
-        if (radius != 0) {
-            holder.addText(Component.translatable("tfg.emi.ore_veins.radius", radius), 2, offsetY, 0, false);
-            offsetY += lineH;
-        }
         if (nearLava) {
             holder.addText(Component.translatable("tfg.emi.ore_veins.near_lava"), 2, offsetY, 0xFC6900, false);
-            offsetY += lineH;
-        }
-        if (indicatorDepth > 1) {
-            holder.addText(Component.translatable("tfg.emi.ore_veins.indicator_depth").append(depthText()), 2, offsetY, 0, false);
             offsetY += lineH;
         }
         return offsetY;
@@ -230,7 +230,9 @@ public class OreVeinInfoRecipe implements EmiRecipe {
             MutableComponent tooltip = Component.empty();
 
             for (String biome : biomeList) {
-                tooltip.append(Component.translatable(biome)).append(++i == biomeList.length ? "" : ", ");
+                if (biome != null) {
+                    tooltip.append(Component.translatable(biome)).append(++i == biomeList.length ? "" : ", ");
+                }
             }
 
             var overflowText = new TextWidget(Component.translatable(biomeTag.replace("tfg:", "tfg.ore_vein_tag.").replace('/', '.')).getVisualOrderText(), 8, offsetY, 0x00AA00, false) {
@@ -266,7 +268,7 @@ public class OreVeinInfoRecipe implements EmiRecipe {
                     Component.translatable("tfg.emi.ore_veins.temperature").append(Component.translatable("tfg.emi.ore_veins.temperature_and_above", minTemperature).withStyle(ChatFormatting.RED)),
                     2, offsetY, 0, false);
             offsetY += lineH;
-        } else if (minTemperature != null && maxTemperature != null) {
+        } else if (minTemperature != null) {
             holder.addText(Component.translatable("tfg.emi.ore_veins.temperature")
                     .append(Component.translatable("tfg.emi.ore_veins.temperature_range", minTemperature, maxTemperature).withStyle(ChatFormatting.DARK_GREEN)), 2, offsetY, 0, false);
             offsetY += lineH;
@@ -352,8 +354,10 @@ public class OreVeinInfoRecipe implements EmiRecipe {
         offsetY += (lineH * 2) + 2;
 
         for (String part : emiInfo) {
-            holder.addText(Component.translatable(part), 2, offsetY, 0, false);
-            offsetY += lineH;
+            if (part != null) {
+                holder.addText(Component.translatable(part), 2, offsetY, 0, false);
+                offsetY += lineH;
+            }
         }
 
         return offsetY + lineH + 2;
