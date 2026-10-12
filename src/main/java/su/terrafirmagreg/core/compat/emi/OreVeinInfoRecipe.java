@@ -26,10 +26,11 @@ import dev.emi.emi.api.widget.SlotWidget;
 import dev.emi.emi.api.widget.TextWidget;
 import dev.emi.emi.api.widget.WidgetHolder;
 import dev.emi.emi.registry.EmiTags;
-import dev.emi.emi.runtime.EmiDrawContext;
+import lombok.Getter;
 
 import su.terrafirmagreg.core.TFGCore;
 
+@SuppressWarnings("NoTranslation")
 public class OreVeinInfoRecipe implements EmiRecipe {
     public record WeightedBlock(String ore, int weightPercent) {
     }
@@ -40,6 +41,7 @@ public class OreVeinInfoRecipe implements EmiRecipe {
     private final String ID;
     @Nullable
     private final String[] emiInfo;
+    @Getter
     private final ResourceLocation dimension;
     private final int rarity, minY, maxY, size, height, radius, indicatorDepth;
     private final boolean nearLava, project, projectOffset;
@@ -125,7 +127,7 @@ public class OreVeinInfoRecipe implements EmiRecipe {
 
     @Override
     public EmiRecipeCategory getCategory() {
-        return TFGEmiPlugin.ORE_VEIN_INFO;
+        return TFGEmiPlugin.getOreVeinCategory(dimension);
     }
 
     @Override
@@ -147,7 +149,6 @@ public class OreVeinInfoRecipe implements EmiRecipe {
     public void addWidgets(WidgetHolder widgets) {
 
         int offsetY = 0;
-        offsetY = createLabelWidget(widgets, offsetY);
         offsetY = createOreItemWidgets(widgets, offsetY);
         createVeinInfoTooltip(widgets, offsetY);
         offsetY = createVeinInfoText(widgets, offsetY);
@@ -156,41 +157,6 @@ public class OreVeinInfoRecipe implements EmiRecipe {
         offsetY = createRockTypesWidget(widgets, offsetY);
         offsetY = createInfoWidget(widgets, offsetY);
         createDimensionMarker(widgets, offsetY);
-    }
-
-    private int createLabelWidget(WidgetHolder holder, int offsetY) {
-        var formText = Component.translatable("tfg.ore_vein." + ID).getVisualOrderText();
-        var font = Minecraft.getInstance().font;
-
-        var textWidget = new TextWidget(formText, getDisplayWidth() / 2, offsetY, 0, false) {
-
-            @Override
-            public void render(GuiGraphics draw, int mouseX, int mouseY, float delta) {
-                EmiDrawContext context = EmiDrawContext.wrap(draw);
-                context.push();
-                float scaler = 1;
-                if (font.width(this.text) >= 140) {
-                    scaler = (float) (140 - 10) / font.width(this.text);
-                    context.matrices().scale(scaler, scaler, scaler);
-                }
-
-                int xOff = (int) (this.horizontalAlignment.offset(font.width(this.text)) * scaler);
-                int yOff = this.verticalAlignment.offset(font.lineHeight);
-                context.matrices().translate((float) xOff, (float) yOff, 300.0F);
-                if (this.shadow) {
-                    context.drawTextWithShadow(this.text, this.x, this.y, this.color);
-                } else {
-                    context.drawText(this.text, this.x, this.y, this.color);
-                }
-
-                context.pop();
-            }
-        };
-
-        textWidget.horizontalAlign(TextWidget.Alignment.CENTER);
-
-        holder.add(textWidget);
-        return offsetY + font.lineHeight;
     }
 
     private int createOreItemWidgets(WidgetHolder holder, int offsetY) {

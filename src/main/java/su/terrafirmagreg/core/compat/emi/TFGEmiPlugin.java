@@ -1,7 +1,6 @@
 package su.terrafirmagreg.core.compat.emi;
 
-import java.util.Arrays;
-import java.util.Set;
+import java.util.*;
 
 import com.eerussianguy.firmalife.common.blocks.FLBlocks;
 import com.eerussianguy.firmalife.common.util.Plantable;
@@ -13,6 +12,7 @@ import net.dries007.tfc.common.items.TFCItems;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -21,6 +21,7 @@ import dev.emi.emi.api.EmiEntrypoint;
 import dev.emi.emi.api.EmiPlugin;
 import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
+import dev.emi.emi.api.render.EmiRenderable;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.SlotWidget;
@@ -42,8 +43,7 @@ import su.terrafirmagreg.core.world.new_ow_wg.WorldgenVersionData;
 @EmiEntrypoint
 public class TFGEmiPlugin implements EmiPlugin {
 
-    public static final EmiRecipeCategory ORE_VEIN_INFO = new EmiRecipeCategory(TFGCore.id("ore_vein_info"),
-            EmiStack.of(GTItems.PROSPECTOR_LV));
+    public static final Map<ResourceLocation, EmiRecipeCategory> ORE_VEIN_CATEGORIES = new HashMap<>();
 
     public static final EmiRecipeCategory COMBUSTION_ENGINE = new EmiRecipeCategory(TFGCore.id("combustion_engine"),
             EmiStack.of(TFGBlocks_Create.STEEL_COMBUSTION_ENGINE.asItem()));
@@ -69,20 +69,39 @@ public class TFGEmiPlugin implements EmiPlugin {
     public static final EmiRecipeCategory GREENHOUSE_PLANTABLE = new EmiRecipeCategory(TFGCore.id("greenhouse_plantable"),
             EmiStack.of(FLBlocks.LARGE_PLANTER.get()));
 
+    public static EmiRecipeCategory getOreVeinCategory(ResourceLocation dimension) {
+        return ORE_VEIN_CATEGORIES.computeIfAbsent(dimension, dim -> {
+            ResourceLocation categoryId = TFGCore.id("ore_vein_info/" + dim.getNamespace() + "/" + dim.getPath());
+            EmiRenderable icon = createDimensionCategoryIcon(dim);
+            return new EmiRecipeCategory(categoryId, icon);
+        });
+    }
+
+    private static EmiRenderable createDimensionCategoryIcon(ResourceLocation dimension) {
+        EmiStack prospector = EmiStack.of(GTItems.PROSPECTOR_LV);
+        var marker = GTRegistries.DIMENSION_MARKERS.get(dimension);
+        if (marker == null || marker.getIcon().isEmpty()) {
+            return prospector;
+        }
+        EmiStack dimensionStack = EmiStack.of(marker.getIcon());
+        return (raw, x, y, delta) -> {
+            prospector.render(raw, x, y, delta);
+            raw.pose().pushPose();
+            raw.pose().translate(x + 3, y + 6, 100);
+            raw.pose().scale(0.9f, 0.9f, 1.0f);
+            dimensionStack.render(raw, 0, 0, delta);
+            raw.pose().popPose();
+        };
+    }
+
     @Override
     public void register(EmiRegistry emiRegistry) {
 
         //Ore Veins
-        emiRegistry.addCategory(ORE_VEIN_INFO);
-        emiRegistry.addWorkstation(ORE_VEIN_INFO, EmiStack.of(GTItems.PROSPECTOR_LV));
-        emiRegistry.addWorkstation(ORE_VEIN_INFO, EmiStack.of(GTItems.PROSPECTOR_HV));
-        emiRegistry.addWorkstation(ORE_VEIN_INFO, EmiStack.of(GTItems.PROSPECTOR_LuV));
-        Arrays.stream(ExportedOreVeinInfo.RECIPES)
-                //.filter(r -> !r.getId().getPath().equals("/nether_anthracite_emi"))
-                .forEach(emiRegistry::addRecipe);
+        List<OreVeinInfoRecipe> oreVeinRecipes = new ArrayList<>(Arrays.asList(ExportedOreVeinInfo.RECIPES));
 
         // These aren't normal ores so add them separately
-        emiRegistry.addRecipe(new OreVeinInfoRecipe("rose_quartz", "minecraft:overworld",
+        oreVeinRecipes.add(new OreVeinInfoRecipe("rose_quartz", "minecraft:overworld",
                 80, 1, 60, 80, 10, 0, 0, false, false, false, 1,
                 new String[] { "minecraft:blue_ice", "minecraft:snow_block" },
                 new OreVeinInfoRecipe.WeightedBlock[] { new OreVeinInfoRecipe.WeightedBlock("rose_quartz", 60), new OreVeinInfoRecipe.WeightedBlock("quartzite", 40) },
@@ -92,27 +111,41 @@ public class TFGEmiPlugin implements EmiPlugin {
                         "biome.tfg.earth/ice_sheet_shore", "biome.tfg.earth/glaciated_mountains", "biome.tfg.earth/glaciated_oceanic_mountains", "biome.tfg.earth/glaciated_shield_volcano" },
                 null, null, null, -10,
                 null));
-        emiRegistry.addRecipe(new OreVeinInfoRecipe("oilsands", "minecraft:overworld",
+        oreVeinRecipes.add(new OreVeinInfoRecipe("oilsands", "minecraft:overworld",
                 80, 1, 60, 80, 0, 3, 5, false, true, false, 0,
                 new String[] { "tfc:sand/white", "tfc:sand/yellow", "tfc:sand/red", "tfc:sand/brown", "tfc:sand/pink", "tfc:sand/green", "tfc:sand/black" },
                 new OreVeinInfoRecipe.WeightedBlock[] { new OreVeinInfoRecipe.WeightedBlock("oilsands", 100) },
                 null, null,
                 null, null, null, null,
                 new String[] { "tfg.ore_vein.oilsands.emi.0", "tfg.ore_vein.oilsands.emi.1" }));
-        emiRegistry.addRecipe(new OreVeinInfoRecipe("nether_oilsands", "minecraft:the_nether",
+        oreVeinRecipes.add(new OreVeinInfoRecipe("nether_oilsands", "minecraft:the_nether",
                 1, 0.6, 50, 180, 0, 2, 3, false, true, false, 0,
                 new String[] { "tfc:sand/white", "tfc:sand/yellow", "tfc:sand/red", "tfc:sand/brown", "tfc:sand/pink", "tfc:sand/green", "tfc:sand/black" },
                 new OreVeinInfoRecipe.WeightedBlock[] { new OreVeinInfoRecipe.WeightedBlock("oilsands", 100) },
                 "tfg:nether/has_oilsands", new String[] { "biome.tfg.nether/tar_pools" },
                 null, null, null, null,
                 null));
-        emiRegistry.addRecipe(new OreVeinInfoRecipe("nether_garnet_sands", "minecraft:the_nether",
+        oreVeinRecipes.add(new OreVeinInfoRecipe("nether_garnet_sands", "minecraft:the_nether",
                 2, 0.75, 32, 60, 0, 3, 3, false, false, false, 0,
                 new String[] { "minecraft:blackstone", "minecraft:deepslate", "tfc:rock/raw/basalt", "beneath:crackrack" },
                 new OreVeinInfoRecipe.WeightedBlock[] { new OreVeinInfoRecipe.WeightedBlock("garnet_sand", 100) },
                 "tfg:nether/is_ash_forest", new String[] { "biome.tfg.nether/ash_forest" },
                 null, null, 50, null,
                 null));
+
+        Set<ResourceLocation> registeredDimensions = new HashSet<>();
+        for (OreVeinInfoRecipe recipe : oreVeinRecipes) {
+            ResourceLocation dim = recipe.getDimension();
+            if (registeredDimensions.add(dim)) {
+                EmiRecipeCategory category = getOreVeinCategory(dim);
+                emiRegistry.addCategory(category);
+                emiRegistry.addWorkstation(category, EmiStack.of(GTItems.PROSPECTOR_LV));
+                emiRegistry.addWorkstation(category, EmiStack.of(GTItems.PROSPECTOR_HV));
+                emiRegistry.addWorkstation(category, EmiStack.of(GTItems.PROSPECTOR_LuV));
+                emiRegistry.addWorkstation(category, EmiIngredient.of(ItemTags.create(ResourceLocation.fromNamespaceAndPath("tfc", "propicks"))));
+            }
+            emiRegistry.addRecipe(recipe);
+        }
 
         // Combustion Engine
         emiRegistry.addCategory(COMBUSTION_ENGINE);
@@ -129,7 +162,7 @@ public class TFGEmiPlugin implements EmiPlugin {
         emiRegistry.addCategory(BLOCK_INTERACTION);
         Arrays.stream(BlockInteractionInfo.RECIPES).forEach(emiRegistry::addRecipe);
 
-        //Large Boiler Extras
+        // Large Boiler Extras
         emiRegistry.addCategory(LARGE_BOILER_BOOSTER);
         emiRegistry.addWorkstation(LARGE_BOILER_BOOSTER,
                 EmiStack.of(TFGMultiMachines.LARGE_BOILER_BRONZE.getBlock().asItem()));
