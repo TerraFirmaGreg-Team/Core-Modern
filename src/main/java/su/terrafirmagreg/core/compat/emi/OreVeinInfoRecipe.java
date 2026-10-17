@@ -30,7 +30,7 @@ import lombok.Getter;
 import su.terrafirmagreg.core.TFGCore;
 import su.terrafirmagreg.core.compat.emi.widgets.OreVeinGraphWidget;
 
-@SuppressWarnings({ "NoTranslation", "UnnecessaryLocalVariable"})
+@SuppressWarnings({ "NoTranslation", "UnnecessaryLocalVariable" })
 public class OreVeinInfoRecipe implements EmiRecipe {
     public record WeightedBlock(String ore, int weightPercent) {
     }
