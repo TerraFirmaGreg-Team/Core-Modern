@@ -38,6 +38,8 @@ import net.dries007.tfc.util.events.CollapseEvent;
 import net.dries007.tfc.util.tracker.Collapse;
 import net.dries007.tfc.util.tracker.WorldTracker;
 
+import su.terrafirmagreg.core.common.environment.EnvironmentSystem;
+
 /**
  * This handles logic relating to block collapses.
  * The recipe itself only handles *transformations*, not actually if a block can or cannot collapse. Those are handled by tags.
@@ -69,7 +71,7 @@ public class CollapseRecipe extends SimpleBlockRecipe
     @SuppressWarnings("deprecation") // Level.isAreaLoaded
     public static boolean tryTriggerCollapse(Level level, BlockPos pos)
     {
-		if (!TFCConfig.SERVER.enableBlockCollapsing.get())
+		if (!TFCConfig.SERVER.enableBlockCollapsing.get() || EnvironmentSystem.getGravity(level, pos) <= 0.0f)
 			return false;
 
         final RandomSource random = level.getRandom();

@@ -232,6 +232,7 @@ import su.terrafirmagreg.core.common.block.appliances.FireBoxBlock;
 import su.terrafirmagreg.core.common.block.appliances.GasBurnerBlock;
 import su.terrafirmagreg.core.common.blockentity.appliances.FireBoxBlockEntity;
 import su.terrafirmagreg.core.common.blockentity.appliances.GasBurnerBlockEntity;
+import su.terrafirmagreg.core.common.environment.EnvironmentSystem;
 import su.terrafirmagreg.core.utils.CustomSpawnHelper;
 import su.terrafirmagreg.core.utils.CustomSpawnSaveHandler;
 
@@ -606,9 +607,10 @@ public final class ForgeEventHandler
     public static void onExplosionDetonate(ExplosionEvent event)
     {
         final Level level = event.getLevel();
-        if (!level.isClientSide && TFCConfig.SERVER.enableExplosionCollapsing.get() && TFCConfig.SERVER.enableBlockCollapsing.get())
+        final BlockPos pos = BlockPos.containing(event.getExplosion().getPosition());
+        if (!level.isClientSide && TFCConfig.SERVER.enableExplosionCollapsing.get() && TFCConfig.SERVER.enableBlockCollapsing.get() && EnvironmentSystem.getGravity(level, pos) > 0.0f)
         {
-            WorldTracker.get(level).addCollapsePositions(BlockPos.containing(event.getExplosion().getPosition()), event.getExplosion().getToBlow());
+            WorldTracker.get(level).addCollapsePositions(pos, event.getExplosion().getToBlow());
         }
     }
 

@@ -30,6 +30,8 @@ import net.dries007.tfc.util.Helpers;
 import net.dries007.tfc.util.Support;
 import net.dries007.tfc.util.collections.IndirectHashCollection;
 
+import su.terrafirmagreg.core.common.environment.EnvironmentSystem;
+
 /**
  * This handles all logic for land slides (sideways gravity affected blocks)
  * The recipe only handles landslide *transformations*, not if a block is affected by landslides. That is determined by tag.
@@ -62,7 +64,7 @@ public class LandslideRecipe extends SimpleBlockRecipe
     @SuppressWarnings("UnusedReturnValue")
     public static boolean tryLandslide(Level level, BlockPos pos, BlockState state)
     {
-        if (!level.isClientSide() && TFCConfig.SERVER.enableBlockLandslides.get())
+        if (!level.isClientSide() && TFCConfig.SERVER.enableBlockLandslides.get() && EnvironmentSystem.getGravity(level, pos) > 0.0f)
         {
             final BlockPos fallPos = getLandslidePos(level, pos, state);
             if (fallPos != null)
