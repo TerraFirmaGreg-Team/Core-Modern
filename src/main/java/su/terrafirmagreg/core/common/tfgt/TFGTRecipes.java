@@ -4,7 +4,6 @@ import static com.gregtechceu.gtceu.common.data.GTMachines.ITEM_IMPORT_BUS;
 
 import java.util.function.Consumer;
 
-import com.eerussianguy.firmalife.common.blocks.FLBlocks;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
@@ -22,6 +21,7 @@ import electrolyte.greate.registry.Pumps;
 
 import su.terrafirmagreg.core.TFGCore;
 import su.terrafirmagreg.core.common.data.TFGTags;
+import su.terrafirmagreg.core.common.data.blocks.TFGBlocks;
 import su.terrafirmagreg.core.common.data.tfgt.TFGCraftingComponents;
 import su.terrafirmagreg.core.common.data.tfgt.TFGMachines;
 import su.terrafirmagreg.core.common.data.tfgt.TFGTRecipeTypes;
@@ -52,10 +52,10 @@ public class TFGTRecipes {
                 'H', GTCraftingComponents.HULL,
                 'B', GTCraftingComponents.CABLE,
                 'A', GTCraftingComponents.CONVEYOR,
-                'V', FLBlocks.VAT.get(),
+                'V', TFGBlocks.COPPER_POT.get(),
                 'M', GTCraftingComponents.GRINDER,
                 'P', GTCraftingComponents.PUMP,
-                'G', GTCraftingComponents.GLASS,
+                'G', TFGBlocks.MIXING_BOWL.get(),
                 'C', GTCraftingComponents.CIRCUIT,
                 'W', TFGCraftingComponents.WHISK);
 
@@ -113,6 +113,24 @@ public class TFGTRecipes {
 
         VanillaRecipeHelper.addShapelessNBTClearingRecipe(provider, "super_tank_nbt_ulv",
                 TFGMachines.ULV_SUPER_TANK.asStack(), TFGMachines.ULV_SUPER_TANK.asStack());
+
+        for (int tier = GTValues.LV; tier < TFGMachines.BATTERY_DYNAMO_HATCH.length; tier++) {
+            var hatch = TFGMachines.BATTERY_DYNAMO_HATCH[tier];
+            if (hatch == null)
+                continue;
+
+            GTRecipeTypes.ASSEMBLER_RECIPES
+                    .recipeBuilder(TFGCore.id("battery_dynamo_hatch_" + GTValues.VNL[tier]))
+                    .inputItems(GTMachines.ENERGY_OUTPUT_HATCH[tier])
+                    .inputItems(TFGCraftingComponents.BATTERY.get(tier), 1)
+                    .inputItems(GTCraftingComponents.WIRE_OCT.get(tier), 2)
+                    .inputItems(TFGCraftingComponents.DOUBLE_PLATE.get(tier), 2)
+                    .outputItems(hatch, 1)
+                    .duration(5 * 20)
+                    .EUt(GTValues.VA[tier - 1])
+                    .addMaterialInfo(true)
+                    .save(provider);
+        }
 
         GTRecipeTypes.ASSEMBLER_RECIPES.recipeBuilder("hv_4a_energy_output")
                 .inputItems(GTMachines.ENERGY_OUTPUT_HATCH[GTValues.HV])

@@ -5,6 +5,8 @@ import static java.util.Arrays.stream;
 import java.util.*;
 import java.util.function.Supplier;
 
+import com.alekiponi.firmaciv.common.blockentity.CanoeComponentBlockEntity;
+import com.alekiponi.firmaciv.common.blockentity.FirmacivBlockEntities;
 import com.cake.struts.content.block.StrutBlockEntity;
 import com.cake.struts.content.block.StrutBlockEntityRenderer;
 import com.eerussianguy.firmalife.common.blocks.FLBlocks;
@@ -17,6 +19,7 @@ import net.dries007.tfc.common.blockentities.BerryBushBlockEntity;
 import net.dries007.tfc.common.blockentities.TFCBlockEntities;
 import net.dries007.tfc.common.blockentities.TickCounterBlockEntity;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
 
 import appeng.blockentity.AEBaseBlockEntity;
 import dev.engine_room.flywheel.lib.visualization.SimpleBlockEntityVisualizer;
@@ -24,12 +27,16 @@ import electrolyte.greate.content.kinetics.base.TieredSingleAxisRotatingVisual;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 
 import su.terrafirmagreg.core.TFGCore;
+import su.terrafirmagreg.core.client.renderer.BakingDishBlockEntityRenderer;
+import su.terrafirmagreg.core.client.renderer.CookingApplianceBlockEntityRenderer;
+import su.terrafirmagreg.core.client.renderer.FireBoxTopOvenBlockEntityRenderer;
 import su.terrafirmagreg.core.client.renderer.TitaniumFlywheelInstance;
 import su.terrafirmagreg.core.client.renderer.TitaniumFlywheelRenderer;
 import su.terrafirmagreg.core.common.block.asphalt.blockentity.AsphaltPouringSpreadBlockEntity;
 import su.terrafirmagreg.core.common.block.create.CombustionEngineBlockEntity;
 import su.terrafirmagreg.core.common.block.create.CombustionEngineRenderer;
 import su.terrafirmagreg.core.common.blockentity.*;
+import su.terrafirmagreg.core.common.blockentity.appliances.*;
 import su.terrafirmagreg.core.common.data.blocks.*;
 import su.terrafirmagreg.core.compat.ae2.provider.StorageProviderBlockEntity;
 import su.terrafirmagreg.core.mixins.common.minecraft.BlockEntityTypeAccessor;
@@ -77,6 +84,10 @@ public class TFGBlockEntities {
 
     public static final BlockEntityEntry<TickerBlockEntity> TICKER_ENTITY = TFGCore.REGISTRATE.blockEntity("particle_emitter", TickerBlockEntity::new)
             .validBlocks(TFGBlocks_Casings.GROW_LIGHT, TFGBlocks_Casings.EGH_PLANTER, TFGBlocks_Casings.PISCICULTURE_CORE)
+            .register();
+
+    public static final BlockEntityEntry<TierLockedAcidBlockEntity> TIER_LOCKED_ACID_BLOCK_ENTITY = TFGCore.REGISTRATE.blockEntity("tier_locked_acid_block", TierLockedAcidBlockEntity::new)
+            .validBlock(TFGBlocks_Venus.VENUS_HORNFELS)
             .register();
 
     @SuppressWarnings("unchecked")
@@ -135,6 +146,51 @@ public class TFGBlockEntities {
             .validBlock(TFGBlocks.GAS_BURNER)
             .register();
 
+    //Unsure why i cannot make this be a CanoeComponentBlockEntity but whatever
+    public static final BlockEntityEntry<BlockEntity> CANOE_COMPONENT_BLOCK_ENTITY;
+
+    public static final BlockEntityEntry<CopperPotBlockEntity> COPPER_POT = TFGCore.REGISTRATE
+            .blockEntity("copper_pot", CopperPotBlockEntity::new)
+            .validBlock(TFGBlocks.COPPER_POT)
+            .renderer(() -> CookingApplianceBlockEntityRenderer.CopperPot::new)
+            .register();
+
+    public static final BlockEntityEntry<SkilletBlockEntity> SKILLET = TFGCore.REGISTRATE
+            .blockEntity("skillet", SkilletBlockEntity::new)
+            .validBlock(TFGBlocks.SKILLET)
+            .renderer(() -> CookingApplianceBlockEntityRenderer.Skillet::new)
+            .register();
+
+    public static final BlockEntityEntry<CondenserBlockEntity> CONDENSER = TFGCore.REGISTRATE
+            .blockEntity("condenser", CondenserBlockEntity::new)
+            .validBlock(TFGBlocks.CONDENSER)
+            .register();
+
+    public static final BlockEntityEntry<MixingBowlBlockEntity> MIXING_BOWL = TFGCore.REGISTRATE
+            .blockEntity("mixing_bowl", MixingBowlBlockEntity::new)
+            .validBlock(TFGBlocks.MIXING_BOWL)
+            .renderer(() -> CookingApplianceBlockEntityRenderer.MixingBowl::new)
+            .register();
+
+    public static final BlockEntityEntry<FireBoxBlockEntity> FIRE_BOX = TFGCore.REGISTRATE
+            .blockEntity("fire_box", FireBoxBlockEntity::new)
+            .validBlock(TFGBlocks.FIRE_BOX)
+            .register();
+
+    public static final BlockEntityEntry<FireBoxTopOvenBlockEntity> FIRE_BOX_TOP_OVEN = TFGCore.REGISTRATE
+            .blockEntity("fire_box_top_oven", FireBoxTopOvenBlockEntity::new)
+            .validBlock(TFGBlocks.FIRE_BOX_TOP_OVEN)
+            .renderer(() -> FireBoxTopOvenBlockEntityRenderer::new)
+            .register();
+
+    @SuppressWarnings("unchecked")
+    public static final BlockEntityEntry<BakingDishBlockEntity> BAKING_DISH = TFGCore.REGISTRATE
+            .<BakingDishBlockEntity>blockEntity("baking_dish", BakingDishBlockEntity::new)
+            .validBlocks((NonNullSupplier<? extends Block>[]) TFGBlocks.BAKING_DISHES.values().toArray(NonNullSupplier[]::new))
+            .validBlock(TFGBlocks.BAKING_DISH_CERAMIC)
+            .renderer(() -> BakingDishBlockEntityRenderer::new)
+            .register();
+
     private static final Map<Supplier<?>, Set<Supplier<? extends Block>>> beModification = new Object2ObjectOpenHashMap<>();
 
     public static void addValidBEBlock(Supplier<?> type, Block block) {
@@ -161,6 +217,17 @@ public class TFGBlockEntities {
                 addValidBEBlock(TFCBlockEntities.DECAYING, TFGBlocks_PalmTrees.GREEN_COCONUT);
             }
         }
+
+        var canoeComponentBlockEntityBuilder = TFGCore.REGISTRATE.blockEntity("canoe_component_block_entity",
+                (blockEntityType, blockPos, blockState) -> new CanoeComponentBlockEntity(blockPos, blockState));
+
+        for (TFGWatercraftMaterial watercraftMaterial : TFGWatercraftMaterial.values()) {
+            if (watercraftMaterial.tfgWood.woodKind != TFGWood.WoodKind.SOFT) {
+                continue;
+            }
+            canoeComponentBlockEntityBuilder.validBlock(TFGBlocks_FirmaCiv.CANOE_COMPONENT_BLOCKS.get(watercraftMaterial));
+        }
+        CANOE_COMPONENT_BLOCK_ENTITY = canoeComponentBlockEntityBuilder.register();
     }
 
     public static void finaliseBEModification() {
@@ -172,6 +239,14 @@ public class TFGBlockEntities {
             }
             beType.tfg$setValidBlocks(blocks);
         }
+
+        //We need to add our own canoes to the FirmaCivBlockEntity for CanoeComponents, otherwise they wont work.
+        var registry = FirmacivBlockEntities.CANOE_COMPONENT_BLOCK_ENTITY;
+        var blockEntityType = registry.get();
+        var hashSet = new HashSet<Block>();
+        hashSet.addAll(blockEntityType.validBlocks);
+        hashSet.addAll(CANOE_COMPONENT_BLOCK_ENTITY.get().validBlocks);
+        blockEntityType.validBlocks = hashSet;
     }
 
     public static void registerAllVisuals() {
