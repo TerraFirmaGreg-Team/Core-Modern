@@ -17,7 +17,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraftforge.registries.ForgeRegistries;
 
 import dev.emi.emi.api.EmiEntrypoint;
 import dev.emi.emi.api.EmiPlugin;
@@ -32,12 +31,12 @@ import dev.emi.emi.api.widget.WidgetHolder;
 import su.terrafirmagreg.core.TFGCore;
 import su.terrafirmagreg.core.common.data.TFGRecipeTypes;
 import su.terrafirmagreg.core.common.data.TFGRegistries;
-import su.terrafirmagreg.core.common.data.TFGTags;
 import su.terrafirmagreg.core.common.data.blocks.TFGBlocks;
 import su.terrafirmagreg.core.common.data.blocks.TFGBlocks_Create;
 import su.terrafirmagreg.core.common.data.tfgt.TFGMultiMachines;
 import su.terrafirmagreg.core.common.recipe.ArtisanRecipe;
 import su.terrafirmagreg.core.common.recipe.GasBurnerFuelRecipe;
+import su.terrafirmagreg.core.common.recipe.UnposterRecipe;
 import su.terrafirmagreg.core.common.recipe.repair.ItemRepairRecipe;
 import su.terrafirmagreg.core.common.tfgt.machine.multiblock.steam.TFGLargeBoilerMachine;
 import su.terrafirmagreg.core.compat.ae2.terminal.OrderTerminalMenu;
@@ -192,10 +191,8 @@ public class TFGEmiPlugin implements EmiPlugin {
 
         emiRegistry.addCategory(UNPOSTABLE);
         emiRegistry.addWorkstation(UNPOSTABLE, EmiStack.of(BeneathBlocks.UNPOSTER.get()));
-        for (var unpostable : ForgeRegistries.BLOCKS.tags().getTag(TFGTags.Blocks.UNPOSTER_GROWABLE)) {
-            if (unpostable.asItem() != Items.AIR) {
-                emiRegistry.addRecipe(new UnposterRecipe(unpostable));
-            }
+        for (UnposterRecipe recipe : emiRegistry.getRecipeManager().getAllRecipesFor(TFGRecipeTypes.UNPOSTER.get()).stream().toList()) {
+            emiRegistry.addRecipe(new UnposterEmiRecipe(recipe));
         }
     }
 
