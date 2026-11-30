@@ -3,6 +3,7 @@ package su.terrafirmagreg.core.compat.emi;
 import java.util.Arrays;
 import java.util.Set;
 
+import com.eerussianguy.beneath.common.blocks.BeneathBlocks;
 import com.eerussianguy.firmalife.common.blocks.FLBlocks;
 import com.eerussianguy.firmalife.common.util.Plantable;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
@@ -35,6 +36,7 @@ import su.terrafirmagreg.core.common.data.blocks.TFGBlocks_Create;
 import su.terrafirmagreg.core.common.data.tfgt.TFGMultiMachines;
 import su.terrafirmagreg.core.common.recipe.ArtisanRecipe;
 import su.terrafirmagreg.core.common.recipe.GasBurnerFuelRecipe;
+import su.terrafirmagreg.core.common.recipe.UnposterRecipe;
 import su.terrafirmagreg.core.common.recipe.repair.ItemRepairRecipe;
 import su.terrafirmagreg.core.common.tfgt.machine.multiblock.steam.TFGLargeBoilerMachine;
 import su.terrafirmagreg.core.compat.ae2.terminal.OrderTerminalMenu;
@@ -70,6 +72,9 @@ public class TFGEmiPlugin implements EmiPlugin {
 
     public static final EmiRecipeCategory GREENHOUSE_PLANTABLE = new EmiRecipeCategory(TFGCore.id("greenhouse_plantable"),
             EmiStack.of(FLBlocks.LARGE_PLANTER.get()));
+
+    public static final EmiRecipeCategory UNPOSTABLE = new EmiRecipeCategory(TFGCore.id("unpostable"),
+            EmiStack.of(BeneathBlocks.UNPOSTER.get()));
 
     @Override
     public void register(EmiRegistry emiRegistry) {
@@ -182,6 +187,12 @@ public class TFGEmiPlugin implements EmiPlugin {
         for (Plantable plantable : Plantable.MANAGER.getValues()) {
             emiRegistry.addWorkstation(GREENHOUSE_PLANTABLE, EmiStack.of(GreenhousePlantableEmiRecipe.resolvePlanterBlock(plantable.getPlanterType())));
             emiRegistry.addRecipe(new GreenhousePlantableEmiRecipe(plantable));
+        }
+
+        emiRegistry.addCategory(UNPOSTABLE);
+        emiRegistry.addWorkstation(UNPOSTABLE, EmiStack.of(BeneathBlocks.UNPOSTER.get()));
+        for (UnposterRecipe recipe : emiRegistry.getRecipeManager().getAllRecipesFor(TFGRecipeTypes.UNPOSTER.get()).stream().toList()) {
+            emiRegistry.addRecipe(new UnposterEmiRecipe(recipe));
         }
     }
 

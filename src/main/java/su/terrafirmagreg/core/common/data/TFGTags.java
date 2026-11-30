@@ -151,6 +151,7 @@ public final class TFGTags {
         public static final TagKey<Block> FALLING_CONCUSSIVE = createBlockTag("falling_concussive");
         public static final TagKey<Block> HORNFELS = createBlockTag("hornfels");
         public static final TagKey<Block> UNPOSTER_GROWABLE = createBlockTag("unposter_growable");
+        public static final TagKey<Block> UNPOSTER_BLACKLIST = createBlockTag("unposter_blacklist");
 
         // Environment system tags
         public static final TagKey<Block> AtmospherePassable = createBlockTag("atmosphere_passable");

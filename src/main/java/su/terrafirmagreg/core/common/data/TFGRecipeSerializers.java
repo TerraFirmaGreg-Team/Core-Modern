@@ -8,6 +8,7 @@ import net.minecraftforge.registries.RegistryObject;
 import su.terrafirmagreg.core.TFGCore;
 import su.terrafirmagreg.core.common.recipe.ArtisanRecipe;
 import su.terrafirmagreg.core.common.recipe.GasBurnerFuelRecipe;
+import su.terrafirmagreg.core.common.recipe.UnposterRecipe;
 import su.terrafirmagreg.core.common.recipe.repair.ItemRepairRecipeSerializer;
 
 public class TFGRecipeSerializers {
@@ -17,4 +18,5 @@ public class TFGRecipeSerializers {
     public static final RegistryObject<ArtisanRecipe.Serializer> ARTISAN = RECIPE_SERIALIZERS.register("artisan", ArtisanRecipe.Serializer::new);
     public static final RegistryObject<ItemRepairRecipeSerializer> ITEM_REPAIR = RECIPE_SERIALIZERS.register("item_repair", ItemRepairRecipeSerializer::new);
     public static final RegistryObject<GasBurnerFuelRecipe.Serializer> GAS_BURNER_FUEL = RECIPE_SERIALIZERS.register("gas_burner_fuel", GasBurnerFuelRecipe.Serializer::new);
+    public static final RegistryObject<UnposterRecipe.Serializer> UNPOSTER = RECIPE_SERIALIZERS.register("unposter", UnposterRecipe.Serializer::new);
 }
