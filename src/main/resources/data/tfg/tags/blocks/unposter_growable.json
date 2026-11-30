@@ -1,0 +1,9 @@
+{
+    "values": [
+        "tfc:plant/pistia",
+        "tfc:plant/poppy",
+        "tfc:plant/lilac",
+        "tfg:plant/bird_nest_fern"
+    ],
+    "replace": false
+}
