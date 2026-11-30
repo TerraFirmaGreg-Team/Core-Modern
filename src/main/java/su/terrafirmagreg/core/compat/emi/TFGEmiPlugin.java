@@ -3,6 +3,7 @@ package su.terrafirmagreg.core.compat.emi;
 import java.util.Arrays;
 import java.util.Set;
 
+import com.eerussianguy.beneath.common.blocks.BeneathBlocks;
 import com.eerussianguy.firmalife.common.blocks.FLBlocks;
 import com.eerussianguy.firmalife.common.util.Plantable;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
@@ -16,6 +17,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraftforge.registries.ForgeRegistries;
 
 import dev.emi.emi.api.EmiEntrypoint;
 import dev.emi.emi.api.EmiPlugin;
@@ -30,6 +32,7 @@ import dev.emi.emi.api.widget.WidgetHolder;
 import su.terrafirmagreg.core.TFGCore;
 import su.terrafirmagreg.core.common.data.TFGRecipeTypes;
 import su.terrafirmagreg.core.common.data.TFGRegistries;
+import su.terrafirmagreg.core.common.data.TFGTags;
 import su.terrafirmagreg.core.common.data.blocks.TFGBlocks;
 import su.terrafirmagreg.core.common.data.blocks.TFGBlocks_Create;
 import su.terrafirmagreg.core.common.data.tfgt.TFGMultiMachines;
@@ -70,6 +73,9 @@ public class TFGEmiPlugin implements EmiPlugin {
 
     public static final EmiRecipeCategory GREENHOUSE_PLANTABLE = new EmiRecipeCategory(TFGCore.id("greenhouse_plantable"),
             EmiStack.of(FLBlocks.LARGE_PLANTER.get()));
+
+    public static final EmiRecipeCategory UNPOSTABLE = new EmiRecipeCategory(TFGCore.id("unpostable"),
+            EmiStack.of(BeneathBlocks.UNPOSTER.get()));
 
     @Override
     public void register(EmiRegistry emiRegistry) {
@@ -182,6 +188,14 @@ public class TFGEmiPlugin implements EmiPlugin {
         for (Plantable plantable : Plantable.MANAGER.getValues()) {
             emiRegistry.addWorkstation(GREENHOUSE_PLANTABLE, EmiStack.of(GreenhousePlantableEmiRecipe.resolvePlanterBlock(plantable.getPlanterType())));
             emiRegistry.addRecipe(new GreenhousePlantableEmiRecipe(plantable));
+        }
+
+        emiRegistry.addCategory(UNPOSTABLE);
+        emiRegistry.addWorkstation(UNPOSTABLE, EmiStack.of(BeneathBlocks.UNPOSTER.get()));
+        for (var unpostable : ForgeRegistries.BLOCKS.tags().getTag(TFGTags.Blocks.UNPOSTER_GROWABLE)) {
+            if (unpostable.asItem() != Items.AIR) {
+                emiRegistry.addRecipe(new UnposterRecipe(unpostable));
+            }
         }
     }
 
