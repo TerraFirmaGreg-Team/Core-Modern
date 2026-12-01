@@ -83,6 +83,9 @@ public class TFGEmiPlugin implements EmiPlugin {
     public static final EmiRecipeCategory COPPER_POT = new EmiRecipeCategory(TFGCore.id("copper_pot"),
             EmiStack.of(TFGBlocks.COPPER_POT.get()));
 
+    public static final EmiRecipeCategory CERAMIC_POT = new EmiRecipeCategory(TFGCore.id("ceramic_pot"),
+            EmiStack.of(TFGBlocks.CERAMIC_POT.get()));
+
     public static final EmiRecipeCategory SKILLET = new EmiRecipeCategory(TFGCore.id("skillet"),
             EmiStack.of(TFGBlocks.SKILLET.get()));
 
@@ -205,6 +208,12 @@ public class TFGEmiPlugin implements EmiPlugin {
         emiRegistry.addWorkstation(COPPER_POT, EmiStack.of(TFGBlocks.COPPER_POT.get().asItem()));
         for (CopperPotRecipe recipe : emiRegistry.getRecipeManager().getAllRecipesFor(TFGRecipeTypes.COPPER_POT.get())) {
             emiRegistry.addRecipe(new CopperPotEmiRecipe(recipe));
+        }
+
+        emiRegistry.addCategory(CERAMIC_POT);
+        emiRegistry.addWorkstation(CERAMIC_POT, EmiStack.of(TFGBlocks.CERAMIC_POT.get().asItem()));
+        for (CeramicPotRecipe recipe : emiRegistry.getRecipeManager().getAllRecipesFor(TFGRecipeTypes.CERAMIC_POT.get())) {
+            emiRegistry.addRecipe(new CeramicPotEmiRecipe(recipe));
         }
 
         emiRegistry.addCategory(SKILLET);

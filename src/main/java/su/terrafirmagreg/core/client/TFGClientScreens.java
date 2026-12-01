@@ -41,6 +41,7 @@ public final class TFGClientScreens {
             InitScreens.register(WOTMenu.TYPE, WOTScreen::new, "/screens/tfg/wireless_order_terminal.json");
             InitScreens.register(OrderAmountMenu.TYPE, OrderAmountScreen::new, "/screens/tfg/order_amount.json");
             MenuScreens.register(TFGContainers.COPPER_POT.get(), CopperPotScreen::new);
+            MenuScreens.register(TFGContainers.CERAMIC_POT.get(), CeramicPotScreen::new);
             MenuScreens.register(TFGContainers.SKILLET.get(), SkilletScreen::new);
             MenuScreens.register(TFGContainers.MIXING_BOWL.get(), MixingBowlScreen::new);
             MenuScreens.register(TFGContainers.FIRE_BOX.get(), FireBoxScreen::new);

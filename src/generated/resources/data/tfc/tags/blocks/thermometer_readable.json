@@ -1,6 +1,7 @@
 {
   "values": [
     "tfg:gas_burner",
+    "tfg:ceramic_pot",
     "tfg:copper_pot",
     "tfg:skillet",
     "tfg:fire_box",
