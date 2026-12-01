@@ -250,12 +250,6 @@ public class SkilletEmiRecipe implements EmiRecipe {
             holder.add(new CyclingWidget(
                     widgetBounds,
                     new EmiBlockWidget(
-                            TFCBlocks.CHARCOAL_FORGE.get().defaultBlockState().setValue(CharcoalForgeBlock.HEAT, 3),
-                            heatSourceX, heatSourceY, heatSourceZ, renderScale, renderRotX, renderRotY),
-                    new EmiBlockWidget(
-                            BeneathBlocks.HELLFORGE.get().defaultBlockState().setValue(HellforgeBlock.HEAT, 3),
-                            heatSourceX, heatSourceY, heatSourceZ, renderScale, renderRotX, renderRotY),
-                    new EmiBlockWidget(
                             TFGBlocks.FIRE_BOX.get().defaultBlockState().setValue(GasBurnerBlock.HEAT, 3).setValue(GasBurnerBlock.LIT, true),
                             heatSourceX, heatSourceY, heatSourceZ, renderScale, renderRotX, renderRotY),
                     new EmiBlockWidget(
