@@ -27,6 +27,7 @@ import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.SlotWidget;
 import dev.emi.emi.api.widget.TextureWidget;
 import dev.emi.emi.api.widget.WidgetHolder;
+import vazkii.patchouli.common.item.PatchouliItems;
 
 import su.terrafirmagreg.core.TFGCore;
 import su.terrafirmagreg.core.common.data.TFGRecipeTypes;
@@ -75,6 +76,9 @@ public class TFGEmiPlugin implements EmiPlugin {
 
     public static final EmiRecipeCategory UNPOSTABLE = new EmiRecipeCategory(TFGCore.id("unpostable"),
             EmiStack.of(BeneathBlocks.UNPOSTER.get()));
+
+    public static final EmiRecipeCategory FIELD_GUIDE = new EmiRecipeCategory(TFGCore.id("field_guide"),
+            EmiStack.of(PatchouliItems.BOOK));
 
     @Override
     public void register(EmiRegistry emiRegistry) {
@@ -194,6 +198,11 @@ public class TFGEmiPlugin implements EmiPlugin {
         for (UnposterRecipe recipe : emiRegistry.getRecipeManager().getAllRecipesFor(TFGRecipeTypes.UNPOSTER.get()).stream().toList()) {
             emiRegistry.addRecipe(new UnposterEmiRecipe(recipe));
         }
+
+        emiRegistry.addCategory(FIELD_GUIDE);
+        emiRegistry.addWorkstation(FIELD_GUIDE, EmiStack.of(PatchouliItems.BOOK));
+        Arrays.stream(ExportedFieldGuideInfo.RECIPES)
+                .forEach(emiRegistry::addRecipe);
     }
 
     private static final Set<ResourceLocation> LEGACY_FLUID_VEINS = Set.of(
