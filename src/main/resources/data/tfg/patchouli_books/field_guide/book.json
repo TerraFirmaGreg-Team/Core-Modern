@@ -12,5 +12,6 @@
     "subtitle": "2.0.0",
     "name": "tfg.field_guide.name",
     "model": "tfg:field_guide",
-    "use_resource_pack": true
+    "use_resource_pack": true,
+    "i18n": true
 }
