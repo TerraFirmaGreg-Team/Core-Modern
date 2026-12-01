@@ -28,14 +28,14 @@ import vazkii.patchouli.api.PatchouliAPI;
 import su.terrafirmagreg.core.TFGCore;
 
 public class FieldGuideInfoRecipe implements EmiRecipe {
-    private String recipeId;
-    private String entryLangKey;
-    private String titleLangKey;
-    private String entryAddress;
-    private int pageNumber;
-    private String icon;
-    private List<Item> items;
-    private List<TagKey<Item>> tags;
+    private final String recipeId;
+    private final String entryLangKey;
+    private final String titleLangKey;
+    private final String entryAddress;
+    private final int pageNumber;
+    private final String icon;
+    private final List<Item> items;
+    private final List<TagKey<Item>> tags;
 
     public FieldGuideInfoRecipe(String recipeId, String entryLangKey, String titleLangKey, String entryAddress, int pageNumber, String icon, String[] items, String[] tags) {
         this.recipeId = recipeId;
