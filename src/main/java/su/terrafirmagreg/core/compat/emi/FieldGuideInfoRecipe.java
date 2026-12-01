@@ -18,6 +18,7 @@ import dev.emi.emi.api.recipe.EmiRecipe;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
+import dev.emi.emi.api.widget.TextWidget;
 import dev.emi.emi.api.widget.WidgetHolder;
 import vazkii.patchouli.api.PatchouliAPI;
 
@@ -92,7 +93,7 @@ public class FieldGuideInfoRecipe implements EmiRecipe {
 
     @Override
     public int getDisplayHeight() {
-        return 58;
+        return 48;
     }
 
     @Override
@@ -103,7 +104,7 @@ public class FieldGuideInfoRecipe implements EmiRecipe {
     @Override
     public void addWidgets(WidgetHolder widgets) {
 
-		// Entry image
+        // Entry image
         if (icon.endsWith(".png")) {
             widgets.addTexture(ResourceLocation.parse(icon), 5, 6, 16, 16, 0, 0, 16, 16, 16, 16);
         } else {
@@ -113,10 +114,8 @@ public class FieldGuideInfoRecipe implements EmiRecipe {
             }
         }
 
-		// TODO: how do we handle the translation of these?
         widgets.addText(Component.literal(entryLangKey), 23, 3, 16777215, true);
-        widgets.addText(Component.literal("Page " + pageNumber), 23, 15, 16777215, true);
-		// TODO: add page title too, if it has one?
+        widgets.addText(Component.translatable("tfg.emi.field_guide.page_number", pageNumber), 23, 15, 16777215, true);
 
         // Open button
         var bookTexture = ResourceLocation.fromNamespaceAndPath("patchouli", "textures/item/book_brown.png");
@@ -130,21 +129,19 @@ public class FieldGuideInfoRecipe implements EmiRecipe {
                         TFGCore.LOGGER.error("Failed to open field guid entry {}: {}", entryAddress, ex.getMessage());
                     }
                 });
-		// TODO: langs
+        // TODO: langs
         widgets.addTooltip(List.of(
-                ClientTooltipComponent.create(Component.literal("Click to read this page").getVisualOrderText())), 174, 0, 25, 30);
-        widgets.addText(Component.literal("Open"), 174, 16, 16777215, true);
+                ClientTooltipComponent.create(Component.translatable("tfg.emi.field_guide.click_me").getVisualOrderText())), 174, 0, 25, 30);
+        widgets.addText(Component.translatable("tfg.emi.field_guide.open"), 198, 16, 16777215, true).horizontalAlign(TextWidget.Alignment.END);
 
         // Items mentioned
-        widgets.addText(Component.literal("Mentioned: "), 3, 27, 16777215, true);
-
         int offset = 3;
         int addedSlots = 0;
         List<EmiIngredient> excess = new ArrayList<>();
 
         for (Item item : items) {
             if (addedSlots < 9) {
-                widgets.addSlot(EmiStack.of(item), offset, 38);
+                widgets.addSlot(EmiStack.of(item), offset, 27);
                 offset += 18;
                 addedSlots++;
             } else {
@@ -154,7 +151,7 @@ public class FieldGuideInfoRecipe implements EmiRecipe {
 
         for (TagKey<Item> tag : tags) {
             if (addedSlots < 9) {
-                widgets.addSlot(EmiIngredient.of(tag), offset, 38);
+                widgets.addSlot(EmiIngredient.of(tag), offset, 27);
                 offset += 18;
                 addedSlots++;
             } else {
@@ -163,7 +160,7 @@ public class FieldGuideInfoRecipe implements EmiRecipe {
         }
 
         if (!excess.isEmpty()) {
-            widgets.addSlot(EmiIngredient.of(excess), offset, 38);
+            widgets.addSlot(EmiIngredient.of(excess), offset, 27);
         }
     }
 }
