@@ -3,9 +3,12 @@ package su.terrafirmagreg.core.compat.emi;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 
 import org.jetbrains.annotations.Nullable;
 
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -27,15 +30,17 @@ import su.terrafirmagreg.core.TFGCore;
 public class FieldGuideInfoRecipe implements EmiRecipe {
     private String recipeId;
     private String entryLangKey;
+    private String titleLangKey;
     private String entryAddress;
     private int pageNumber;
     private String icon;
     private List<Item> items;
     private List<TagKey<Item>> tags;
 
-    public FieldGuideInfoRecipe(String recipeId, String entryLangKey, String entryAddress, int pageNumber, String icon, String[] items, String[] tags) {
+    public FieldGuideInfoRecipe(String recipeId, String entryLangKey, String titleLangKey, String entryAddress, int pageNumber, String icon, String[] items, String[] tags) {
         this.recipeId = recipeId;
         this.entryLangKey = entryLangKey;
+        this.titleLangKey = titleLangKey;
         this.entryAddress = entryAddress;
         this.pageNumber = pageNumber;
         this.icon = icon;
@@ -88,7 +93,7 @@ public class FieldGuideInfoRecipe implements EmiRecipe {
 
     @Override
     public int getDisplayWidth() {
-        return 200;
+        return Math.max(200, pageNumberAndTitleWidth());
     }
 
     @Override
@@ -99,6 +104,21 @@ public class FieldGuideInfoRecipe implements EmiRecipe {
     @Override
     public boolean supportsRecipeTree() {
         return false;
+    }
+
+    private int pageNumberAndTitleWidth() {
+        Font font = Minecraft.getInstance().font;
+        int textWidth = font.width(Component.translatable("tfg.emi.field_guide.page_number", pageNumber));
+
+        if (!Objects.equals(titleLangKey, "")) {
+            textWidth += font.width(", ");
+            textWidth += font.width(Component.translatable(titleLangKey));
+        }
+
+        textWidth += font.width(Component.translatable("tfg.emi.field_guide.open"));
+        textWidth += 10; // padding between the title and Open text
+
+        return textWidth + 23; // Left indent
     }
 
     @Override
@@ -114,13 +134,20 @@ public class FieldGuideInfoRecipe implements EmiRecipe {
             }
         }
 
-        widgets.addText(Component.literal(entryLangKey), 23, 3, 16777215, true);
-        widgets.addText(Component.translatable("tfg.emi.field_guide.page_number", pageNumber), 23, 15, 16777215, true);
+        widgets.addText(Component.translatable(entryLangKey), 23, 3, 16777215, true);
+
+        var pageNum = Component.translatable("tfg.emi.field_guide.page_number", pageNumber);
+        if (!Objects.equals(titleLangKey, "")) {
+            pageNum.append(Component.literal(", ")).append(Component.translatable(titleLangKey));
+        }
+        widgets.addText(pageNum, 23, 15, 16777215, true);
 
         // Open button
         var bookTexture = ResourceLocation.fromNamespaceAndPath("patchouli", "textures/item/book_brown.png");
-        widgets.addTexture(bookTexture, 178, 0, 16, 16, 0, 0, 16, 16, 16, 16);
-        widgets.addButton(174, 0, 25, 30, 0, 0, bookTexture,
+
+        int displayWidth = getDisplayWidth();
+        widgets.addTexture(bookTexture, displayWidth - 22, 0, 16, 16, 0, 0, 16, 16, 16, 16);
+        widgets.addButton(displayWidth - 27, 0, 30, 25, 0, 0, bookTexture,
                 () -> true,
                 (double mouseX, double mouseY, int button) -> {
                     try {
@@ -129,10 +156,10 @@ public class FieldGuideInfoRecipe implements EmiRecipe {
                         TFGCore.LOGGER.error("Failed to open field guid entry {}: {}", entryAddress, ex.getMessage());
                     }
                 });
-        // TODO: langs
-        widgets.addTooltip(List.of(
-                ClientTooltipComponent.create(Component.translatable("tfg.emi.field_guide.click_me").getVisualOrderText())), 174, 0, 25, 30);
-        widgets.addText(Component.translatable("tfg.emi.field_guide.open"), 198, 16, 16777215, true).horizontalAlign(TextWidget.Alignment.END);
+
+        widgets.addTooltip(List.of(ClientTooltipComponent.create(Component.translatable("tfg.emi.field_guide.click_me").getVisualOrderText())),
+                displayWidth - 27, 0, 30, 25);
+        widgets.addText(Component.translatable("tfg.emi.field_guide.open"), displayWidth - 2, 16, 16777215, true).horizontalAlign(TextWidget.Alignment.END);
 
         // Items mentioned
         int offset = 3;
