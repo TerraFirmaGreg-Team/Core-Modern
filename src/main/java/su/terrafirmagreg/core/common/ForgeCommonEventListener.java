@@ -43,7 +43,7 @@ import net.minecraftforge.registries.MissingMappingsEvent;
 
 import su.terrafirmagreg.core.TFGCore;
 import su.terrafirmagreg.core.common.block.appliances.SkilletBlock;
-import su.terrafirmagreg.core.common.blockentity.appliances.FireBoxBlockEntity;
+import su.terrafirmagreg.core.common.blockentity.appliances.CeramicPotBlockEntity;
 import su.terrafirmagreg.core.common.blockentity.appliances.GasBurnerBlockEntity;
 import su.terrafirmagreg.core.common.capability.LargeEggCapability;
 import su.terrafirmagreg.core.common.capability.LargeEggHandler;
@@ -70,6 +70,8 @@ public final class ForgeCommonEventListener {
         Level level = event.getLevel();
         BlockPos pos = event.getPos();
         BlockState state = event.getState();
+
+        // Gas Burner
         if (state.is(TFGBlocks.GAS_BURNER.get())) {
             BlockEntity entity = level.getBlockEntity(pos);
             if (entity instanceof GasBurnerBlockEntity burner && burner.light(state)) {
@@ -81,14 +83,29 @@ public final class ForgeCommonEventListener {
                 event.setCanceled(true);
             }
         }
-        if (state.is(TFGBlocks.FIRE_BOX.get())) {
+
+        // Fire Box
+        if (state.is(TFGBlocks.CERAMIC_POT.get())) {
+            if (level.getBlockEntity(pos) instanceof CeramicPotBlockEntity ceramicPot) {
+                ceramicPot.light();
+            }
+            event.setCanceled(true);
+        } else if (level.getBlockState(pos.below()).is(TFGBlocks.CERAMIC_POT.get())) {
+            if (level.getBlockEntity(pos.below()) instanceof CeramicPotBlockEntity ceramicPot) {
+                ceramicPot.light();
+            }
+            event.setCanceled(true);
+        }
+
+        // Ceramic Pot
+        if (state.is(TFGBlocks.CERAMIC_POT.get())) {
             BlockEntity entity = level.getBlockEntity(pos);
-            if (entity instanceof FireBoxBlockEntity fireBox && fireBox.light(state)) {
+            if (entity instanceof CeramicPotBlockEntity ceramicPot && ceramicPot.light()) {
                 event.setCanceled(true);
             }
-        } else if (level.getBlockState(pos.below()).is(TFGBlocks.FIRE_BOX.get())) {
+        } else if (level.getBlockState(pos.below()).is(TFGBlocks.CERAMIC_POT.get())) {
             BlockEntity entity = level.getBlockEntity(pos.below());
-            if (entity instanceof FireBoxBlockEntity fireBox && fireBox.light(level.getBlockState(pos.below()))) {
+            if (entity instanceof CeramicPotBlockEntity ceramicPot && ceramicPot.light()) {
                 event.setCanceled(true);
             }
         }
