@@ -1,4 +1,4 @@
-package su.terrafirmagreg.core.common.tfgt.recipe.condition;
+package su.terrafirmagreg.core.common.tfgt.recipe.condition.environment;
 
 import org.jetbrains.annotations.NotNull;
 

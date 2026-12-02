@@ -7,6 +7,7 @@ import com.mojang.serialization.Codec;
 
 import su.terrafirmagreg.core.TFGCore;
 import su.terrafirmagreg.core.common.tfgt.recipe.condition.*;
+import su.terrafirmagreg.core.common.tfgt.recipe.condition.environment.*;
 
 /**
  * Registry class for TFG custom recipe conditions.
@@ -17,6 +18,8 @@ public class TFGRecipeConditions {
     }
 
     public static RecipeConditionType<AtmosphereCondition> ATMOSPHERE;
+    public static RecipeConditionType<PressureCondition> PRESSURE;
+    public static RecipeConditionType<TemperatureCondition> TEMPERATURE;
     public static RecipeConditionType<MonthCondition> MONTHS;
     public static RecipeConditionType<SeasonCondition> SEASONS;
     public static RecipeConditionType<AverageTemperatureCondition> CLIMATE_AVG_TEMPERATURE;
@@ -30,6 +33,8 @@ public class TFGRecipeConditions {
 
     static {
         ATMOSPHERE = register("atmosphere", AtmosphereCondition::new, AtmosphereCondition.CODEC);
+        PRESSURE = register("pressure", PressureCondition::new, PressureCondition.CODEC);
+        TEMPERATURE = register("temperature", TemperatureCondition::new, TemperatureCondition.CODEC);
         MONTHS = register("months", MonthCondition::new, MonthCondition.CODEC);
         SEASONS = register("seasons", SeasonCondition::new, SeasonCondition.CODEC);
         CLIMATE_AVG_TEMPERATURE = register("climate_avg_temperature", AverageTemperatureCondition::new, AverageTemperatureCondition.CODEC);
