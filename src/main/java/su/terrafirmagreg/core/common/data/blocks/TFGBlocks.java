@@ -61,6 +61,7 @@ import su.terrafirmagreg.core.common.data.TFGBlockEntities;
 import su.terrafirmagreg.core.common.data.TFGFluids;
 import su.terrafirmagreg.core.common.data.TFGTags;
 import su.terrafirmagreg.core.common.item.BakingDishItem;
+import su.terrafirmagreg.core.common.item.CeramicPotBlockItem;
 import su.terrafirmagreg.core.common.item.CookingApplianceBlockItem;
 import su.terrafirmagreg.core.common.item.GasBurnerBlockItem;
 import su.terrafirmagreg.core.common.item.MixingBowlItem;
@@ -355,6 +356,59 @@ public final class TFGBlocks {
     public static final BlockEntry<StorageProviderBlock> STORAGE_PROVIDER = TFGCore.REGISTRATE.block("storage_provider", p -> new StorageProviderBlock())
             .setData(ProviderType.BLOCKSTATE, NonNullBiConsumer.noop())
             .item(BlockItem::new).setData(ProviderType.ITEM_MODEL, NonNullBiConsumer.noop()).build()
+            .register();
+
+    public static final BlockEntry<CeramicPotBlock> CERAMIC_POT = TFGCore.REGISTRATE
+            .block("ceramic_pot", p -> new CeramicPotBlock(ExtendedProperties.of(TFCBlocks.POT.get())
+                    .sound(SoundType.DECORATED_POT)
+                    .blockEntity(TFGBlockEntities.CERAMIC_POT)
+                    .strength(2.0f, 5.0f)
+                    .noOcclusion()
+                    .lightLevel(state -> state.getValue(CeramicPotBlock.LIT) ? 15 : 0)
+                    .ticks(CeramicPotBlockEntity::serverTick, CookingApplianceBlockEntity::clientTick)))
+            .addLayer(() -> RenderType::cutout)
+            .blockstate((ctx, prov) -> {
+                var builder = prov.getMultipartBuilder(ctx.getEntry());
+                var standalonePot = prov.models().withExistingParent("block/cooking_appliances/" + ctx.getName(), TFGCore.id("block/" + ctx.getName() + "_parent"));
+                var firepitPot = prov.models().withExistingParent("block/cooking_appliances/firepit_" + ctx.getName(), TFGCore.id("block/firepit_" + ctx.getName() + "_parent"));
+                var firepitUnlit = prov.models().getExistingFile(ResourceLocation.fromNamespaceAndPath("tfc", "block/firepit_unlit"));
+                var firepitLit = prov.models().getExistingFile(ResourceLocation.fromNamespaceAndPath("tfc", "block/firepit_lit_low"));
+
+                for (Direction dir : Direction.Plane.HORIZONTAL) {
+                    int yRot = ((int) dir.toYRot() + 180) % 360;
+                    builder.part().modelFile(standalonePot).rotationY(yRot).addModel()
+                            .condition(CeramicPotBlock.FACING, dir)
+                            .condition(CeramicPotBlock.FIREPIT, false)
+                            .end();
+                    builder.part().modelFile(firepitPot).rotationY(yRot).addModel()
+                            .condition(CeramicPotBlock.FACING, dir)
+                            .condition(CeramicPotBlock.FIREPIT, true)
+                            .end();
+                    builder.part().modelFile(firepitUnlit).rotationY(yRot).addModel()
+                            .condition(CeramicPotBlock.FACING, dir)
+                            .condition(CeramicPotBlock.FIREPIT, true)
+                            .condition(CeramicPotBlock.LIT, false)
+                            .end();
+                    builder.part().modelFile(firepitLit).rotationY(yRot).addModel()
+                            .condition(CeramicPotBlock.FACING, dir)
+                            .condition(CeramicPotBlock.FIREPIT, true)
+                            .condition(CeramicPotBlock.LIT, true)
+                            .end();
+                }
+            })
+            .tag(BlockTags.MINEABLE_WITH_PICKAXE, TFCTags.Blocks.THERMOMETER_READABLE)
+            .loot((lt, block) -> lt.add(block, LootTable.lootTable()
+                    .withPool(LootPool.lootPool()
+                            .name("loot_pool")
+                            .setRolls(ConstantValue.exactly(1))
+                            .add(LootItem.lootTableItem(block)
+                                    .apply(CopyNameFunction.copyName(CopyNameFunction.NameSource.BLOCK_ENTITY))
+                                    .apply(CopyNbtFunction.copyData(ContextNbtProvider.BLOCK_ENTITY)
+                                            .copy("inventory", "BlockEntityTag.inventory", CopyNbtFunction.MergeStrategy.REPLACE)))
+                            .when(ExplosionCondition.survivesExplosion()))))
+            .item(CeramicPotBlockItem::new)
+            .model((ctx, prov) -> prov.withExistingParent(ctx.getName(), prov.modLoc("block/cooking_appliances/" + ctx.getName())))
+            .build()
             .register();
 
     public static final BlockEntry<CopperPotBlock> COPPER_POT = TFGCore.REGISTRATE

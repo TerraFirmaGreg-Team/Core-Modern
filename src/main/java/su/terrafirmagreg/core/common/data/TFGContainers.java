@@ -52,6 +52,10 @@ public class TFGContainers {
             .<CopperPotBlockEntity, CopperPotContainer>registerBlockEntityContainer("copper_pot",
                     TFGBlockEntities.COPPER_POT, CopperPotContainer::create);
 
+    public static final RegistryObject<MenuType<CeramicPotContainer>> CERAMIC_POT = TFGContainers
+            .<CeramicPotBlockEntity, CeramicPotContainer>registerBlockEntityContainer("ceramic_pot",
+                    TFGBlockEntities.CERAMIC_POT, CeramicPotContainer::create);
+
     public static final RegistryObject<MenuType<SkilletContainer>> SKILLET = TFGContainers
             .<SkilletBlockEntity, SkilletContainer>registerBlockEntityContainer("skillet",
                     TFGBlockEntities.SKILLET, SkilletContainer::create);

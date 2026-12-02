@@ -180,6 +180,11 @@ public class TFGItemTooltipHelpers {
         if (block instanceof BakingDishBlock) {
             tooltip.add(shiftHintTooltip(Component.translatable("tfg.tooltip.baking_dish.flavor_text")));
         }
+
+        // Ceramic Pot
+        if (block instanceof CeramicPotBlock) {
+            tooltip.add(shiftHintTooltip(Component.translatable("tfg.tooltip.ceramic_pot.flavor_text")));
+        }
     }
 
     @SuppressWarnings({ "deprecation", "ConstantConditions" })
