@@ -47,6 +47,7 @@ public class TFGBlocks_Struts {
         STRUTS.add(woodStrut("copper_brace", "wood", TFGCore.id("block/girder/wood/copper_brace")));
         STRUTS.add(woodStrut("tin_alloy_brace", "wood", TFGCore.id("block/girder/wood/tin_alloy_brace")));
         STRUTS.add(woodStrut("zinc_brace", "wood", TFGCore.id("block/girder/wood/zinc_brace")));
+        STRUTS.add(woodStrut("rope_brace", "wood", TFGCore.id("block/girder/wood/rope_brace")));
     }
 
     public static BlockEntry<TFGStrutBlock> strut(String id, String type, ResourceLocation texLoc) {
