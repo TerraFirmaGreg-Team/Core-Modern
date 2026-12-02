@@ -11,13 +11,14 @@ import earth.terrarium.adastra.api.planets.Planet;
 
 import su.terrafirmagreg.core.common.block.VenusFireBlock;
 import su.terrafirmagreg.core.common.data.blocks.TFGBlocks_Venus;
+import su.terrafirmagreg.core.config.TFGConfig;
 
 public final class VenusEnvironmentalHelpers {
 
     public static final int ACID_FIRE_CHANCE = 4;
 
     public static void tickChunk(ServerLevel level, LevelChunk chunk, ProfilerFiller profiler) {
-        if (!level.dimension().equals(Planet.VENUS) || !level.isRaining() || level.random.nextInt(ACID_FIRE_CHANCE) != 0)
+        if (!TFGConfig.SERVER.enableVenusAcidFire.get() || !level.dimension().equals(Planet.VENUS) || !level.isRaining() || level.random.nextInt(ACID_FIRE_CHANCE) != 0)
             return;
 
         final ChunkPos chunkPos = chunk.getPos();
