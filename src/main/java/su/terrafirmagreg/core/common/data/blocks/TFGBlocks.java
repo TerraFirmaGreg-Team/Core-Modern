@@ -370,7 +370,7 @@ public final class TFGBlocks {
             .blockstate((ctx, prov) -> {
                 var builder = prov.getMultipartBuilder(ctx.getEntry());
                 var standalonePot = prov.models().withExistingParent("block/cooking_appliances/" + ctx.getName(), TFGCore.id("block/" + ctx.getName() + "_parent"));
-                var firepitPot = prov.models().getExistingFile(ResourceLocation.fromNamespaceAndPath("tfc", "block/firepit_pot"));
+                var firepitPot = prov.models().withExistingParent("block/cooking_appliances/firepit_" + ctx.getName(), TFGCore.id("block/firepit_" + ctx.getName() + "_parent"));
                 var firepitUnlit = prov.models().getExistingFile(ResourceLocation.fromNamespaceAndPath("tfc", "block/firepit_unlit"));
                 var firepitLit = prov.models().getExistingFile(ResourceLocation.fromNamespaceAndPath("tfc", "block/firepit_lit_low"));
 

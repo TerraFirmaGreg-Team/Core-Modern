@@ -11,7 +11,7 @@
     },
     {
       "apply": {
-        "model": "tfc:block/firepit_pot"
+        "model": "tfg:block/cooking_appliances/firepit_ceramic_pot"
       },
       "when": {
         "facing": "north",
@@ -50,7 +50,7 @@
     },
     {
       "apply": {
-        "model": "tfc:block/firepit_pot",
+        "model": "tfg:block/cooking_appliances/firepit_ceramic_pot",
         "y": 90
       },
       "when": {
@@ -92,7 +92,7 @@
     },
     {
       "apply": {
-        "model": "tfc:block/firepit_pot",
+        "model": "tfg:block/cooking_appliances/firepit_ceramic_pot",
         "y": 180
       },
       "when": {
@@ -134,7 +134,7 @@
     },
     {
       "apply": {
-        "model": "tfc:block/firepit_pot",
+        "model": "tfg:block/cooking_appliances/firepit_ceramic_pot",
         "y": 270
       },
       "when": {
