@@ -357,14 +357,14 @@ public class TFGMachines {
             "steam_fluid_import_hatch",
             "Steam Import Hatch",
             IO.IN,
-            new int[] { GTValues.EV, GTValues.IV, GTValues.LuV, GTValues.ZPM, GTValues.UV },
+            new int[] { GTValues.HV, GTValues.EV, GTValues.IV, GTValues.LuV, GTValues.ZPM, GTValues.UV },
             TFGPartAbility.STEAM_FLUID_INPUT);
 
     public static final MachineDefinition[] STEAM_FLUID_EXPORT_HATCH = registerSteamFluidHatch(
             "steam_fluid_export_hatch",
             "Steam Export Hatch",
             IO.OUT,
-            new int[] { GTValues.EV, GTValues.IV, GTValues.LuV, GTValues.ZPM, GTValues.UV },
+            new int[] { GTValues.HV, GTValues.EV, GTValues.IV, GTValues.LuV, GTValues.ZPM, GTValues.UV },
             TFGPartAbility.STEAM_FLUID_OUTPUT);
 
     private static MachineDefinition[] registerSteamFluidHatch(

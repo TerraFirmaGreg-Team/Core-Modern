@@ -8,7 +8,7 @@ cctweaked = "1.121.0"
 configuration = "3.1.0-forge,1.20.1"
 architecturyApi = "9.2.14+forge"
 ferriteCore = "6.0.1-forge,1.20.1"
-tmrv = "0.9.0+mc.20.1"
+tmrv = "9600340"
 
 # EMI
 emi = "1.1.24+1.20.1+forge"
@@ -128,7 +128,7 @@ oculus = "1.20.1-1.8.0"
 configuration = { module = "maven.modrinth:configuration", version.ref = "configuration" }
 architecturyApi = { module = "maven.modrinth:architectury-api", version.ref = "architecturyApi" }
 ferriteCore = { module = "maven.modrinth:ferrite-core", version.ref = "ferriteCore" }
-tmrv = { module = "maven.modrinth:tmrv", version.ref = "tmrv" }
+tmrv = { module = "curse.maven:tmrv-updated-1727144", version.ref = "tmrv" }
 
 # EMI
 emi = { module = "maven.modrinth:emi", version.ref = "emi" }
