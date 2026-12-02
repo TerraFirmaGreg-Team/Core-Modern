@@ -201,8 +201,8 @@ public class TFGEmiPlugin implements EmiPlugin {
 
         emiRegistry.addCategory(FIELD_GUIDE);
         emiRegistry.addWorkstation(FIELD_GUIDE, EmiStack.of(PatchouliItems.BOOK));
-        Arrays.stream(ExportedFieldGuideInfo.RECIPES)
-                .forEach(emiRegistry::addRecipe);
+
+        FieldGuideInfoLoader.load().forEach(emiRegistry::addRecipe);
     }
 
     private static final Set<ResourceLocation> LEGACY_FLUID_VEINS = Set.of(
