@@ -25,6 +25,9 @@ public class TFGRecipeConditions {
 
     public static RecipeConditionType<AnimalPresentCondition> ANIMAL_PRESENT;
 
+    public static RecipeConditionType<SkyAccessCondition> SKY_ACCESS;
+    public static RecipeConditionType<LightLevelCondition> LIGHT_LEVEL;
+
     public static void init() {
     }
 
@@ -36,6 +39,8 @@ public class TFGRecipeConditions {
         CLIMATE_AVG_RAINFALL = register("climate_avg_rainfall", AverageRainfallCondition::new, AverageRainfallCondition.CODEC);
         GRAVITY = register("gravity", GravityCondition::new, GravityCondition.CODEC);
         ANIMAL_PRESENT = register("animal_present", AnimalPresentCondition::new, AnimalPresentCondition.CODEC);
+        SKY_ACCESS = register("sky_access", SkyAccessCondition::new, SkyAccessCondition.CODEC);
+        LIGHT_LEVEL = register("light_level", LightLevelCondition::new, LightLevelCondition.CODEC);
     }
 
     private static <T extends RecipeCondition<T>> RecipeConditionType<T> register(

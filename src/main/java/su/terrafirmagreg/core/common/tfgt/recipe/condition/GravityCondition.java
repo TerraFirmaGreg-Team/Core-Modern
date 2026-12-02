@@ -148,8 +148,7 @@ public class GravityCondition extends RecipeCondition<GravityCondition> {
 
         BlockPos pos = machine.getBlockPos();
         float gravityRatio = GravityApi.API.getGravity(serverLevel, pos);
-        boolean passes = isPasses(gravityRatio);
-        return isReverse != passes;
+        return isPasses(gravityRatio);
     }
 
     /**

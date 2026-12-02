@@ -78,9 +78,7 @@ public class OxygenatedCondition extends RecipeCondition<OxygenatedCondition> {
 
         BlockPos pos = machine.getBlockPos();
         // Check the machine position directly, walls are oxygenated too.
-        boolean hasOxygen = EnvironmentSystem.hasOxygen(serverLevel, pos);
-        boolean passes = isOxygenated == hasOxygen;
-        return isReverse != passes;
+        return isOxygenated == EnvironmentSystem.hasOxygen(serverLevel, pos);
     }
 
     @Override

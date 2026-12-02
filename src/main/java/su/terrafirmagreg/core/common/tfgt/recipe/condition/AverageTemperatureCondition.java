@@ -15,6 +15,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 
 import su.terrafirmagreg.core.common.data.tfgt.TFGRecipeConditions;
+import su.terrafirmagreg.core.common.environment.EnvironmentSystem;
 
 /**
  * Recipe condition that checks TFC average temperature at the machine position.
@@ -142,20 +143,22 @@ public class AverageTemperatureCondition extends RecipeCondition<AverageTemperat
             return false;
 
         BlockPos pos = machine.getBlockPos();
-        float climate = Climate.getAverageTemperature(serverLevel, pos);
+        // add the ability to check the Heat Pump temperature otherwise the TFC climate average
+        float temperature = EnvironmentSystem.getHeatPumpTemperature(serverLevel, pos)
+                .orElseGet(() -> Climate.getAverageTemperature(serverLevel, pos));
 
         boolean passes;
         switch (mode) {
-            case GT -> passes = climate > value;
-            case LT -> passes = climate < value;
+            case GT -> passes = temperature > value;
+            case LT -> passes = temperature < value;
             case BETWEEN -> {
                 float s = Math.min(start, end);
                 float e = Math.max(start, end);
-                passes = climate > s && climate < e;
+                passes = temperature > s && temperature < e;
             }
             default -> passes = false;
         }
-        return isReverse != passes;
+        return passes;
     }
 
     @Override
