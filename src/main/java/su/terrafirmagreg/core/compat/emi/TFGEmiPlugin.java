@@ -222,9 +222,7 @@ public class TFGEmiPlugin implements EmiPlugin {
 
         emiRegistry.addCategory(FIELD_GUIDE);
         emiRegistry.addWorkstation(FIELD_GUIDE, EmiStack.of(PatchouliItems.BOOK));
-
         FieldGuideInfoLoader.load().forEach(emiRegistry::addRecipe);
-    }
 
         //Cooking Appliances
         emiRegistry.addCategory(COPPER_POT);
