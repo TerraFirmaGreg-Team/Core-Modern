@@ -11,7 +11,6 @@ import net.minecraft.world.level.material.Fluid;
 
 import earth.terrarium.adastra.api.planets.Planet;
 
-import su.terrafirmagreg.core.common.data.TFGTags;
 import su.terrafirmagreg.core.utils.TFGHelpers;
 
 /**
@@ -81,13 +80,5 @@ public record DimensionEnvironment(
 
     public static boolean isRegistered(ResourceKey<Level> dimension) {
         return REGISTRY.containsKey(dimension);
-    }
-
-    /**
-     * Use atmosphere instead.
-     */
-    @Deprecated
-    public boolean hasOxygen() {
-        return atmosphere != null && atmosphere.is(TFGTags.Fluids.BreathableAir);
     }
 }

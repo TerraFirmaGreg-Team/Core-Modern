@@ -9,20 +9,21 @@ import net.minecraft.server.level.ServerLevel;
 
 import su.terrafirmagreg.core.common.data.tfgt.TFGRecipeConditions;
 import su.terrafirmagreg.core.common.environment.EnvironmentSystem;
+import su.terrafirmagreg.core.common.tfgt.recipe.condition.AbstractRangeCondition;
 
 /**
  * Recipe condition that requires the environment gravity to be within some bounds.
  */
-public class GravityCondition extends AbstractEnvironmentCondition<GravityCondition> {
+public class GravityCondition extends AbstractRangeCondition<GravityCondition> {
 
-    public static final Codec<GravityCondition> CODEC = AbstractEnvironmentCondition.codec(GravityCondition::new);
+    public static final Codec<GravityCondition> CODEC = AbstractRangeCondition.codec(GravityCondition::new);
 
     public GravityCondition() {
         this(null, null);
     }
 
     public GravityCondition(@Nullable Float min, @Nullable Float max) {
-        super(TFGRecipeConditions.GRAVITY, min, max, 1f, "%.2f");
+        super(TFGRecipeConditions.GRAVITY, min, max);
     }
 
     @Override

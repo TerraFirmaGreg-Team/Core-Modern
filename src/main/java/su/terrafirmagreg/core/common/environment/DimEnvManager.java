@@ -28,7 +28,6 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import lombok.Getter;
 
 import su.terrafirmagreg.core.TFGCore;
-import su.terrafirmagreg.core.common.data.TFGTags;
 import su.terrafirmagreg.core.common.environment.PassabilityChecker.PassInfo;
 import su.terrafirmagreg.core.common.environment.PassabilityChecker.PassInfo.PassType;
 
@@ -336,15 +335,6 @@ public class DimEnvManager extends SavedData {
         }
 
         return environment.atmosphere();
-    }
-
-    /**
-     * Use getAtmosphere instead.
-     */
-    @Deprecated
-    public boolean hasOxygen(BlockPos pos) {
-        Fluid atmosphere = getAtmosphere(pos);
-        return atmosphere != null && atmosphere.is(TFGTags.Fluids.BreathableAir);
     }
 
     /**

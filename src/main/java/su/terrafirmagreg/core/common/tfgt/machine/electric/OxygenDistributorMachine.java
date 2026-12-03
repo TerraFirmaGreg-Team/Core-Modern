@@ -126,19 +126,15 @@ public class OxygenDistributorMachine implements IBlockSensitiveMachine, IEnviro
 
     /** Called by the wrapper's beforeWorking. */
     public void beforeWorking(@Nullable GTRecipe recipe) {
-        updateFluidCost(recipe);
-        currentAtmosphere = resolveAtmosphere(recipe);
+        FluidIngredient ingredient = recipe == null ? null : getFluidIngredient(recipe);
+        updateFluidCost(ingredient);
+        currentAtmosphere = resolveAtmosphere(ingredient);
     }
 
-    private void updateFluidCost(@Nullable GTRecipe recipe) {
+    private void updateFluidCost(@Nullable FluidIngredient ingredient) {
         if (!(host.getRecipeLogic() instanceof EnvironmentRecipeLogic envLogic))
             return;
-        if (recipe == null) {
-            envLogic.setFluidCostPerTick(0);
-            return;
-        }
 
-        FluidIngredient ingredient = getFluidIngredient(recipe);
         int baseCost = ingredient == null ? 0 : ingredient.getAmount();
         // baseCost mB/min per 10k blocks -> mB/tick for actual volume and multiply by Rotor Efficiency
         envLogic.setFluidCostPerTick(baseCost * computeEffectiveVolume() / (60.0 * 20 * EnclosedRoomEnergyCurve.BASE_VOLUME) * host.getConsumptionMultiplier());
@@ -153,11 +149,7 @@ public class OxygenDistributorMachine implements IBlockSensitiveMachine, IEnviro
     }
 
     @Nullable
-    private Fluid resolveAtmosphere(@Nullable GTRecipe recipe) {
-        if (recipe == null)
-            return null;
-
-        FluidIngredient ingredient = getFluidIngredient(recipe);
+    private Fluid resolveAtmosphere(@Nullable FluidIngredient ingredient) {
         FluidStack stack = host.getAtmosphereInput();
         if (ingredient == null || stack == null || !ingredient.test(stack))
             return null;
@@ -167,12 +159,9 @@ public class OxygenDistributorMachine implements IBlockSensitiveMachine, IEnviro
 
     private int computeEffectiveVolume() {
         RoomScan scan = getRoomScan();
-        if (scan.isSealed()) {
-            return Math.max(1, scan.interiorSize());
-        } else if (scan.status() == Status.NULL) {
-            return 1;
-        }
-        return EnclosedRoomEnergyCurve.BASE_VOLUME;
+        if (!scan.isSealed())
+            return scan.status() == Status.NULL ? 1 : EnclosedRoomEnergyCurve.BASE_VOLUME;
+        return Math.max(1, scan.interiorSize());
     }
 
     //////////////////////////////////////

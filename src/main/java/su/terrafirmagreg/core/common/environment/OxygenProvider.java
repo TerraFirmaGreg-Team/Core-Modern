@@ -18,8 +18,6 @@ import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import lombok.Getter;
 import lombok.Setter;
 
-import su.terrafirmagreg.core.common.data.TFGTags;
-
 /**
  * Lightweight oxygen provider that persists independently of the GT machine.
  * Stays in memory as long as the dimension is loaded, even if the machine's chunk unloads.
@@ -44,11 +42,6 @@ public class OxygenProvider {
     @Nullable
     private Fluid atmosphere;
 
-    /** Last pressure supplied by the machine, in Pa */
-    @Getter
-    @Setter
-    private float pressure = DimensionEnvironment.EARTH_PRESSURE;
-
     public OxygenProvider(BlockPos machinePos) {
         this.machinePos = machinePos;
     }
@@ -72,18 +65,8 @@ public class OxygenProvider {
                 return null;
             }
             atmosphere = attachedMachine.getAtmosphere();
-            pressure = attachedMachine.getPressure();
         }
         return atmosphere;
-    }
-
-    /**
-     * Use getAtmosphere instead.
-     */
-    @Deprecated
-    public boolean hasOxygen(BlockPos pos) {
-        Fluid supplied = getAtmosphere(pos);
-        return supplied != null && supplied.is(TFGTags.Fluids.BreathableAir);
     }
 
     /** @return Whether the machine is currently loaded and attached */
@@ -100,7 +83,6 @@ public class OxygenProvider {
     public void attach(IEnvironmentMachine.IAtmosphereMachine machine) {
         this.attachedMachine = machine;
         this.atmosphere = machine.getAtmosphere();
-        this.pressure = machine.getPressure();
     }
 
     /** Called when the machine's chunk unloads. */
@@ -108,7 +90,6 @@ public class OxygenProvider {
         if (attachedMachine != null) {
             if (attachedMachine.isWorking()) {
                 this.atmosphere = attachedMachine.getAtmosphere();
-                this.pressure = attachedMachine.getPressure();
             } else {
                 this.atmosphere = null;
             }
@@ -130,7 +111,6 @@ public class OxygenProvider {
         if (atmosphere != null) {
             tag.putString("atmosphere", ForgeRegistries.FLUIDS.getKey(atmosphere).toString());
         }
-        tag.putFloat("pressure", pressure);
 
         if (roomScan.isSealed()) {
             tag.putLongArray("envelope", roomScan.envelope().toLongArray());
@@ -149,11 +129,8 @@ public class OxygenProvider {
         if (tag.contains("atmosphere", Tag.TAG_STRING)) {
             provider.atmosphere = ForgeRegistries.FLUIDS.getValue(new ResourceLocation(tag.getString("atmosphere")));
         }
-        if (tag.contains("pressure", Tag.TAG_FLOAT)) {
-            provider.pressure = tag.getFloat("pressure");
-        }
 
-        if (tag.contains("status")) {
+        if (tag.contains("envelope")) {
             LongOpenHashSet envelope = new LongOpenHashSet(tag.getLongArray("envelope"));
 
             Set<ChunkPos> chunks = new HashSet<>();

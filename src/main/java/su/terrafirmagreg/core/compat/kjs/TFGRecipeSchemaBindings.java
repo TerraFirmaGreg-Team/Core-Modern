@@ -25,6 +25,7 @@ public final class TFGRecipeSchemaBindings {
     public static GTRecipeJS hasAtmosphere(GTRecipeJS recipe, String fluidTag) {
         return recipe.addCondition(new AtmosphereCondition(AtmosphereCondition.fluidTag(fluidTag)));
     }
+
     public static GTRecipeJS pressure(GTRecipeJS recipe, Float min, Float max) {
         return recipe.addCondition(new PressureCondition(min, max));
     }
