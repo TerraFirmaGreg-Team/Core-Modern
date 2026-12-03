@@ -275,6 +275,7 @@
         "common.species.TrooperMixin",
         "common.steampowered.BronzeSteamFlywheelBlockMixin",
         "common.steampowered.CastIronSteamFlywheelBlockMixin",
+        "common.steampowered.SPPonderPluginMixin",
         "common.steampowered.SteamEngineBlockMixin",
         "common.steampowered.SteamEngineTileEntityMixin",
         "common.steampowered.SteamFlywheelTileEntityMixin",
