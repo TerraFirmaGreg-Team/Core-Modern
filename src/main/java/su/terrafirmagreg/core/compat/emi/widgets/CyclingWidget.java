@@ -20,6 +20,11 @@ public class CyclingWidget extends Widget {
         this.widgets = List.of(widgets);
     }
 
+    public CyclingWidget(Bounds bounds, List<Widget> widgets) {
+        this.bounds = bounds;
+        this.widgets = widgets;
+    }
+
     @Override
     public Bounds getBounds() {
         return this.bounds;
