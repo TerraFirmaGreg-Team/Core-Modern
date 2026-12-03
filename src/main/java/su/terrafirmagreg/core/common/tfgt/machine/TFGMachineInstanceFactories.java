@@ -3,7 +3,6 @@ package su.terrafirmagreg.core.common.tfgt.machine;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.machine.MachineInstanceFactory;
 import com.gregtechceu.gtceu.api.machine.SimpleTieredMachine;
-import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
 import com.gregtechceu.gtceu.common.data.machines.GTMachineUtils;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.ItemBusPartMachine;
 import com.gregtechceu.gtceu.common.machine.trait.EnvironmentalExplosionTrait;
@@ -31,17 +30,17 @@ public interface TFGMachineInstanceFactories {
         return new SimpleTieredMachine(info, tier, new ISPOutputRecipeLogic(), GTMachineUtils.defaultTankSizeFunction);
     };
 
-    MachineInstanceFactory<WorkableElectricMultiblockMachine> HEAT_EXCHANGER = (info) -> {
-        var machine = new WorkableElectricMultiblockMachine(info);
+    MachineInstanceFactory<PassiveMultiblockMachine> HEAT_EXCHANGER = (info) -> {
+        var machine = new PassiveMultiblockMachine(info);
         machine.attachPersistentTrait("continuous_operation",
-                new ContinuousOperationTrait(1024, 20 * 240, 20 * 30, 5, 0));
+                new ContinuousOperationTrait(1024, 20 * 240, 20 * 30, 20, 0));
         return machine;
     };
 
-    MachineInstanceFactory<WorkableElectricMultiblockMachine> COOLING_TOWER = (info) -> {
-        var machine = new WorkableElectricMultiblockMachine(info);
+    MachineInstanceFactory<PassiveMultiblockMachine> COOLING_TOWER = (info) -> {
+        var machine = new PassiveMultiblockMachine(info);
         machine.attachPersistentTrait("continuous_operation",
-                new ContinuousOperationTrait(1024, 20 * 60, 20 * 10, 10, 0.01));
+                new ContinuousOperationTrait(1024, 20 * 60, 20 * 10, 20 * 5, 0.01));
         return machine;
     };
 
