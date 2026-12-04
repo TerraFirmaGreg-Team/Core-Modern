@@ -24,13 +24,16 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraftforge.common.crafting.StrictNBTIngredient;
 
+import dev.emi.emi.api.EmiApi;
 import dev.emi.emi.api.EmiEntrypoint;
 import dev.emi.emi.api.EmiPlugin;
 import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
+import dev.emi.emi.api.stack.EmiStackInteraction;
 import dev.emi.emi.api.widget.*;
+import dev.emi.emi.screen.RecipeScreen;
 import electrolyte.greate.compat.jei.category.animations.TieredAnimatedMechanicalPress;
 import electrolyte.greate.registry.MechanicalMixers;
 import electrolyte.greate.registry.MechanicalPresses;
@@ -399,5 +402,35 @@ public class TFGEmiPlugin implements EmiPlugin {
     public static int centeredTextOffset(Component component) {
         int tempTextLength = Minecraft.getInstance().font.width(component.getVisualOrderText());
         return tempTextLength / 2;
+    }
+
+    /**
+     * Checks if the mouse is hovering over a stack in EMI or an EMI recipe screen.
+     * @param stack The stack to check.
+     * @return True if the mouse is hovering over the stack.
+     */
+    public static boolean isHoveringEmi(ItemStack stack) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.screen == null) {
+            return false;
+        }
+        if (mc.screen instanceof RecipeScreen) {
+            return true;
+        }
+
+        int mouseX = (int) (mc.mouseHandler.xpos() * mc.getWindow().getGuiScaledWidth() / mc.getWindow().getScreenWidth());
+        int mouseY = (int) (mc.mouseHandler.ypos() * mc.getWindow().getGuiScaledHeight() / mc.getWindow().getScreenHeight());
+
+        EmiStackInteraction hovered = EmiApi.getHoveredStack(mouseX, mouseY, false);
+        if (hovered.isEmpty()) {
+            return false;
+        }
+
+        for (EmiStack emiStack : hovered.getStack().getEmiStacks()) {
+            if (ItemStack.isSameItemSameTags(emiStack.getItemStack(), stack)) {
+                return true;
+            }
+        }
+        return false;
     }
 }

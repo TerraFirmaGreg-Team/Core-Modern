@@ -17,6 +17,9 @@ import net.dries007.tfc.common.blocks.devices.QuernBlock;
 import net.dries007.tfc.common.blocks.plant.fruit.FruitTreeSaplingBlock;
 import net.dries007.tfc.common.blocks.wood.TFCSaplingBlock;
 import net.dries007.tfc.common.capabilities.VesselLike;
+import net.dries007.tfc.common.capabilities.food.FoodCapability;
+import net.dries007.tfc.common.capabilities.food.FoodHandler;
+import net.dries007.tfc.common.capabilities.food.IFood;
 import net.dries007.tfc.common.recipes.HeatingRecipe;
 import net.dries007.tfc.common.recipes.inventory.ItemStackInventory;
 import net.dries007.tfc.util.Drinkable;
@@ -39,6 +42,7 @@ import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
 
 import su.terrafirmagreg.core.TFGCore;
@@ -50,11 +54,13 @@ import su.terrafirmagreg.core.common.capability.ILargeEgg;
 import su.terrafirmagreg.core.common.capability.LargeEggCapability;
 import su.terrafirmagreg.core.common.data.TFGFluids;
 import su.terrafirmagreg.core.common.data.TFGTags;
+import su.terrafirmagreg.core.common.data.items.TFGItems;
 import su.terrafirmagreg.core.common.event.AdvancedOreProspectorEventHelper;
 import su.terrafirmagreg.core.common.event.NormalOreProspectorEventHelper;
 import su.terrafirmagreg.core.common.event.OreProspectorEvent;
 import su.terrafirmagreg.core.common.event.WeakOreProspectorEventHelper;
 import su.terrafirmagreg.core.common.tfgt.machine.multiblock.part.RotorVentPartMachine;
+import su.terrafirmagreg.core.compat.emi.TFGEmiPlugin;
 import su.terrafirmagreg.core.config.TFGConfig;
 
 @SuppressWarnings("NoTranslation")
@@ -251,6 +257,20 @@ public class TFGItemTooltipHelpers {
                     if (totalVolume > 3024) {
                         text.add(1, Component.translatable("tfg.tooltip.vessel_warning"));
                     }
+                }
+            }
+
+            boolean isStackInEMI = false;
+            if (ModList.get().isLoaded("emi")) {
+                isStackInEMI = TFGEmiPlugin.isHoveringEmi(stack);
+            }
+            // Apply tooltips only to stacks in EMI.
+            if (isStackInEMI) {
+
+                // Dynamic Meal Tooltip
+                IFood food = FoodCapability.get(stack);
+                if (food instanceof FoodHandler.Dynamic) {
+                    event.getToolTip().add(Component.translatable("tfg.tooltip.isp.dynamic_meal").withStyle(ChatFormatting.GOLD));
                 }
             }
         }
