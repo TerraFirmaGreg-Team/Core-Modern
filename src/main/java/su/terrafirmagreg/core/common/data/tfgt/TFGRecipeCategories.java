@@ -22,6 +22,7 @@ public final class TFGRecipeCategories {
     public static final GTRecipeCategory MICROBE_REGENERATION;
     public static final GTRecipeCategory MICROBIAL_BIOREACTOR;
     public static final GTRecipeCategory MICROBIAL_LARGE_CHEMICAL;
+    public static final GTRecipeCategory MICROBIAL_BIOREACTOR_HIDDEN;
 
     public static void init() {
     }
@@ -33,6 +34,8 @@ public final class TFGRecipeCategories {
                 .setIcon(new CategoryIcon(TFGCore.id("textures/gui/icons/category/microbial_bioreactor.png")));
         MICROBIAL_LARGE_CHEMICAL = register("tfg_microbial_large_chemical", GTRecipeTypes.LARGE_CHEMICAL_RECIPES)
                 .setIcon(new CategoryIcon(TFGCore.id("textures/gui/icons/category/microbial_large_chemical.png")));
+        MICROBIAL_BIOREACTOR_HIDDEN = register("tfg_microbial_bioreactor_hidden", TFGTRecipeTypes.BIOREACTOR_RECIPES)
+                .setXEIVisible(false);
     }
 
     private static GTRecipeCategory register(String name, GTRecipeType recipeType) {

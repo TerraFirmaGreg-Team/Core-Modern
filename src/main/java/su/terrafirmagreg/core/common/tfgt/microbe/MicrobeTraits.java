@@ -41,6 +41,19 @@ public record MicrobeTraits(
         return resistances.contains(resistance);
     }
 
+    public boolean has(String trait, String value) {
+        return switch (trait) {
+            case KEY_TEMPERATURE -> temperature.getSerializedName().equals(value);
+            case KEY_PH -> ph.getSerializedName().equals(value);
+            case KEY_OXYGEN -> oxygen.getSerializedName().equals(value);
+            case KEY_CELL_SIZE -> cellSize.getSerializedName().equals(value);
+            case KEY_GROWTH_FORM -> growthForm.getSerializedName().equals(value);
+            case KEY_MOTILITY -> motility.getSerializedName().equals(value);
+            case KEY_RESISTANCES, "resistance" -> resistances.stream().anyMatch(r -> r.getSerializedName().equals(value));
+            default -> false;
+        };
+    }
+
     /**
      * Returns these traits with the NBT overrides applied.
      * Only keys present in the tag are overridden. Resistances are added, never removed.
@@ -123,22 +136,11 @@ public record MicrobeTraits(
         OBLIGATE_ANAEROBE
     }
 
-    /** Cell size sets the chance of the microbe being consumed by a recipe. */
+    /** Cell size modifies the consume chance of regeneration, look up KubeJS @tfg/microbes/data.microbes.js. */
     public enum CellSize implements Trait {
-
-        SMALL(3000),
-        MEDIUM(2000),
-        LARGE(1000);
-
-        private final int consumeChance;
-
-        CellSize(int consumeChance) {
-            this.consumeChance = consumeChance;
-        }
-
-        public int consumeChance() {
-            return consumeChance;
-        }
+        SMALL,
+        MEDIUM,
+        LARGE
     }
 
     /** Growth Form modifies the regeneration recipe, look up KubeJS @tfg/microbes/data.microbes.js. */

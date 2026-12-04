@@ -40,7 +40,7 @@ public class TFGTRecipeTypes {
     public static final GTRecipeType BIOREACTOR_RECIPES = GTRecipeTypes.register(TFGCore.id("bioreactor"), GTRecipeTypes.MULTIBLOCK)
             .setEUIO(IO.IN)
             .setMaxIOSize(6, 6, 6, 6)
-            .UI(builder -> builder.setProgressBar(new ProgressBarTextureSet(20, ProgressDrawable.Direction.UP, PROGRESS_BAR_DNA))
+            .UI(builder -> builder.setProgressBar(new ProgressBarTextureSet(20, ProgressDrawable.Direction.RIGHT, PROGRESS_BAR_DNA))
                     .addRecipeUIModifier((recipe, widget) -> {
                         var text = recipe.data.getString("action");
                         if (!text.isEmpty()) {

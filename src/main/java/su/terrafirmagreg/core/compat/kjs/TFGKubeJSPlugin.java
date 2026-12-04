@@ -23,6 +23,7 @@ import su.terrafirmagreg.core.common.data.tfgt.TFGTagPrefix;
 import su.terrafirmagreg.core.common.tfgt.material.TFGMaterialFlags;
 import su.terrafirmagreg.core.common.tfgt.material.property.MicrobeProperty;
 import su.terrafirmagreg.core.common.tfgt.microbe.MicrobeHelper;
+import su.terrafirmagreg.core.common.tfgt.microbe.MicrobeIngredient;
 import su.terrafirmagreg.core.common.tfgt.recipe.condition.TFGConditions;
 import su.terrafirmagreg.core.compat.kjs.events.TFGAE2PowerConsumption;
 import su.terrafirmagreg.core.compat.kjs.events.TFGServerEvents;
@@ -82,6 +83,7 @@ public final class TFGKubeJSPlugin extends KubeJSPlugin {
 
         event.add("TFGRecipeCategories", TFGRecipeCategories.class);
         event.add("MicrobeHelper", MicrobeHelper.class);
+        event.add("MicrobeIngredient", MicrobeIngredient.class);
         event.add("TFGConditions", TFGConditions.class);
 
         event.add("AdAstraEvents", AdAstraEvents.class);
