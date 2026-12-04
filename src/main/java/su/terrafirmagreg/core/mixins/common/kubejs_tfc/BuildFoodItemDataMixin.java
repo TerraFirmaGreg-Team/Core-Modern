@@ -25,93 +25,93 @@ public class BuildFoodItemDataMixin implements IExtendedNutrientBuilder<BuildFoo
 
     // --------- Negative Nutrients -----------
     @Override
-    public BuildFoodItemData toxins(float value) {
+    public BuildFoodItemData tfg$toxins(float value) {
         return tfg$setExtendedNutrient("toxins", value);
     }
 
     @Override
-    public BuildFoodItemData microplastics(float value) {
+    public BuildFoodItemData tfg$microplastics(float value) {
         return tfg$setExtendedNutrient("microplastics", value);
     }
 
     @Override
-    public BuildFoodItemData parasites(float value) {
+    public BuildFoodItemData tfg$parasites(float value) {
         return tfg$setExtendedNutrient("parasites", value);
     }
 
     // --------- Transient Nutrients -----------
     @Override
-    public BuildFoodItemData deadly(float value) {
+    public BuildFoodItemData tfg$deadly(float value) {
         return tfg$setExtendedNutrient("deadly", value);
     }
 
     @Override
-    public BuildFoodItemData cooling(float value) {
+    public BuildFoodItemData tfg$cooling(float value) {
         return tfg$setExtendedNutrient("cooling", value);
     }
 
     @Override
-    public BuildFoodItemData warming(float value) {
+    public BuildFoodItemData tfg$warming(float value) {
         return tfg$setExtendedNutrient("warming", value);
     }
 
     @Override
-    public BuildFoodItemData freezing(float value) {
+    public BuildFoodItemData tfg$freezing(float value) {
         return tfg$setExtendedNutrient("freezing", value);
     }
 
     @Override
-    public BuildFoodItemData blazing(float value) {
+    public BuildFoodItemData tfg$blazing(float value) {
         return tfg$setExtendedNutrient("blazing", value);
     }
 
     @Override
-    public BuildFoodItemData radiating(float value) {
+    public BuildFoodItemData tfg$radiating(float value) {
         return tfg$setExtendedNutrient("radiating", value);
     }
 
     @Override
-    public BuildFoodItemData nauseating(float value) {
+    public BuildFoodItemData tfg$nauseating(float value) {
         return tfg$setExtendedNutrient("nauseating", value);
     }
 
     @Override
-    public BuildFoodItemData parching(float value) {
+    public BuildFoodItemData tfg$parching(float value) {
         return tfg$setExtendedNutrient("parching", value);
     }
 
     @Override
-    public BuildFoodItemData quenching(float value) {
+    public BuildFoodItemData tfg$quenching(float value) {
         return tfg$setExtendedNutrient("quenching", value);
     }
 
     @Override
-    public BuildFoodItemData bolstering(float value) {
+    public BuildFoodItemData tfg$bolstering(float value) {
         return tfg$setExtendedNutrient("bolstering", value);
     }
 
     @Override
-    public BuildFoodItemData hearty(float value) {
+    public BuildFoodItemData tfg$hearty(float value) {
         return tfg$setExtendedNutrient("hearty", value);
     }
 
     @Override
-    public BuildFoodItemData rejuvenating(float value) {
+    public BuildFoodItemData tfg$rejuvenating(float value) {
         return tfg$setExtendedNutrient("rejuvenating", value);
     }
 
     @Override
-    public BuildFoodItemData sugary(float value) {
+    public BuildFoodItemData tfg$sugary(float value) {
         return tfg$setExtendedNutrient("sugary", value);
     }
 
     @Override
-    public BuildFoodItemData spicy(float value) {
+    public BuildFoodItemData tfg$spicy(float value) {
         return tfg$setExtendedNutrient("spicy", value);
     }
 
     @Override
-    public BuildFoodItemData fulfilling(float value) {
+    public BuildFoodItemData tfg$fulfilling(float value) {
         return tfg$setExtendedNutrient("fulfilling", value);
     }
 
@@ -146,6 +146,5 @@ public class BuildFoodItemDataMixin implements IExtendedNutrientBuilder<BuildFoo
                 }
             }
         }
-        tfg$extendedNutrients = null;
     }
 }

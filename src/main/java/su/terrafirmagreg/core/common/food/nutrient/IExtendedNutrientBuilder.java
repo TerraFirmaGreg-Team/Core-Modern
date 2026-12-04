@@ -3,43 +3,44 @@ package su.terrafirmagreg.core.common.food.nutrient;
 /**
  * Interface for builders that support extended nutrients to expose methods to KubeJS.
  */
+@SuppressWarnings("unused")
 public interface IExtendedNutrientBuilder<T> {
 
     // --------- Negative Nutrients -----------
-    T toxins(float value);
+    T tfg$toxins(float value);
 
-    T microplastics(float value);
+    T tfg$microplastics(float value);
 
-    T parasites(float value);
+    T tfg$parasites(float value);
 
     // --------- Transient Nutrients -----------
-    T deadly(float value);
+    T tfg$deadly(float value);
 
-    T cooling(float value);
+    T tfg$cooling(float value);
 
-    T warming(float value);
+    T tfg$warming(float value);
 
-    T freezing(float value);
+    T tfg$freezing(float value);
 
-    T blazing(float value);
+    T tfg$blazing(float value);
 
-    T radiating(float value);
+    T tfg$radiating(float value);
 
-    T nauseating(float value);
+    T tfg$nauseating(float value);
 
-    T parching(float value);
+    T tfg$parching(float value);
 
-    T quenching(float value);
+    T tfg$quenching(float value);
 
-    T bolstering(float value);
+    T tfg$bolstering(float value);
 
-    T hearty(float value);
+    T tfg$hearty(float value);
 
-    T rejuvenating(float value);
+    T tfg$rejuvenating(float value);
 
-    T sugary(float value);
+    T tfg$sugary(float value);
 
-    T spicy(float value);
+    T tfg$spicy(float value);
 
-    T fulfilling(float value);
+    T tfg$fulfilling(float value);
 }

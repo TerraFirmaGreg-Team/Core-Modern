@@ -25,9 +25,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
-import su.terrafirmagreg.core.common.food.nutrient.FoodDataExtension;
-import su.terrafirmagreg.core.common.food.nutrient.TFGNutrients;
-
 // Temporary mixin to fix firmalife soup pot recipe crashes when passing in ingredients with custom nutrient types.
 // Copy of the original SoupPotRecipe class with changes commented.
 // Why did firmalife copy the recipe logic into the block entity class instead of just calling the tfc recipe????
@@ -79,20 +76,12 @@ public abstract class StovetopPotBlockEntityMixin extends InventoryBlockEntity<S
                 final int idx = nutrient.ordinal();
                 nutrition[idx] *= multiplier;
                 // Change nutrient check to original 5 nutrients.
-                if (TFGNutrients.isOriginal(nutrient) && nutrition[idx] > maxNutrientValue) {
+                if (nutrient.isOriginal() && nutrition[idx] > maxNutrientValue) {
                     maxNutrientValue = nutrition[idx];
                     maxNutrient = nutrient;
                 }
             }
             FoodData data = FoodData.create(SoupPotRecipe.SOUP_HUNGER_VALUE, water, saturation, nutrition, SoupPotRecipe.SOUP_DECAY_MODIFIER);
-
-            // Handle extended nutrients.
-            int extendedCount = TFGNutrients.getExtendedCount();
-            if (extendedCount > 0) {
-                float[] extended = new float[extendedCount];
-                System.arraycopy(nutrition, TFGNutrients.ORIGINAL_COUNT, extended, 0, Math.min(nutrition.length - TFGNutrients.ORIGINAL_COUNT, extended.length));
-                FoodDataExtension.setExtendedNutrients(data, extended);
-            }
 
             int servings = (int) (ingredientCount / 2f) + 1;
             long created = FoodCapability.getRoundedCreationDate();

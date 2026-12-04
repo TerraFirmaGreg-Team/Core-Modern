@@ -80,7 +80,7 @@ public record MealModifier(FoodData baseFood, List<MealPortion> portions) implem
         itemIngredients.sort(Comparator.comparing(ItemStack::getCount)
             .thenComparing(item -> BuiltInRegistries.ITEM.getKey(item.getItem())));
 
-        float[] nutrition = baseFood.nutrients();
+        float[] nutrition = baseFood.allNutrients();
         float saturation = baseFood.saturation();
         float water = baseFood.water();
 

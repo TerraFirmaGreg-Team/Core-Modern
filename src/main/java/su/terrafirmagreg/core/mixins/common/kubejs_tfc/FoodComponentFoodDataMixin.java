@@ -27,93 +27,93 @@ public class FoodComponentFoodDataMixin implements IExtendedNutrientBuilder<Food
 
     // --------- Negative Nutrients -----------
     @Override
-    public FoodComponent.FoodData toxins(float value) {
+    public FoodComponent.FoodData tfg$toxins(float value) {
         return tfg$setExtendedNutrient("toxins", value);
     }
 
     @Override
-    public FoodComponent.FoodData microplastics(float value) {
+    public FoodComponent.FoodData tfg$microplastics(float value) {
         return tfg$setExtendedNutrient("microplastics", value);
     }
 
     @Override
-    public FoodComponent.FoodData parasites(float value) {
+    public FoodComponent.FoodData tfg$parasites(float value) {
         return tfg$setExtendedNutrient("parasites", value);
     }
 
     // --------- Transient Nutrients -----------
     @Override
-    public FoodComponent.FoodData deadly(float value) {
+    public FoodComponent.FoodData tfg$deadly(float value) {
         return tfg$setExtendedNutrient("deadly", value);
     }
 
     @Override
-    public FoodComponent.FoodData cooling(float value) {
+    public FoodComponent.FoodData tfg$cooling(float value) {
         return tfg$setExtendedNutrient("cooling", value);
     }
 
     @Override
-    public FoodComponent.FoodData warming(float value) {
+    public FoodComponent.FoodData tfg$warming(float value) {
         return tfg$setExtendedNutrient("warming", value);
     }
 
     @Override
-    public FoodComponent.FoodData freezing(float value) {
+    public FoodComponent.FoodData tfg$freezing(float value) {
         return tfg$setExtendedNutrient("freezing", value);
     }
 
     @Override
-    public FoodComponent.FoodData blazing(float value) {
+    public FoodComponent.FoodData tfg$blazing(float value) {
         return tfg$setExtendedNutrient("blazing", value);
     }
 
     @Override
-    public FoodComponent.FoodData radiating(float value) {
+    public FoodComponent.FoodData tfg$radiating(float value) {
         return tfg$setExtendedNutrient("radiating", value);
     }
 
     @Override
-    public FoodComponent.FoodData nauseating(float value) {
+    public FoodComponent.FoodData tfg$nauseating(float value) {
         return tfg$setExtendedNutrient("nauseating", value);
     }
 
     @Override
-    public FoodComponent.FoodData parching(float value) {
+    public FoodComponent.FoodData tfg$parching(float value) {
         return tfg$setExtendedNutrient("parching", value);
     }
 
     @Override
-    public FoodComponent.FoodData quenching(float value) {
+    public FoodComponent.FoodData tfg$quenching(float value) {
         return tfg$setExtendedNutrient("quenching", value);
     }
 
     @Override
-    public FoodComponent.FoodData bolstering(float value) {
+    public FoodComponent.FoodData tfg$bolstering(float value) {
         return tfg$setExtendedNutrient("bolstering", value);
     }
 
     @Override
-    public FoodComponent.FoodData hearty(float value) {
+    public FoodComponent.FoodData tfg$hearty(float value) {
         return tfg$setExtendedNutrient("hearty", value);
     }
 
     @Override
-    public FoodComponent.FoodData rejuvenating(float value) {
+    public FoodComponent.FoodData tfg$rejuvenating(float value) {
         return tfg$setExtendedNutrient("rejuvenating", value);
     }
 
     @Override
-    public FoodComponent.FoodData sugary(float value) {
+    public FoodComponent.FoodData tfg$sugary(float value) {
         return tfg$setExtendedNutrient("sugary", value);
     }
 
     @Override
-    public FoodComponent.FoodData spicy(float value) {
+    public FoodComponent.FoodData tfg$spicy(float value) {
         return tfg$setExtendedNutrient("spicy", value);
     }
 
     @Override
-    public FoodComponent.FoodData fulfilling(float value) {
+    public FoodComponent.FoodData tfg$fulfilling(float value) {
         return tfg$setExtendedNutrient("fulfilling", value);
     }
 
@@ -159,6 +159,5 @@ public class FoodComponentFoodDataMixin implements IExtendedNutrientBuilder<Food
                 }
             }
         }
-        tfg$extendedNutrients = null;
     }
 }
