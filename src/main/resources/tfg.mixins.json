@@ -348,6 +348,7 @@
         "client.ftb.ClientTeamManagerImplMixin",
         "client.ftb.QuestScreenMixin",
         "client.gtceu.ISurfaceRockRendererAccessor",
+        "client.gtceu.emi.GTEmiRecipeMixin",
         "client.iris.IrisModernExclusiveUniformsMixin",
         "client.ldlib.ModularUIGuiContainerMixin",
         "client.minecraft.CameraMixin",
