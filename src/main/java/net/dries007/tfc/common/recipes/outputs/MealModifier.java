@@ -14,8 +14,10 @@ import java.util.Map;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import org.jetbrains.annotations.Nullable;
@@ -121,6 +123,82 @@ public record MealModifier(FoodData baseFood, List<MealPortion> portions) implem
         handler.setIngredients(itemIngredients);
         handler.setCreationDate(FoodCapability.getRoundedCreationDate());
         return stack;
+    }
+
+    @Override
+    public void addTooltipInfo(List<Component> tooltip)
+    {
+        tooltip.add(Component.translatable("tfg.tooltip.isp.meal.header"));
+        tooltip.add(Component.literal("  ").append(Component.translatable("tfg.tooltip.isp.meal.food")));
+        tooltip.add(formatField("    ", "tfg.tooltip.isp.meal.hunger", Integer.toString(baseFood.hunger())));
+        tooltip.add(formatField("    ", "tfg.tooltip.isp.meal.water", formatFloat(baseFood.water())));
+        tooltip.add(formatField("    ", "tfg.tooltip.isp.meal.saturation", formatFloat(baseFood.saturation())));
+        tooltip.add(formatField("    ", "tfg.tooltip.isp.meal.decay_modifier", formatFloat(baseFood.decayModifier())));
+        for (Nutrient nutrient : Nutrient.VALUES)
+        {
+            float value = baseFood.nutrient(nutrient);
+            if (value > 0f)
+            {
+                tooltip.add(formatField("    ", "tfc.enum.nutrient." + nutrient.getSerializedName(), formatFloat(value)));
+            }
+        }
+
+        if (!portions.isEmpty())
+        {
+            tooltip.add(Component.literal("  ").append(Component.translatable("tfg.tooltip.isp.meal.portions")));
+            for (int index = 0; index < portions.size(); index++)
+            {
+                MealPortion portion = portions.get(index);
+                tooltip.add(Component.literal("    [" + index + "]:"));
+                Component ingredientValue = portion.ingredient() != null
+                    ? Component.literal(formatIngredient(portion.ingredient()))
+                    : Component.translatable("tfg.tooltip.isp.meal.ingredient_any");
+                tooltip.add(formatField("      ", "tfg.tooltip.isp.meal.ingredient", ingredientValue));
+                tooltip.add(formatField("      ", "tfg.tooltip.isp.meal.nutrient_modifier", formatFloat(portion.nutrientModifier())));
+                tooltip.add(formatField("      ", "tfg.tooltip.isp.meal.water_modifier", formatFloat(portion.waterModifier())));
+                tooltip.add(formatField("      ", "tfg.tooltip.isp.meal.saturation_modifier", formatFloat(portion.saturationModifier())));
+            }
+        }
+    }
+
+    private static Component formatField(String indent, String key, String value)
+    {
+        return formatField(indent, key, Component.literal(value).withStyle(ChatFormatting.WHITE));
+    }
+
+    private static Component formatField(String indent, String key, Component value)
+    {
+        return Component.literal(indent)
+            .append(Component.translatable(key).withStyle(ChatFormatting.GRAY))
+            .append(Component.literal(": ").withStyle(ChatFormatting.GRAY))
+            .append(value);
+    }
+
+    private static String formatFloat(float value)
+    {
+        if (value == (long) value)
+        {
+            return Long.toString((long) value);
+        }
+        return Float.toString(value);
+    }
+
+    private static String formatIngredient(Ingredient ingredient)
+    {
+        JsonElement json = ingredient.toJson();
+        if (json.isJsonObject())
+        {
+            JsonObject obj = json.getAsJsonObject();
+            if (obj.has("tag"))
+            {
+                return "#" + obj.get("tag").getAsString();
+            }
+            if (obj.has("item"))
+            {
+                return obj.get("item").getAsString();
+            }
+        }
+        return json.toString();
     }
 
     @Override
