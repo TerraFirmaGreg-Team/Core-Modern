@@ -10,6 +10,7 @@ import dev.nolij.toomanyrecipeviewers.impl.jei.api.runtime.IngredientManager;
 import mezz.jei.api.ingredients.ITypedIngredient;
 
 import su.terrafirmagreg.core.compat.emi.IFoodTraitEmiHolder;
+import su.terrafirmagreg.core.compat.emi.IItemStackModifierEmiHolder;
 
 @Mixin(value = IngredientManager.class, remap = false)
 public class TMRVIngredientManagerMixin {
@@ -19,6 +20,10 @@ public class TMRVIngredientManagerMixin {
         if (typedIngredient instanceof IFoodTraitEmiHolder holder && !holder.tfg$getFoodTraits().isEmpty()
                 && original instanceof IFoodTraitEmiHolder stackHolder) {
             stackHolder.tfg$setFoodTraits(holder.tfg$getFoodTraits());
+        }
+        if (typedIngredient instanceof IItemStackModifierEmiHolder holder && !holder.tfg$getModifiers().isEmpty()
+                && original instanceof IItemStackModifierEmiHolder stackHolder) {
+            stackHolder.tfg$setModifiers(holder.tfg$getModifiers());
         }
         return original;
     }

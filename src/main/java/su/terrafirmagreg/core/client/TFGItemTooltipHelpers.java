@@ -22,6 +22,7 @@ import net.dries007.tfc.common.capabilities.food.FoodHandler;
 import net.dries007.tfc.common.capabilities.food.IFood;
 import net.dries007.tfc.common.recipes.HeatingRecipe;
 import net.dries007.tfc.common.recipes.inventory.ItemStackInventory;
+import net.dries007.tfc.common.recipes.outputs.ItemStackModifier;
 import net.dries007.tfc.util.Drinkable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.screens.Screen;
@@ -59,6 +60,7 @@ import su.terrafirmagreg.core.common.event.NormalOreProspectorEventHelper;
 import su.terrafirmagreg.core.common.event.OreProspectorEvent;
 import su.terrafirmagreg.core.common.event.WeakOreProspectorEventHelper;
 import su.terrafirmagreg.core.common.tfgt.machine.multiblock.part.RotorVentPartMachine;
+import su.terrafirmagreg.core.compat.emi.IItemStackModifierEmiHolder;
 import su.terrafirmagreg.core.compat.emi.TFGEmiPlugin;
 import su.terrafirmagreg.core.config.TFGConfig;
 
@@ -269,7 +271,15 @@ public class TFGItemTooltipHelpers {
                 // Dynamic Meal Tooltip
                 IFood food = FoodCapability.get(stack);
                 if (food instanceof FoodHandler.Dynamic) {
-                    event.getToolTip().add(Component.translatable("tfg.tooltip.isp.dynamic_meal").withStyle(ChatFormatting.GOLD));
+                    event.getToolTip().add(Component.translatable("tfg.tooltip.isp.dynamic_meal"));
+                }
+            }
+
+            // EMI Item Stack Modifier Info
+            List<ItemStackModifier> modifiers = IItemStackModifierEmiHolder.EMI_STACK_MODIFIERS.get(stack);
+            if (modifiers != null) {
+                for (ItemStackModifier modifier : modifiers) {
+                    modifier.addTooltipInfo(text);
                 }
             }
         }

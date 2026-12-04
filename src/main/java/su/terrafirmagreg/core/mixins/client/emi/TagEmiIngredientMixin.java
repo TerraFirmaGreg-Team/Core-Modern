@@ -28,17 +28,17 @@ public class TagEmiIngredientMixin implements IFoodTraitEmiHolder {
 
     @Override
     public List<FoodTrait> tfg$getFoodTraits() {
-        return tfg$foodTraits;
+        return tfg$foodTraits != null ? tfg$foodTraits : List.of();
     }
 
     @Override
     public void tfg$setFoodTraits(List<FoodTrait> traits) {
-        this.tfg$foodTraits = traits;
+        this.tfg$foodTraits = traits != null ? traits : List.of();
     }
 
     @ModifyReturnValue(method = "copy()Ldev/emi/emi/api/stack/EmiIngredient;", at = @At("RETURN"))
     private EmiIngredient tfg$copyFoodTraits(EmiIngredient copy) {
-        if (!this.tfg$foodTraits.isEmpty() && copy instanceof IFoodTraitEmiHolder holder) {
+        if (this.tfg$foodTraits != null && !this.tfg$foodTraits.isEmpty() && copy instanceof IFoodTraitEmiHolder holder) {
             holder.tfg$setFoodTraits(this.tfg$foodTraits);
         }
         return copy;
@@ -46,7 +46,7 @@ public class TagEmiIngredientMixin implements IFoodTraitEmiHolder {
 
     @ModifyReturnValue(method = "getTooltip()Ljava/util/List;", at = @At("RETURN"))
     private List<ClientTooltipComponent> tfg$appendFoodTraitTooltips(List<ClientTooltipComponent> tooltip) {
-        if (!this.tfg$foodTraits.isEmpty()) {
+        if (this.tfg$foodTraits != null && !this.tfg$foodTraits.isEmpty()) {
             List<Component> traitComponents = new ArrayList<>();
             for (FoodTrait trait : this.tfg$foodTraits) {
                 trait.addTooltipInfo(ItemStack.EMPTY, traitComponents);

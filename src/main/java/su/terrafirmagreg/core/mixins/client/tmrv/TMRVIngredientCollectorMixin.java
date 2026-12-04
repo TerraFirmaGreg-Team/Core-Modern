@@ -11,7 +11,10 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import net.dries007.tfc.common.capabilities.food.FoodCapability;
+import net.dries007.tfc.common.capabilities.food.FoodTrait;
 import net.dries007.tfc.common.capabilities.food.IFood;
+import net.dries007.tfc.common.recipes.outputs.ItemStackModifier;
+import net.dries007.tfc.common.recipes.outputs.ItemStackProvider;
 import net.minecraft.world.item.ItemStack;
 
 import dev.nolij.toomanyrecipeviewers.impl.jei.api.gui.builder.TMRVIngredientCollector;
@@ -33,11 +36,13 @@ public class TMRVIngredientCollectorMixin {
     private <I> void tfg$captureFoodTraits(IIngredientType<I> type, I ingredient, CallbackInfoReturnable<TMRVIngredientCollector> cir) {
         if (type == VanillaTypes.ITEM_STACK && ingredient instanceof ItemStack stack && !stack.isEmpty() && !collectedIngredients.isEmpty()) {
             IFood food = FoodCapability.get(stack);
-            if (food != null && !food.getTraits().isEmpty()) {
+            List<FoodTrait> traits = food != null && !food.getTraits().isEmpty() ? List.copyOf(food.getTraits()) : List.of();
+            List<ItemStackModifier> modifiers = ItemStackProvider.getModifiers(stack);
+            if (!traits.isEmpty() || !modifiers.isEmpty()) {
                 int lastIndex = collectedIngredients.size() - 1;
                 ITypedIngredient<?> last = collectedIngredients.get(lastIndex);
                 if (last.getType() == VanillaTypes.ITEM_STACK) {
-                    collectedIngredients.set(lastIndex, new FoodTraitTypedIngredient((ITypedIngredient<ItemStack>) last, List.copyOf(food.getTraits())));
+                    collectedIngredients.set(lastIndex, new FoodTraitTypedIngredient((ITypedIngredient<ItemStack>) last, traits, modifiers));
                 }
             }
         }
