@@ -15,6 +15,7 @@
     "tfg:girder/wood/brass_brace",
     "tfg:girder/wood/copper_brace",
     "tfg:girder/wood/metal_brace",
-    "tfg:girder/wood/zinc_brace"
+    "tfg:girder/wood/zinc_brace",
+    "tfg:girder/wood/rope_brace"
   ]
 }
