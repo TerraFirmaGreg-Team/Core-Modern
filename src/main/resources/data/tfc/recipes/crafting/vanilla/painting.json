@@ -1,20 +1,14 @@
 {
-  "__comment__": "This file was automatically created by mcresources",
-  "type": "minecraft:crafting_shaped",
-  "pattern": [
-    " X ",
-    "XYX",
-    " X "
-  ],
-  "key": {
-    "Y": {
-      "tag": "tfg:paint_canvases"
-    },
-    "X": {
-      "tag": "forge:rods/wooden"
+    "result": {"item": "minecraft:painting"},
+    "pattern": [
+        " X ",
+        "XYX",
+        " X "
+    ],
+    "__comment__": "This file was automatically created by mcresources",
+    "type": "minecraft:crafting_shaped",
+    "key": {
+        "X": {"tag": "forge:rods/wooden"},
+        "Y": {"tag": "tfg:paint_canvases"}
     }
-  },
-  "result": {
-    "item": "minecraft:painting"
-  }
 }
