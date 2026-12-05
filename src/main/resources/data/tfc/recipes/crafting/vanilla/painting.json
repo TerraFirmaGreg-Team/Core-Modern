@@ -1,14 +1,19 @@
 {
-    "result": {"item": "minecraft:painting"},
-    "pattern": [
-        "XXX",
-        "XYX",
-        "XXX"
-    ],
-    "__comment__": "This file was automatically created by mcresources",
-    "type": "minecraft:crafting_shaped",
-    "key": {
-        "X": {"tag": "forge:rods/wooden"},
-        "Y": {"tag": "tfc:high_quality_cloth"}
+  "__comment__": "This file was automatically created by mcresources",
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "XXX",
+    " Y "
+  ],
+  "key": {
+    "Y": {
+      "tag": "tfg:paint_canvases"
+    },
+    "X": {
+      "tag": "forge:rods/wooden"
     }
+  },
+  "result": {
+    "item": "minecraft:painting"
+  }
 }
