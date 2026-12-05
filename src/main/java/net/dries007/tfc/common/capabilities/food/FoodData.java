@@ -20,18 +20,65 @@ import net.dries007.tfc.util.JsonHelpers;
  * @param water Water, provided by some foods.
  * @param decayModifier Decay modifier - higher = shorter decay.
  */
-public record FoodData(int hunger, float water, float saturation, float grain, float fruit, float vegetables, float protein, float dairy, float decayModifier)
+public record FoodData(int hunger, float water, float saturation, float grain, float fruit, float vegetables, float protein, float dairy, float decayModifier, float[] extendedNutrients)
 {
-    public static final FoodData EMPTY = new FoodData(0, 0, 0, 0, 0, 0, 0, 0, 0);
+    private static final float[] EMPTY_EXTENDED = new float[0];
+
+    public static final FoodData EMPTY = new FoodData(0, 0, 0, 0, 0, 0, 0, 0, 0, EMPTY_EXTENDED);
+
+    public FoodData
+    {
+        if (extendedNutrients.length == 0)
+        {
+            extendedNutrients = EMPTY_EXTENDED;
+        }
+        else
+        {
+            boolean hasAny = false;
+            for (float v : extendedNutrients)
+            {
+                if (v != 0f)
+                {
+                    hasAny = true;
+                    break;
+                }
+            }
+            if (!hasAny)
+            {
+                extendedNutrients = EMPTY_EXTENDED;
+            }
+            else if (extendedNutrients.length != Nutrient.EXTENDED_COUNT)
+            {
+                float[] normalized = new float[Nutrient.EXTENDED_COUNT];
+                System.arraycopy(extendedNutrients, 0, normalized, 0, Math.min(extendedNutrients.length, normalized.length));
+                extendedNutrients = normalized;
+            }
+            else
+            {
+                extendedNutrients = extendedNutrients.clone();
+            }
+        }
+    }
+
+    public FoodData(int hunger, float water, float saturation, float grain, float fruit, float vegetables, float protein, float dairy, float decayModifier)
+    {
+        this(hunger, water, saturation, grain, fruit, vegetables, protein, dairy, decayModifier, EMPTY_EXTENDED);
+    }
 
     public static FoodData create(int hunger, float water, float saturation, float[] nutrients, float decayModifier)
     {
-        return new FoodData(hunger, water, saturation, nutrients[0], nutrients[1], nutrients[2], nutrients[3], nutrients[4], decayModifier);
+        float[] extended = EMPTY_EXTENDED;
+        if (nutrients.length > Nutrient.POSITIVE_COUNT)
+        {
+            extended = new float[Nutrient.EXTENDED_COUNT];
+            System.arraycopy(nutrients, Nutrient.POSITIVE_COUNT, extended, 0, Math.min(nutrients.length - Nutrient.POSITIVE_COUNT, extended.length));
+        }
+        return new FoodData(hunger, water, saturation, nutrients[0], nutrients[1], nutrients[2], nutrients[3], nutrients[4], decayModifier, extended);
     }
 
     public static FoodData decayOnly(float decayModifier)
     {
-        return new FoodData(0, 0f, 0f, 0f, 0f, 0f, 0f, 0f, decayModifier);
+        return new FoodData(0, 0f, 0f, 0f, 0f, 0f, 0f, 0f, decayModifier, EMPTY_EXTENDED);
     }
 
     public static FoodData decode(FriendlyByteBuf buffer)
@@ -42,9 +89,19 @@ public record FoodData(int hunger, float water, float saturation, float grain, f
         final float decayModifier = buffer.readFloat();
 
         final float[] nutrition = new float[Nutrient.TOTAL];
-        for (Nutrient nutrient : Nutrient.VALUES)
+        for (int i = 0; i < Nutrient.POSITIVE_COUNT; i++)
         {
-            nutrition[nutrient.ordinal()] = buffer.readFloat();
+            nutrition[i] = buffer.readFloat();
+        }
+
+        final int extendedCount = buffer.readVarInt();
+        for (int i = 0; i < extendedCount; i++)
+        {
+            float value = buffer.readFloat();
+            if (Nutrient.POSITIVE_COUNT + i < nutrition.length)
+            {
+                nutrition[Nutrient.POSITIVE_COUNT + i] = value;
+            }
         }
 
         return FoodData.create(hunger, water, saturation, nutrition, decayModifier);
@@ -68,6 +125,22 @@ public record FoodData(int hunger, float water, float saturation, float grain, f
 
     public static FoodData read(CompoundTag nbt)
     {
+        float[] extended = EMPTY_EXTENDED;
+        if (Nutrient.EXTENDED_COUNT > 0)
+        {
+            for (int i = Nutrient.POSITIVE_COUNT; i < Nutrient.VALUES.length; i++)
+            {
+                String key = Nutrient.VALUES[i].getSerializedName();
+                if (nbt.contains(key))
+                {
+                    if (extended == EMPTY_EXTENDED)
+                    {
+                        extended = new float[Nutrient.EXTENDED_COUNT];
+                    }
+                    extended[i - Nutrient.POSITIVE_COUNT] = nbt.getFloat(key);
+                }
+            }
+        }
         return new FoodData(
             nbt.getInt("food"),
             nbt.getFloat("water"),
@@ -77,7 +150,8 @@ public record FoodData(int hunger, float water, float saturation, float grain, f
             nbt.getFloat("veg"),
             nbt.getFloat("meat"),
             nbt.getFloat("dairy"),
-            nbt.getFloat("decay")
+            nbt.getFloat("decay"),
+            extended
         );
     }
 
@@ -90,6 +164,10 @@ public record FoodData(int hunger, float water, float saturation, float grain, f
                 case VEGETABLES -> vegetables;
                 case PROTEIN -> protein;
                 case DAIRY -> dairy;
+                default -> {
+                    int index = nutrient.ordinal() - Nutrient.POSITIVE_COUNT;
+                    yield index >= 0 && index < extendedNutrients.length ? extendedNutrients[index] : 0f;
+                }
             };
     }
 
@@ -98,11 +176,26 @@ public record FoodData(int hunger, float water, float saturation, float grain, f
         return new float[] {grain, fruit, vegetables, protein, dairy};
     }
 
+    public float[] allNutrients()
+    {
+        float[] all = new float[Nutrient.TOTAL];
+        all[0] = grain;
+        all[1] = fruit;
+        all[2] = vegetables;
+        all[3] = protein;
+        all[4] = dairy;
+        if (extendedNutrients.length > 0)
+        {
+            System.arraycopy(extendedNutrients, 0, all, Nutrient.POSITIVE_COUNT, Math.min(extendedNutrients.length, Nutrient.EXTENDED_COUNT));
+        }
+        return all;
+    }
+
     public CompoundTag write()
     {
         final CompoundTag nbt = new CompoundTag();
         nbt.putInt("food", hunger);
-        nbt.putFloat("sat", saturation);
+        nbt.putFloat("sat", Math.round(saturation * 100f) / 100f);
         nbt.putFloat("water", water);
         nbt.putFloat("decay", decayModifier);
         nbt.putFloat("grain", grain);
@@ -110,6 +203,17 @@ public record FoodData(int hunger, float water, float saturation, float grain, f
         nbt.putFloat("fruit", fruit);
         nbt.putFloat("meat", protein);
         nbt.putFloat("dairy", dairy);
+        if (extendedNutrients.length > 0)
+        {
+            for (int i = Nutrient.POSITIVE_COUNT; i < Nutrient.VALUES.length; i++)
+            {
+                int index = i - Nutrient.POSITIVE_COUNT;
+                if (index < extendedNutrients.length && extendedNutrients[index] != 0f)
+                {
+                    nbt.putFloat(Nutrient.VALUES[i].getSerializedName(), extendedNutrients[index]);
+                }
+            }
+        }
         return nbt;
     }
 
@@ -120,9 +224,15 @@ public record FoodData(int hunger, float water, float saturation, float grain, f
         buffer.writeFloat(water);
         buffer.writeFloat(decayModifier);
 
-        for (Nutrient nutrient : Nutrient.VALUES)
+        for (int i = 0; i < Nutrient.POSITIVE_COUNT; i++)
         {
-            buffer.writeFloat(nutrient(nutrient));
+            buffer.writeFloat(nutrient(Nutrient.VALUES[i]));
+        }
+
+        buffer.writeVarInt(extendedNutrients.length);
+        for (float value : extendedNutrients)
+        {
+            buffer.writeFloat(value);
         }
     }
 }
