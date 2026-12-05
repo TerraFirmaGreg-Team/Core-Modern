@@ -445,6 +445,7 @@ public abstract class CookingApplianceRecipe implements ISimpleRecipe<Container>
             return true;
         }
 
+        ItemStack catalystStack = !this.catalyst.ingredient().isEmpty() ? appliance.getCatalystStack() : ItemStack.EMPTY;
         List<ItemStack> nonNullInputs = new ArrayList<>();
         List<ItemStack> foodInputs = new ArrayList<>();
         for (int i = 0; i < appliance.getItemInputCount(); i++) {
@@ -467,7 +468,9 @@ public abstract class CookingApplianceRecipe implements ISimpleRecipe<Container>
             for (int outIdx = 0; outIdx < this.itemOutputs.size(); outIdx++) {
                 ItemStackProvider provider = this.itemOutputs.get(outIdx);
                 ItemStack input = ItemStack.EMPTY;
-                if (!foodInputs.isEmpty()) {
+                if (!catalystStack.isEmpty()) {
+                    input = catalystStack;
+                } else if (!foodInputs.isEmpty()) {
                     input = foodInputs.get(Math.min(outIdx, foodInputs.size() - 1));
                 } else if (!nonNullInputs.isEmpty()) {
                     input = nonNullInputs.get(Math.min(outIdx, nonNullInputs.size() - 1));
@@ -623,6 +626,7 @@ public abstract class CookingApplianceRecipe implements ISimpleRecipe<Container>
     }
 
     public void assembleOutputs(CookingApplianceBlockEntity appliance) {
+        ItemStack catalystStack = !this.catalyst.ingredient().isEmpty() ? appliance.getCatalystStack() : ItemStack.EMPTY;
         List<ItemStack> nonNullInputs = new ArrayList<>();
         List<ItemStack> foodInputs = new ArrayList<>();
         for (int i = 0; i < appliance.getItemInputCount(); i++) {
@@ -642,7 +646,9 @@ public abstract class CookingApplianceRecipe implements ISimpleRecipe<Container>
             for (int outIdx = 0; outIdx < this.itemOutputs.size(); outIdx++) {
                 ItemStackProvider provider = this.itemOutputs.get(outIdx);
                 ItemStack input = ItemStack.EMPTY;
-                if (!foodInputs.isEmpty()) {
+                if (!catalystStack.isEmpty()) {
+                    input = catalystStack;
+                } else if (!foodInputs.isEmpty()) {
                     input = foodInputs.get(Math.min(outIdx, foodInputs.size() - 1));
                 } else if (!nonNullInputs.isEmpty()) {
                     input = nonNullInputs.get(Math.min(outIdx, nonNullInputs.size() - 1));
