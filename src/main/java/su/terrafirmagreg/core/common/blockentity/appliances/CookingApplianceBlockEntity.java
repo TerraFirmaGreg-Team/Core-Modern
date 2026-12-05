@@ -632,12 +632,12 @@ public abstract class CookingApplianceBlockEntity extends TickableInventoryBlock
         }
 
         // Consume catalyst.
-        if (!recipe.getCatalyst().isEmpty()) {
+        if (!recipe.getCatalyst().ingredient().isEmpty()) {
             ItemStack catalyst = getCatalystStack();
             if (!catalyst.isEmpty() && recipe.getCatalyst().test(catalyst)) {
                 float chance = recipe.getCatalystChance();
                 if (chance > 0 && (chance >= 1.0f || (level != null ? level.random.nextFloat() < chance : Math.random() < chance))) {
-                    catalyst.shrink(1);
+                    catalyst.shrink(recipe.getCatalyst().count());
                     if (catalyst.isEmpty()) {
                         setCatalystStack(ItemStack.EMPTY);
                     }

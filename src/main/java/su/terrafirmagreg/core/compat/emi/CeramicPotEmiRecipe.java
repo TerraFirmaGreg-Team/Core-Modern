@@ -116,8 +116,8 @@ public class CeramicPotEmiRecipe implements EmiRecipe {
             }
         }
         // Catalyst
-        if (!recipe.getCatalyst().isEmpty()) {
-            this.inputs.add(EmiIngredient.of(recipe.getCatalyst()).setChance(recipe.getCatalystChance()));
+        if (!recipe.getCatalyst().ingredient().isEmpty()) {
+            this.inputs.add(EmiIngredient.of(recipe.getCatalyst().ingredient(), recipe.getCatalyst().count()).setChance(recipe.getCatalystChance()));
         }
         // Tool
         if (!recipe.getTool().isEmpty()) {
@@ -281,8 +281,8 @@ public class CeramicPotEmiRecipe implements EmiRecipe {
         // Render Catalyst slot
         int catalystX = inputFluidX + SLOT_SIZE + 12;
         int catalystY = inputFluidY + SLOT_SIZE + 3;
-        if (!recipe.getCatalyst().isEmpty()) {
-            holder.addSlot(EmiIngredient.of(recipe.getCatalyst()).setChance(recipe.getCatalystChance()), catalystX, catalystY);
+        if (!recipe.getCatalyst().ingredient().isEmpty()) {
+            holder.addSlot(EmiIngredient.of(recipe.getCatalyst().ingredient(), recipe.getCatalyst().count()).setChance(recipe.getCatalystChance()), catalystX, catalystY);
         }
 
         // Render Tool slot
