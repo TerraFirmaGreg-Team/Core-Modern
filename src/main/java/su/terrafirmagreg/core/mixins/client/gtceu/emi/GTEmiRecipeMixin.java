@@ -1,51 +1,11 @@
-package su.terrafirmagreg.core.mixins.client.gtceu.emi;
+/*package su.terrafirmagreg.core.mixins.client.gtceu.emi;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.function.Supplier;
-
-import org.spongepowered.asm.mixin.Final;
-import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.Unique;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyVariable;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
-import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
-import com.gregtechceu.gtceu.api.recipe.GTRecipe;
-import com.gregtechceu.gtceu.api.recipe.content.Content;
-import com.gregtechceu.gtceu.api.recipe.ingredient.SizedIngredient;
-import com.gregtechceu.gtceu.integration.emi.recipe.GTEmiRecipe;
-import com.llamalad7.mixinextras.sugar.Local;
-import com.lowdragmc.lowdraglib.emi.ModularEmiRecipe;
-import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
-import com.lowdragmc.lowdraglib.jei.IngredientIO;
-
-import net.dries007.tfc.common.capabilities.food.FoodCapability;
-import net.dries007.tfc.common.capabilities.food.FoodTrait;
-import net.dries007.tfc.common.capabilities.food.IFood;
-import net.dries007.tfc.common.recipes.outputs.AddRemoveTraitModifier;
-import net.dries007.tfc.common.recipes.outputs.ItemStackModifier;
-import net.dries007.tfc.common.recipes.outputs.ItemStackProvider;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Ingredient;
-
-import dev.emi.emi.api.recipe.EmiRecipeCategory;
-import dev.emi.emi.api.stack.EmiIngredient;
-import dev.emi.emi.api.stack.EmiStack;
-import dev.emi.emi.api.stack.ListEmiIngredient;
-
-import su.terrafirmagreg.core.common.tfgt.machine.trait.ISPOutputRecipeLogic;
-import su.terrafirmagreg.core.common.tfgt.machine.trait.ISPOutputRecipeLogic.TFCRecipeData;
-import su.terrafirmagreg.core.compat.emi.IFoodTraitEmiHolder;
-import su.terrafirmagreg.core.compat.emi.IItemStackModifierEmiHolder;
-
+*/
 /**
  * Mixin to allow GT EMI recipes to display ISP information.
  * TODO GT8: Check if this is still needed with GTm8
  */
+/*
 @SuppressWarnings("UnstableApiUsage")
 @Mixin(value = GTEmiRecipe.class, remap = false)
 public abstract class GTEmiRecipeMixin extends ModularEmiRecipe<WidgetGroup> {
@@ -252,3 +212,4 @@ public abstract class GTEmiRecipeMixin extends ModularEmiRecipe<WidgetGroup> {
         }
     }
 }
+*/

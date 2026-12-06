@@ -49,7 +49,6 @@ import com.gregtechceu.gtceu.common.machine.multiblock.steam.SteamParallelMultib
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
 import com.simibubi.create.AllBlocks;
-import com.simibubi.create.content.decoration.girder.GirderBlock;
 
 import net.dries007.tfc.common.TFCTags;
 import net.minecraft.ChatFormatting;
@@ -1287,71 +1286,29 @@ public class TFGMultiMachines {
             .workableCasingModel(
                     GTCEu.id("block/casings/gcym/industrial_steam_casing"),
                     TFGCore.id("block/machines/automotive_workshop"))
-            .pattern((definition) -> FactoryBlockPattern.start()
-                    .aisle("EBBBBBE", "       ", "       ", "       ", "       ", "       ")
-                    .aisle("ECCDCCE", "       ", "       ", "       ", "       ", "       ")
-                    .aisle("ECCDCCE", "       ", "       ", "       ", "       ", "       ")
-                    .aisle("ECCDCCE", "E     E", "F     E", "H     H", "H     H", "HHHHHHH")
-                    .aisle("ECCDCCE", "       ", "       ", "       ", "       ", "       ")
-                    .aisle("ECCDCCE", "       ", "       ", "       ", "       ", "       ")
-                    .aisle("EBBBBBE", "       ", "       ", "       ", "       ", "       ")
-                    .where(" ", Predicates.any())
-                    .where("B", Predicates.blocks(GTBlocks.CASING_STEEL_SOLID.get()))
-                    .where("C", Predicates.blockTag(TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("rnr", "functional_concrete_roads")))
+            .pattern(definition -> MultiblockPatternBuilder.start(RelativeDirection.FRONT, RelativeDirection.UP, RelativeDirection.LEFT)
+                    .slice("EBBBBBE", "       ", "       ", "       ", "       ", "       ")
+                    .slice("ECCDCCE", "       ", "       ", "       ", "       ", "       ")
+                    .slice("ECCDCCE", "       ", "       ", "       ", "       ", "       ")
+                    .slice("ECCDCCE", "E     E", "F     E", "H     H", "H     H", "HHHHHHH")
+                    .slice("ECCDCCE", "       ", "       ", "       ", "       ", "       ")
+                    .slice("ECCDCCE", "       ", "       ", "       ", "       ", "       ")
+                    .slice("EBBBBBE", "       ", "       ", "       ", "       ", "       ")
+                    .where(' ', Predicates.any())
+                    .where('B', Predicates.blocks(GTBlocks.CASING_STEEL_SOLID.get()))
+                    .where('C', Predicates.blockTag(TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("rnr", "functional_concrete_roads")))
                             .or(Predicates.blocks(TFGBlocks_Asphalt.ASPHALT_ROAD.get())))
-                    .where("D", Predicates.blocks(steel_catwalk.get()))
-                    .where("E", Predicates.blocks(GCYMBlocks.CASING_INDUSTRIAL_STEAM.get())
+                    .where('D', Predicates.blocks(steel_catwalk.get()))
+                    .where('E', Predicates.blocks(GCYMBlocks.CASING_INDUSTRIAL_STEAM.get())
                             .or(Predicates.autoAbilities(true, false, false))
-                            .or(Predicates.abilities(PartAbility.IMPORT_ITEMS).setMaxGlobalLimited(3))
-                            .or(Predicates.abilities(PartAbility.IMPORT_FLUIDS).setMaxGlobalLimited(3))
+                            .or(Predicates.abilities(PartAbility.IMPORT_ITEMS).setMaxGlobalLimited(3).setPreviewCount(3))
+                            .or(Predicates.abilities(PartAbility.IMPORT_FLUIDS).setMaxGlobalLimited(3).setPreviewCount(3))
                             .or(Predicates.abilities(PartAbility.EXPORT_ITEMS).setMaxGlobalLimited(1))
-                            .or(Predicates.abilities(PartAbility.INPUT_ENERGY).setMinGlobalLimited(1).setMaxGlobalLimited(2)))
-                    .where("F", Predicates.controller(Predicates.blocks(definition.get())))
-                    .where("H", Predicates.blockTag(TFGTags.Blocks.GIRDER)
+                            .or(Predicates.abilities(PartAbility.INPUT_ENERGY).setMinGlobalLimited(1).setMaxGlobalLimited(2).setPreviewCount(1)))
+                    .where('F', Predicates.controller(definition))
+                    .where('H', Predicates.blockTag(TFGTags.Blocks.GIRDER)
                             .or(Predicates.blockTag(TFGTags.Blocks.TRUSS)))
                     .build())
-            .shapeInfos(definition -> {
-                List<MultiblockShapeInfo> shapeInfo = new ArrayList<>();
-                var builder = MultiblockShapeInfo.builder()
-                        .aisle("EBBBBBI", "       ", "       ", "       ", "       ", "       ")
-                        .aisle("ECCDCCI", "       ", "       ", "       ", "       ", "       ")
-                        .aisle("OCCDCCI", "       ", "       ", "       ", "       ", "       ")
-                        .aisle("ECCDCCE", "E     E", "o     F", "G     G", "G     G", "THHHHHT")
-                        .aisle("WCCDCCL", "       ", "       ", "       ", "       ", "       ")
-                        .aisle("WCCDCCL", "       ", "       ", "       ", "       ", "       ")
-                        .aisle("EBBBBBL", "       ", "       ", "       ", "       ", "       ")
-                        .where(' ', Blocks.AIR)
-                        .where('B', GTBlocks.CASING_STEEL_SOLID)
-                        .where('C', ForgeRegistries.BLOCKS.getValue(ResourceLocation.fromNamespaceAndPath("rnr", "concrete_road")))
-                        .where('D', ForgeRegistries.BLOCKS.getValue(ResourceLocation.fromNamespaceAndPath("createdeco", "industrial_iron_catwalk")))
-                        .where('E', GCYMBlocks.CASING_INDUSTRIAL_STEAM)
-                        .where('F', definition, Direction.NORTH)
-                        .where('o', GTMachines.MAINTENANCE_HATCH, Direction.NORTH)
-                        .where('I', GTMachines.ITEM_IMPORT_BUS[GTValues.LV], Direction.UP)
-                        .where('O', GTMachines.ITEM_EXPORT_BUS[GTValues.ULV], Direction.UP)
-                        .where('L', GTMachines.FLUID_IMPORT_HATCH[GTValues.ULV], Direction.UP)
-                        .where('W', GTMachines.ENERGY_INPUT_HATCH[GTValues.LV], Direction.UP)
-                        .where('G', TFGBlocks_Girders.BRASS_BEAM.getDefaultState()
-                                .setValue(GirderBlock.AXIS, Direction.Axis.Y)
-                                .setValue(GirderBlock.BOTTOM, true)
-                                .setValue(GirderBlock.TOP, true)
-                                .setValue(GirderBlock.X, false)
-                                .setValue(GirderBlock.Z, false))
-                        .where('T', TFGBlocks_Girders.BRASS_TRUSS.getDefaultState()
-                                .setValue(GirderBlock.AXIS, Direction.Axis.Y)
-                                .setValue(GirderBlock.BOTTOM, true)
-                                .setValue(GirderBlock.TOP, true)
-                                .setValue(GirderBlock.X, true)
-                                .setValue(GirderBlock.Z, false))
-                        .where('H', TFGBlocks_Girders.BRASS_TRUSS.getDefaultState()
-                                .setValue(GirderBlock.AXIS, Direction.Axis.X)
-                                .setValue(GirderBlock.BOTTOM, false)
-                                .setValue(GirderBlock.TOP, false)
-                                .setValue(GirderBlock.X, true)
-                                .setValue(GirderBlock.Z, false));
-                shapeInfo.add(builder.build());
-                return shapeInfo;
-            })
             .register();
 
     public static final MultiblockMachineDefinition PYROLYSE_OVEN = REGISTRATE
