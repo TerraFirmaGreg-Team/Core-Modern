@@ -64,7 +64,8 @@ public class TFGPartialModels {
             "girder/wood/brass_brace",
             "girder/wood/metal_brace",
             "girder/wood/copper_brace",
-            "girder/wood/zinc_brace"
+            "girder/wood/zinc_brace",
+            "girder/wood/rope_brace"
     };
 
     private static final String[] BEAM_GIRDER_VARIANTS = {
@@ -77,7 +78,8 @@ public class TFGPartialModels {
             "girder/wood/brass_brace",
             "girder/wood/metal_brace",
             "girder/wood/copper_brace",
-            "girder/wood/zinc_brace"
+            "girder/wood/zinc_brace",
+            "girder/wood/rope_brace"
     };
 
     static {

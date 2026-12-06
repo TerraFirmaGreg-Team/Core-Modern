@@ -330,5 +330,17 @@ public class TFGTRecipeTypes {
                     .setItemSlotsOverlay(IO.OUT, 0, 2, GTGuiTextures.DUST_OVERLAY))
             .setSound(GTSoundEntries.CENTRIFUGE);
 
+
+	public static final GTRecipeType AUTOMOTIVE_WORKSHOP_RECIPES = GTRecipeTypes
+																	   .register("automotive_workshop", GTRecipeTypes.MULTIBLOCK)
+																	   .setEUIO(IO.IN)
+																	   .setMaxIOSize(12, 1, 3, 0)
+																	   .setProgressBar(PROGRESS_BAR_CAR, FillDirection.DOWN_TO_UP)
+																	   .setSound(GTSoundEntries.ASSEMBLER)
+																	   .setUiBuilder((recipe, widgetGroup) -> {
+																		   var size = widgetGroup.getSize();
+																		   widgetGroup.setSize(size.width, size.height + 5);
+																	   });
+
     // endregion
 }

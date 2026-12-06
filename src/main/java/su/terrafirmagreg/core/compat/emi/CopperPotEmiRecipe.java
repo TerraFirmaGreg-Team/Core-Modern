@@ -5,15 +5,11 @@ import java.util.List;
 
 import org.jetbrains.annotations.Nullable;
 
-import com.eerussianguy.beneath.common.blocks.BeneathBlocks;
-import com.eerussianguy.beneath.common.blocks.HellforgeBlock;
 import com.eerussianguy.firmalife.common.blocks.FLBlocks;
 import com.eerussianguy.firmalife.common.blocks.OvenBottomBlock;
 import com.eerussianguy.firmalife.common.blocks.OvenType;
 import com.negodya1.vintageimprovements.VintageBlocks;
 
-import net.dries007.tfc.common.blocks.TFCBlocks;
-import net.dries007.tfc.common.blocks.devices.CharcoalForgeBlock;
 import net.dries007.tfc.config.TFCConfig;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -131,8 +127,8 @@ public class CopperPotEmiRecipe implements EmiRecipe {
             }
         }
         // Catalyst
-        if (!recipe.getCatalyst().isEmpty()) {
-            this.inputs.add(EmiIngredient.of(recipe.getCatalyst()).setChance(recipe.getCatalystChance()));
+        if (!recipe.getCatalyst().ingredient().isEmpty()) {
+            this.inputs.add(EmiIngredient.of(recipe.getCatalyst().ingredient(), recipe.getCatalyst().count()).setChance(recipe.getCatalystChance()));
         }
         // Tool
         if (!recipe.getTool().isEmpty()) {
@@ -285,12 +281,6 @@ public class CopperPotEmiRecipe implements EmiRecipe {
             holder.add(new CyclingWidget(
                     widgetBounds,
                     new EmiBlockWidget(
-                            TFCBlocks.CHARCOAL_FORGE.get().defaultBlockState().setValue(CharcoalForgeBlock.HEAT, 3),
-                            heatSourceX, heatSourceY, heatSourceZ, renderScale, renderRotX, renderRotY),
-                    new EmiBlockWidget(
-                            BeneathBlocks.HELLFORGE.get().defaultBlockState().setValue(HellforgeBlock.HEAT, 3),
-                            heatSourceX, heatSourceY, heatSourceZ, renderScale, renderRotX, renderRotY),
-                    new EmiBlockWidget(
                             TFGBlocks.FIRE_BOX.get().defaultBlockState().setValue(GasBurnerBlock.HEAT, 3).setValue(GasBurnerBlock.LIT, true),
                             heatSourceX, heatSourceY, heatSourceZ, renderScale, renderRotX, renderRotY),
                     new EmiBlockWidget(
@@ -373,8 +363,8 @@ public class CopperPotEmiRecipe implements EmiRecipe {
         // Render Catalyst slot
         int catalystX = inputFluidX + (SLOT_SIZE * 3) + 8;
         int catalystY = inputFluidY - 6;
-        if (!recipe.getCatalyst().isEmpty()) {
-            holder.addSlot(EmiIngredient.of(recipe.getCatalyst()).setChance(recipe.getCatalystChance()), catalystX, catalystY);
+        if (!recipe.getCatalyst().ingredient().isEmpty()) {
+            holder.addSlot(EmiIngredient.of(recipe.getCatalyst().ingredient(), recipe.getCatalyst().count()).setChance(recipe.getCatalystChance()), catalystX, catalystY);
         }
 
         // Render Tool slot

@@ -119,6 +119,8 @@ public class TFCTags
 		public static final TagKey<Block> SEWING_TABLES = create("sewing_tables");
 		public static final TagKey<Block> JAR_SHELVES = create("jar_shelves");
 		public static final TagKey<Block> BOOKSHELVES = create("bookshelves");
+		public static final TagKey<Block> WILD_CROPS = create("wild_crops");
+		public static final TagKey<Block> BERRY_BUSHES = create("berry_bushes");
 		public static final TagKey<Block> CROPS = create("crops");
 		public static final TagKey<Block> THERMOMETER_READABLE = create("thermometer_readable");
 		public static final TagKey<Block> CLOCK_READABLE = create("clock_readable");

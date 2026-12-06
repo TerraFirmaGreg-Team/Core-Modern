@@ -1,0 +1,168 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "tfg:block/cooking_appliances/ceramic_pot"
+      },
+      "when": {
+        "facing": "north",
+        "firepit": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "tfg:block/cooking_appliances/firepit_ceramic_pot"
+      },
+      "when": {
+        "facing": "north",
+        "firepit": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "tfc:block/firepit_unlit"
+      },
+      "when": {
+        "facing": "north",
+        "firepit": "true",
+        "lit": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "tfc:block/firepit_lit_low"
+      },
+      "when": {
+        "facing": "north",
+        "firepit": "true",
+        "lit": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "tfg:block/cooking_appliances/ceramic_pot",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "firepit": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "tfg:block/cooking_appliances/firepit_ceramic_pot",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "firepit": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "tfc:block/firepit_unlit",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "firepit": "true",
+        "lit": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "tfc:block/firepit_lit_low",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "firepit": "true",
+        "lit": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "tfg:block/cooking_appliances/ceramic_pot",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "firepit": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "tfg:block/cooking_appliances/firepit_ceramic_pot",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "firepit": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "tfc:block/firepit_unlit",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "firepit": "true",
+        "lit": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "tfc:block/firepit_lit_low",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "firepit": "true",
+        "lit": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "tfg:block/cooking_appliances/ceramic_pot",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "firepit": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "tfg:block/cooking_appliances/firepit_ceramic_pot",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "firepit": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "tfc:block/firepit_unlit",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "firepit": "true",
+        "lit": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "tfc:block/firepit_lit_low",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "firepit": "true",
+        "lit": "true"
+      }
+    }
+  ]
+}

@@ -14,6 +14,7 @@ import com.notenoughmail.kubejs_tfc.util.implementation.ItemStackProviderJS;
 
 import net.dries007.tfc.common.recipes.ingredients.FluidStackIngredient;
 import net.dries007.tfc.common.recipes.ingredients.IngredientType;
+import net.dries007.tfc.common.recipes.ingredients.ItemStackIngredient;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraftforge.fluids.FluidStack;
@@ -40,7 +41,7 @@ public class CookingApplianceRecipeJS extends RecipeJS {
     private final List<ItemStackProviderJS> itemOutputs = new ArrayList<>();
     private final List<JsonObject> fluidOutputs = new ArrayList<>();
     private final List<AttachmentJS> attachments = new ArrayList<>();
-    private Ingredient catalyst = Ingredient.EMPTY;
+    private ItemStackIngredient catalyst = ItemStackIngredient.EMPTY;
     private float catalystChance = 1.0f;
     private Ingredient tool = Ingredient.EMPTY;
     private int toolDamage = 1;
@@ -116,11 +117,11 @@ public class CookingApplianceRecipeJS extends RecipeJS {
 
     public CookingApplianceRecipeJS catalyst(Object catalyst) {
         if (catalyst instanceof Ingredient ing) {
-            this.catalyst = ing;
+            this.catalyst = new ItemStackIngredient(ing, 1);
         } else if (catalyst != null) {
             InputItem inputItem = readInputItem(catalyst);
             if (inputItem != null && !inputItem.isEmpty()) {
-                this.catalyst = inputItem.ingredient;
+                this.catalyst = new ItemStackIngredient(inputItem.ingredient, Math.max(1, inputItem.count));
             }
         }
         updateJson();
@@ -337,8 +338,15 @@ public class CookingApplianceRecipeJS extends RecipeJS {
             json.add("fluid_ingredients", arr);
         }
 
-        if (catalyst != null && !catalyst.isEmpty()) {
-            json.add("catalyst", catalyst.toJson());
+        if (catalyst != null && !catalyst.ingredient().isEmpty()) {
+            if (catalyst.count() > 1) {
+                JsonObject catalystObj = new JsonObject();
+                catalystObj.add("ingredient", catalyst.ingredient().toJson());
+                catalystObj.addProperty("count", catalyst.count());
+                json.add("catalyst", catalystObj);
+            } else {
+                json.add("catalyst", catalyst.ingredient().toJson());
+            }
             if (catalystChance != 1.0f) {
                 json.addProperty("catalyst_chance", catalystChance);
             }

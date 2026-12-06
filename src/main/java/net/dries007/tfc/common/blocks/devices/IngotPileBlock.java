@@ -109,7 +109,7 @@ public class IngotPileBlock extends ExtendedBlock implements EntityBlockExtensio
                     }
 
                     final int toRemove = removed.size();
-                    if (topIngots == toRemove)
+                    if (topIngots <= toRemove)
                     {
                         level.removeBlock(topPos, false);
                     }
