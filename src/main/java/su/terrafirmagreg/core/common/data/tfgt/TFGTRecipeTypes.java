@@ -339,4 +339,31 @@ public class TFGTRecipeTypes {
                     .setProgressBar(new ProgressBarTextureSet(20, ProgressDrawable.Direction.UP, PROGRESS_BAR_CAR)));
 
     // endregion
+
+    public static final GTRecipeType OSTRUM_HARVESTER = GTRecipeTypes
+            .register(TFGCore.id("ostrum_harvester"), GTRecipeTypes.MULTIBLOCK)
+            .setMaxIOSize(0, 1, 1, 0)
+            .setEUIO(IO.IN)
+            .setSound(GTSoundEntries.TURBINE)
+            .UI(builder -> builder
+                    .setProgressBar(GTGuiTextures.PROGRESS_GAS_COLLECTOR)
+                    .setItemSlotOverlay(IO.OUT, 0, GTGuiTextures.EXTRACTOR_OVERLAY));
+
+    public static final GTRecipeType MOON_DUST_HARVESTER = GTRecipeTypes
+            .register(TFGCore.id("moon_dust_harvester"), GTRecipeTypes.MULTIBLOCK)
+            .setMaxIOSize(1, 1, 0, 0)
+            .setEUIO(IO.IN)
+            .setSound(GTSoundEntries.TURBINE)
+            .UI(builder -> builder
+                    .setProgressBar(GTGuiTextures.PROGRESS_GAS_COLLECTOR)
+                    .setItemSlotOverlay(IO.OUT, 0, GTGuiTextures.DUST_OVERLAY));
+
+    public static final GTRecipeType COAL_LIQUEFACTION_TOWER = GTRecipeTypes
+            .register(TFGCore.id("coal_liquefaction_tower"), GTRecipeTypes.MULTIBLOCK)
+            .setMaxIOSize(2, 0, 3, 3)
+            .setEUIO(IO.IN)
+            .setSound(GTSoundEntries.COMBUSTION)
+            .UI(builder -> builder
+                    .setProgressBar(GTGuiTextures.PROGRESS_CRACKING)
+                    .setItemSlotOverlay(IO.IN, 0, GTGuiTextures.HEATING_OVERLAY_1));
 }
