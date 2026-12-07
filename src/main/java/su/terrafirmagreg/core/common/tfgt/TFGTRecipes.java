@@ -194,7 +194,7 @@ public class TFGTRecipes {
 
         TFGTRecipeTypes.GRAVITY_EMISSION.recipeBuilder("gravity_emission")
                 .duration(20)
-                .EUt(2)
+                .EUt(GTValues.VH[GTValues.LV])
                 .save(provider);
 
     }
