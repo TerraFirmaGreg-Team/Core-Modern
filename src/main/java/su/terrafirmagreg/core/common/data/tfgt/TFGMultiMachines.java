@@ -1574,5 +1574,45 @@ public class TFGMultiMachines {
                     TFGCore.id("block/machines/steam_generator"))
             .register();
 
+	public static final MultiblockMachineDefinition NUCLEAR_FUEL_FACTORY = REGISTRATE
+			.multiblock("nuclear_fuel_factory", CoilWorkableElectricMultiblockMachine::new)
+			.rotationState(RotationState.NON_Y_AXIS)
+			.recipeType(TFGTRecipeTypes.NUCLEAR_FUEL_FACTORY)
+			.recipeModifiers(GTRecipeModifiers.PARALLEL_HATCH, GTRecipeModifiers.BATCH_MODE, GTRecipeModifiers::pyrolyseOvenOverclock)
+			.appearanceBlock(GCYMBlocks.CASING_ATOMIC)
+			.workableCasingModel(GTCEu.id("block/casings/gcym/atomic_casing"), GTCEu.id("block/machines/fermenter"))
+			.tooltips(
+					Component.translatable("tfg.tooltip.machine.nuclear_fuel_factory_1"),
+					Component.translatable("tfg.tooltip.machine.nuclear_fuel_factory_2"),
+					Component.translatable("tfg.tooltip.machine.coil_speed_discount"),
+					Component.translatable("tfg.tooltip.machine.one_energy_hatch"))
+			.pattern(definition -> MultiblockPatternBuilder.start(RelativeDirection.BACK, RelativeDirection.UP, RelativeDirection.RIGHT)
+					.slice("RLLLR", "I   I", "I   I", "I   I", "RLLLR")
+					.slice("LRRRL", " KPK ", " KPK ", " KPK ", "LRRRL")
+					.slice("LRSRL", " PCP ", " PCP ", " PCP ", "LRSRL")
+					.slice("LRRRL", " KPK ", " KPK ", " KPK ", "LRRRL")
+					.slice("RLXLR", "I   I", "I   I", "I   I", "RLLLR")
+					.where('X', controller(definition))
+					.where('R', blocks(GCYMBlocks.CASING_ATOMIC.get()))
+					.where('I', frames(GTMaterials.StainlessSteel))
+					.where('G', blocks(GCYMBlocks.CASING_HIGH_TEMPERATURE_SMELTING.get()))
+					.where('P', blocks(GTBlocks.CASING_LAMINATED_GLASS.get()))
+					.where('S', blocks(GTBlocks.CASING_ENGINE_INTAKE.get()))
+					.where('K', blocks(GCYMBlocks.CASING_HIGH_TEMPERATURE_SMELTING.get()))
+					.where('C', heatingCoils())
+					.where('L', blocks(GCYMBlocks.CASING_ATOMIC.get())
+							.or(abilities(PartAbility.IMPORT_ITEMS).setPreviewCount(1))
+							.or(abilities(PartAbility.EXPORT_ITEMS).setPreviewCount(1))
+							.or(abilities(PartAbility.MAINTENANCE).setExactLimit(1))
+							.or(abilities(PartAbility.IMPORT_FLUIDS).setPreviewCount(1))
+							.or(abilities(PartAbility.EXPORT_FLUIDS).setPreviewCount(1))
+							.or(abilities(PartAbility.INPUT_ENERGY).setExactLimit(1))
+							.or(abilities(PartAbility.PARALLEL_HATCH).setMaxGlobalLimited(1, 0)))
+					.where('#', air())
+					.where(' ', any())
+					.build())
+			.register();
+
+
     // spotless:on
 }
