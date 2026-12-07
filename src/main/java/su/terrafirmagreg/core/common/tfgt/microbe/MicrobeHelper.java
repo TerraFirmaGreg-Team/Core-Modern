@@ -123,31 +123,35 @@ public final class MicrobeHelper {
 
     // Tooltip
 
-    public static void appendTooltip(ItemStack stack, List<Component> tooltip) {
+    public static void appendTooltip(ItemStack stack, List<Component> tooltip, boolean detailed) {
         MicrobeProperty property = getProperty(stack);
         if (property == null)
             return;
         MicrobeTraits traits = property.getBaseTraits().withOverrides(getOverrides(stack));
 
         tooltip.add(Component.translatable(property.getCategory().translationKey()).withStyle(ChatFormatting.GREEN));
-        addLine(tooltip, traits.temperature());
-        addLine(tooltip, traits.ph());
-        addLine(tooltip, traits.oxygen());
-        addLine(tooltip, traits.cellSize());
-        addLine(tooltip, traits.growthForm());
-        addLine(tooltip, traits.motility());
+        addLine(tooltip, MicrobeTraits.KEY_TEMPERATURE, traits.temperature(), detailed);
+        addLine(tooltip, MicrobeTraits.KEY_PH, traits.ph(), detailed);
+        addLine(tooltip, MicrobeTraits.KEY_OXYGEN, traits.oxygen(), detailed);
+        addLine(tooltip, MicrobeTraits.KEY_CELL_SIZE, traits.cellSize(), detailed);
+        addLine(tooltip, MicrobeTraits.KEY_GROWTH_FORM, traits.growthForm(), detailed);
+        addLine(tooltip, MicrobeTraits.KEY_MOTILITY, traits.motility(), detailed);
         for (MicrobeTraits.Resistance resistance : MicrobeTraits.Resistance.values()) {
             if (traits.isResistantTo(resistance))
-                addLine(tooltip, resistance);
+                addLine(tooltip, "resistance", resistance, detailed);
         }
 
         if (hasOverrides(stack))
             tooltip.add(Component.translatable("tfg.microbe.modified_strain").withStyle(ChatFormatting.LIGHT_PURPLE));
+        if (!detailed)
+            tooltip.add(Component.translatable("tfg.microbe.hold_shift").withStyle(ChatFormatting.DARK_GRAY));
     }
 
-    private static void addLine(List<Component> tooltip, MicrobeTraits.Trait trait) {
-        tooltip.add(Component.literal(" - ")
-                .append(Component.translatable(trait.translationKey()))
+    private static void addLine(List<Component> tooltip, String label, MicrobeTraits.Trait trait, boolean detailed) {
+        tooltip.add(Component.literal(" ")
+                .append(Component.translatable("tfg.microbe.label." + label, trait.displayName()))
                 .withStyle(ChatFormatting.GRAY));
+        if (detailed)
+            tooltip.add(Component.literal("   ").append(trait.description()));
     }
 }

@@ -39,6 +39,7 @@ import su.terrafirmagreg.core.common.environment.EnvironmentSystem;
 import su.terrafirmagreg.core.common.tfgt.TFGToolTypes;
 import su.terrafirmagreg.core.common.tfgt.material.TFGMaterialHandler;
 import su.terrafirmagreg.core.common.tfgt.microbe.MicrobeIngredient;
+import su.terrafirmagreg.core.common.tfgt.microbe.MicrobeRecipeInfo;
 import su.terrafirmagreg.core.compat.ad_astra.AdAstraCompat;
 import su.terrafirmagreg.core.compat.ae2.AE2Compat;
 import su.terrafirmagreg.core.compat.create.display_source.TFGDisplaySources;
@@ -132,6 +133,7 @@ public class CommonProxy {
             registerFlowerPots();
             TFGTrades.init();
             MicrobeIngredient.register();
+            MicrobeRecipeInfo.register();
 
             for (MachineDefinition def : GTMultiMachines.LARGE_MINER) {
                 if (def == null)

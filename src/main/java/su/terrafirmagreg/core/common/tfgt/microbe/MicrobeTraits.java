@@ -6,9 +6,12 @@ import java.util.Set;
 
 import org.jetbrains.annotations.Nullable;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.StringRepresentable;
 
 /**
@@ -49,8 +52,22 @@ public record MicrobeTraits(
             case KEY_CELL_SIZE -> cellSize.getSerializedName().equals(value);
             case KEY_GROWTH_FORM -> growthForm.getSerializedName().equals(value);
             case KEY_MOTILITY -> motility.getSerializedName().equals(value);
-            case KEY_RESISTANCES, "resistance" -> resistances.stream().anyMatch(r -> r.getSerializedName().equals(value));
+            case KEY_RESISTANCES, "resistance" ->
+                resistances.stream().anyMatch(r -> r.getSerializedName().equals(value));
             default -> false;
+        };
+    }
+
+    public static @Nullable Trait traitOf(String trait, String value) {
+        return switch (trait) {
+            case KEY_TEMPERATURE -> byName(Temperature.values(), value);
+            case KEY_PH -> byName(Ph.values(), value);
+            case KEY_OXYGEN -> byName(Oxygen.values(), value);
+            case KEY_CELL_SIZE -> byName(CellSize.values(), value);
+            case KEY_GROWTH_FORM -> byName(GrowthForm.values(), value);
+            case KEY_MOTILITY -> byName(Motility.values(), value);
+            case KEY_RESISTANCES, "resistance" -> byName(Resistance.values(), value);
+            default -> null;
         };
     }
 
@@ -101,7 +118,7 @@ public record MicrobeTraits(
 
     // Trait
 
-    /** Shared naming for every trait enum. */
+    /** Shared naming for every trait enum and display. */
     public interface Trait extends StringRepresentable {
 
         String name();
@@ -114,26 +131,78 @@ public record MicrobeTraits(
         default String translationKey() {
             return "tfg.microbe.trait." + getSerializedName();
         }
+
+        default String descriptionKey() {
+            return translationKey() + ".desc";
+        }
+
+        default ChatFormatting color() {
+            return ChatFormatting.GRAY;
+        }
+
+        default MutableComponent displayName() {
+            return Component.translatable(translationKey()).withStyle(color());
+        }
+
+        default MutableComponent description() {
+            return Component.translatable(descriptionKey()).withStyle(ChatFormatting.DARK_GRAY);
+        }
     }
 
     public enum Temperature implements Trait {
-        PSYCHROPHILE,
-        MESOPHILE,
-        THERMOPHILE,
-        HYPERTHERMOPHILE
+
+        PSYCHROPHILE(ChatFormatting.AQUA),
+        MESOPHILE(ChatFormatting.GREEN),
+        THERMOPHILE(ChatFormatting.GOLD),
+        HYPERTHERMOPHILE(ChatFormatting.RED);
+
+        private final ChatFormatting color;
+
+        Temperature(ChatFormatting color) {
+            this.color = color;
+        }
+
+        @Override
+        public ChatFormatting color() {
+            return color;
+        }
     }
 
     public enum Ph implements Trait {
-        ACIDOPHILE,
-        NEUTROPHILE,
-        ALKALIPHILE
+
+        ACIDOPHILE(ChatFormatting.RED),
+        NEUTROPHILE(ChatFormatting.GREEN),
+        ALKALIPHILE(ChatFormatting.BLUE);
+
+        private final ChatFormatting color;
+
+        Ph(ChatFormatting color) {
+            this.color = color;
+        }
+
+        @Override
+        public ChatFormatting color() {
+            return color;
+        }
     }
 
     public enum Oxygen implements Trait {
-        OBLIGATE_AEROBE,
-        FACULTATIVE,
-        MICROAEROPHILE,
-        OBLIGATE_ANAEROBE
+
+        OBLIGATE_AEROBE(ChatFormatting.YELLOW),
+        FACULTATIVE(ChatFormatting.GREEN),
+        MICROAEROPHILE(ChatFormatting.DARK_AQUA),
+        OBLIGATE_ANAEROBE(ChatFormatting.DARK_PURPLE);
+
+        private final ChatFormatting color;
+
+        Oxygen(ChatFormatting color) {
+            this.color = color;
+        }
+
+        @Override
+        public ChatFormatting color() {
+            return color;
+        }
     }
 
     /** Cell size modifies the consume chance of regeneration, look up KubeJS @tfg/microbes/data.microbes.js. */
@@ -165,13 +234,24 @@ public record MicrobeTraits(
 
     public enum Resistance implements Trait {
 
-        STREPTOMYCIN,
-        PENICILLIN,
-        TETRACYCLINE,
-        COPPER,
-        ARSENIC,
-        MERCURY,
-        SILVER;
+        STREPTOMYCIN(ChatFormatting.DARK_PURPLE),
+        PENICILLIN(ChatFormatting.LIGHT_PURPLE),
+        TETRACYCLINE(ChatFormatting.DARK_GREEN),
+        COPPER(ChatFormatting.GOLD),
+        ARSENIC(ChatFormatting.DARK_GRAY),
+        MERCURY(ChatFormatting.GRAY),
+        SILVER(ChatFormatting.YELLOW);
+
+        private final ChatFormatting color;
+
+        Resistance(ChatFormatting color) {
+            this.color = color;
+        }
+
+        @Override
+        public ChatFormatting color() {
+            return color;
+        }
 
         @Override
         public String translationKey() {

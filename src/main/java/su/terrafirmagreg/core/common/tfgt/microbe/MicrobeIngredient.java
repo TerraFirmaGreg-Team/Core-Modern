@@ -1,6 +1,7 @@
 package su.terrafirmagreg.core.common.tfgt.microbe;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -88,6 +89,14 @@ public class MicrobeIngredient extends AbstractIngredient {
         requirements.add(new Requirement(trait, values));
         displayStacks = null;
         return this;
+    }
+
+    public @Nullable String getSpecies() {
+        return species;
+    }
+
+    public List<Requirement> getRequirements() {
+        return Collections.unmodifiableList(requirements);
     }
 
     private boolean isSpecies(Material material) {
