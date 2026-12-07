@@ -366,4 +366,25 @@ public class TFGTRecipeTypes {
             .UI(builder -> builder
                     .setProgressBar(GTGuiTextures.PROGRESS_CRACKING)
                     .setItemSlotOverlay(IO.IN, 0, GTGuiTextures.HEATING_OVERLAY_1));
+
+    public static final GTRecipeType LARGE_SOLAR_ARRAY_1 = GTRecipeTypes
+            .register(TFGCore.id("large_solar_panel"), GTRecipeTypes.GENERATOR)
+            .setEUIO(IO.OUT)
+            .setMaxIOSize(2, 0, 2, 1)
+            .setSound(GTSoundEntries.COOLING)
+            .UI(builder -> builder.setProgressBar(GTGuiTextures.PROGRESS_ARROW));
+
+    public static final GTRecipeType LARGE_SOLAR_ARRAY_2 = GTRecipeTypes
+            .register(TFGCore.id("large_solar_panel_tier2"), GTRecipeTypes.GENERATOR)
+            .setEUIO(IO.OUT)
+            .setMaxIOSize(2, 0, 2, 1)
+            .setSound(GTSoundEntries.COOLING)
+            .UI(builder -> builder.setProgressBar(GTGuiTextures.PROGRESS_ARROW));
+
+    public static final GTRecipeType LARGE_SOLAR_ARRAY_3 = GTRecipeTypes
+            .register(TFGCore.id("large_solar_panel_tier3"), GTRecipeTypes.GENERATOR)
+            .setEUIO(IO.OUT)
+            .setMaxIOSize(2, 0, 2, 1)
+            .setSound(GTSoundEntries.COOLING)
+            .UI(builder -> builder.setProgressBar(GTGuiTextures.PROGRESS_ARROW));
 }

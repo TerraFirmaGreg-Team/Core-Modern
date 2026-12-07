@@ -330,8 +330,12 @@ public final class ForgeCommonEventListener {
             mapping.remap(TFGMultiMachines.MOON_DUST_HARVESTER.getBlock());
         if (mapping.getKey().equals(GTCEu.id("nuclear_fuel_factory")))
             mapping.remap(TFGMultiMachines.NUCLEAR_FUEL_FACTORY.getBlock());
-        // TODO: LSAs
-
+        if (mapping.getKey().equals(GTCEu.id("large_solar_panel")))
+            mapping.remap(TFGMultiMachines.LARGE_SOLAR_ARRAY_1.getBlock());
+        if (mapping.getKey().equals(GTCEu.id("large_solar_panel_tier2")))
+            mapping.remap(TFGMultiMachines.LARGE_SOLAR_ARRAY_2.getBlock());
+        if (mapping.getKey().equals(GTCEu.id("large_solar_panel_tier3")))
+            mapping.remap(TFGMultiMachines.LARGE_SOLAR_ARRAY_3.getBlock());
     }
 
     private static void remapItems(MissingMappingsEvent.Mapping<Item> mapping) {
@@ -344,6 +348,12 @@ public final class ForgeCommonEventListener {
             mapping.remap(TFGMultiMachines.MOON_DUST_HARVESTER.getItem());
         if (mapping.getKey().equals(GTCEu.id("nuclear_fuel_factory")))
             mapping.remap(TFGMultiMachines.NUCLEAR_FUEL_FACTORY.getItem());
+        if (mapping.getKey().equals(GTCEu.id("large_solar_panel")))
+            mapping.remap(TFGMultiMachines.LARGE_SOLAR_ARRAY_1.getItem());
+        if (mapping.getKey().equals(GTCEu.id("large_solar_panel_tier2")))
+            mapping.remap(TFGMultiMachines.LARGE_SOLAR_ARRAY_2.getItem());
+        if (mapping.getKey().equals(GTCEu.id("large_solar_panel_tier3")))
+            mapping.remap(TFGMultiMachines.LARGE_SOLAR_ARRAY_3.getItem());
     }
 
     private static void remapBlockEntities(MissingMappingsEvent.Mapping<BlockEntityType<?>> mapping) {
@@ -356,6 +366,12 @@ public final class ForgeCommonEventListener {
             mapping.remap(TFGMultiMachines.MOON_DUST_HARVESTER.getBlockEntityType());
         if (mapping.getKey().equals(GTCEu.id("nuclear_fuel_factory")))
             mapping.remap(TFGMultiMachines.NUCLEAR_FUEL_FACTORY.getBlockEntityType());
+        if (mapping.getKey().equals(GTCEu.id("large_solar_panel")))
+            mapping.remap(TFGMultiMachines.LARGE_SOLAR_ARRAY_1.getBlockEntityType());
+        if (mapping.getKey().equals(GTCEu.id("large_solar_panel_tier2")))
+            mapping.remap(TFGMultiMachines.LARGE_SOLAR_ARRAY_2.getBlockEntityType());
+        if (mapping.getKey().equals(GTCEu.id("large_solar_panel_tier3")))
+            mapping.remap(TFGMultiMachines.LARGE_SOLAR_ARRAY_3.getBlockEntityType());
     }
 
     private static void remapBiomes(MissingMappingsEvent.Mapping<Biome> mapping) {
