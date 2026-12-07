@@ -62,7 +62,7 @@ public class TFGMixinPlugin implements IMixinConfigPlugin {
                     // Removes spoilage
                     currentMixin = GREGTECH_ITEMSTACK_MIXIN;
                     removeMixin(config, currentMixin);
-					// TODO: TEMPORARY UNTIL TMRV GETS ITS SHIT TOGETHER
+                    // TODO: TEMPORARY UNTIL TMRV GETS ITS SHIT TOGETHER
                     currentMixin = "com.gregtechceu.gtceu.core.mixins.jei.FluidHelperMixin";
                     removeMixin(config, currentMixin);
                 }
