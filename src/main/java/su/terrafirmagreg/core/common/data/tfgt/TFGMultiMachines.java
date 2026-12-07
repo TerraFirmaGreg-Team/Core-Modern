@@ -1771,7 +1771,11 @@ public class TFGMultiMachines {
 					Component.translatable("tfg.tooltip.machine.two_energy_hatches"))
 			.appearanceBlock(GTBlocks.CASING_STEEL_SOLID)
 			.workableCasingModel(GTCEu.id("block/casings/solid/machine_casing_solid_steel"), GTCEu.id("block/multiblock/distillation_tower"))
-			.pattern(definition -> MultiblockPatternBuilder.start(RelativeDirection.BACK, RelativeDirection.UP, RelativeDirection.RIGHT)
+			.pattern(definition -> {
+				var maintAndEnergy = abilities(PartAbility.MAINTENANCE).setExactLimit(1).setPreviewCount(1)
+					.and(abilities(PartAbility.INPUT_ENERGY).setMinGlobalLimited(1).setMaxGlobalLimited(2).setPreviewCount(2));
+
+				return MultiblockPatternBuilder.start(RelativeDirection.BACK, RelativeDirection.UP, RelativeDirection.RIGHT)
 					.slice("CCC", "D D", "D D", "DED", "DED", "BBB")
 					.slice("CCC", " Y ", " E ", "E#E", "EEE", "BMB")
 					.slice("CXC", "D D", "D D", "DED", "DED", "BBB")
@@ -1779,19 +1783,18 @@ public class TFGMultiMachines {
 					.where('B', blocks(GTBlocks.CASING_STEEL_SOLID.get())
 							.and(abilities(PartAbility.IMPORT_FLUIDS).setPreviewCount(2))
 							.and(abilities(PartAbility.IMPORT_ITEMS).setPreviewCount(1))
-							.or(abilities(PartAbility.INPUT_ENERGY).setMinGlobalLimited(1).setMaxGlobalLimited(2).setPreviewCount(0))
-							.or(abilities(PartAbility.MAINTENANCE).setExactLimit(1).setPreviewCount(0)))
+							.and(maintAndEnergy))
 					.where('C', blocks(GTBlocks.CASING_STEEL_SOLID.get())
 							.and(abilities(PartAbility.EXPORT_FLUIDS).setPreviewCount(2))
-							.or(abilities(PartAbility.INPUT_ENERGY).setMinGlobalLimited(1).setMaxGlobalLimited(2).setPreviewCount(2))
-							.or(abilities(PartAbility.MAINTENANCE).setExactLimit(1).setPreviewCount(1)))
+							.and(maintAndEnergy))
 					.where('D', blockTag(TFGTags.Blocks.GIRDER))
 					.where('E', blocks(GTBlocks.BRONZE_HULL.get()))
 					.where('Y', heatingCoils())
 					.where('M', abilities(PartAbility.MUFFLER).setExactLimit(1).setPreviewCount(1))
 					.where('#', air())
 					.where(' ', any())
-					.build())
+					.build();
+			})
 			.register();
 
 	public static final MultiblockMachineDefinition LARGE_SOLAR_ARRAY_1 = REGISTRATE
@@ -1880,7 +1883,7 @@ public class TFGMultiMachines {
 					.slice("          S     S          ", "          S     S          ", "          S     S          ", "          CCCCCCC          ", "     CC             CC     ", "                           ", "                           ", "                           ", "                           ", "                           ", "                           ", "                           ", "                           ", "                           ")
 					.slice("        A         A        ", "        A         A        ", "        S         S        ", "        S         S        ", "      CCC         CCC      ", "                           ", "                           ", "                           ", "                           ", "                           ", "                           ", "                           ", "                           ", "                           ")
 					.slice("          A     A          ", "          A     A          ", "          S     S          ", "          S     S          ", "          CCCCCCC          ", "                           ", "                           ", "                           ", "                           ", "                           ", "                           ", "                           ", "                           ", "                           ")
-					.where('A', blockTag(TagKey.create(Registries.BLOCK, TFGCore.id( "gtceu_concrete_blocks"))))
+					.where('A', blockTag(TagKey.create(Registries.BLOCK, TFGCore.id("gtceu_concrete_blocks"))))
 					.where('B', frames(GTMaterials.TungstenSteel))
 					.where('S', frames(GTMaterials.Aluminium))
 					.where('C', blocks(TFGBlocks_Casings.GREEN_SOLAR_PANEL_CASING.get()))
@@ -1927,7 +1930,7 @@ public class TFGMultiMachines {
 					.slice("  A S S      C       C      S S A  ", "  A S S                     S S A  ", "  S S S                     S S S  ", "  S S C                     C S S  ", "  S C                         C S  ", "  C                             C  ", "C                                 C", "                                   ", "                                   ", "                                   ", "                                   ", "                                   ", "                                   ", "                                   ")
 					.slice("        S S             S S        ", "        S C             C S        ", "        C                 C        ", "      C                     C      ", "    C                         C    ", "  C                             C  ", "C                                 C", "                                   ", "                                   ", "                                   ", "                                   ", "                                   ", "                                   ", "                                   ")
 					.slice("            C   III   C            ", "          C     B B     C          ", "        C       B B       C        ", "      C         B B         C      ", "    C           B B           C    ", "  C             B B             C  ", "C               B B               C", "                B B                ", "                B B                ", "                B B                ", "                DDD                ", "                EEE                ", "                EEE                ", "                EEE                ")
-					.slice("            C   IFI   C            ", "          C      F      C          ", "        C        F        C        ", "      C          F          C      ", "    C            F            C    ", "  C              F              C  ", "C                F                C", "                 F                 ", "                 F                 ", "                 F                 ", "                DFD                ", "                EFE                ", "                EGE                ", "                EEE                ")
+					.slice("            C   IFI   C            ", "          C      I      C          ", "        C        I        C        ", "      C          I          C      ", "    C            I            C    ", "  C              I              C  ", "C                I                C", "                 I                 ", "                 I                 ", "                 I                 ", "                DFD                ", "                EFE                ", "                EGE                ", "                EEE                ")
 					.slice("            C   IHI   C            ", "          C     B B     C          ", "        C       B B       C        ", "      C         B B         C      ", "    C           B B           C    ", "  C             B B             C  ", "C               B B               C", "                B B                ", "                B B                ", "                B B                ", "                DDD                ", "                EEE                ", "                EEE                ", "                EEE                ")
 					.slice("        S S             S S        ", "        S C             C S        ", "        C                 C        ", "      C                     C      ", "    C                         C    ", "  C                             C  ", "C                                 C", "                                   ", "                                   ", "                                   ", "                                   ", "                                   ", "                                   ", "                                   ")
 					.slice("  A S S      C       C      S S A  ", "  A S S                     S S A  ", "  S S S                     S S S  ", "  S S C                     C S S  ", "  S C                         C S  ", "  C                             C  ", "C                                 C", "                                   ", "                                   ", "                                   ", "                                   ", "                                   ", "                                   ", "                                   ")
@@ -1945,7 +1948,7 @@ public class TFGMultiMachines {
 					.slice("              A     A              ", "              A     A              ", "              S     S              ", "              S     S              ", "              S     S              ", "              CCCCCCC              ", "        CCC             CCC        ", "                                   ", "                                   ", "                                   ", "                                   ", "                                   ", "                                   ", "                                   ")
 					.slice("           A           A           ", "           A           A           ", "           A           A           ", "           S           S           ", "           S           S           ", "           S           S           ", "          CC           CC          ", "                                   ", "                                   ", "                                   ", "                                   ", "                                   ", "                                   ", "                                   ")
 					.slice("             A       A             ", "             A       A             ", "             A       A             ", "             S       S             ", "             S       S             ", "             S       S             ", "             CCCCCCCCC             ", "                                   ", "                                   ", "                                   ", "                                   ", "                                   ", "                                   ", "                                   ")
-					.where('A', blockTag(TagKey.create(Registries.BLOCK, TFGCore.id( "gtceu_concrete_blocks"))))
+					.where('A', blockTag(TagKey.create(Registries.BLOCK, TFGCore.id("gtceu_concrete_blocks"))))
 					.where('B', frames(GTMaterials.RhodiumPlatedPalladium))
 					.where('S', frames(GTMaterials.StainlessSteel))
 					.where('C', blocks(TFGBlocks_Casings.RED_SOLAR_PANEL_CASING.get()))
