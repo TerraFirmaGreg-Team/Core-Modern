@@ -1786,7 +1786,7 @@ public class TFGMultiMachines {
 							.or(abilities(PartAbility.INPUT_ENERGY).setMinGlobalLimited(1).setMaxGlobalLimited(2).setPreviewCount(2))
 							.or(abilities(PartAbility.MAINTENANCE).setExactLimit(1).setPreviewCount(1)))
 					.where('D', blockTag(TFGTags.Blocks.GIRDER))
-					.where('E', blocks(GTBlocks.BRONZE_BRICKS_HULL.get()))
+					.where('E', blocks(GTBlocks.BRONZE_HULL.get()))
 					.where('Y', heatingCoils())
 					.where('M', abilities(PartAbility.MUFFLER).setExactLimit(1).setPreviewCount(1))
 					.where('#', air())
@@ -1903,7 +1903,7 @@ public class TFGMultiMachines {
 			.generator(true)
 			.regressWhenWaiting(false)
 			.recipeType(TFGTRecipeTypes.LARGE_SOLAR_ARRAY_3)
-			.recipeModifier(GTRecipeModifiers.PARALLEL_HATCH)
+			.recipeModifiers(GTRecipeModifiers.PARALLEL_HATCH)
 			.tooltips(
 					Component.translatable("tfg.tooltip.solar_panel.large_tier3"),
 					Component.translatable("tfg.tooltip.machine.parallel"))
