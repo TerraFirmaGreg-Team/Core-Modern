@@ -25,7 +25,6 @@ public class TFGMixinPlugin implements IMixinConfigPlugin {
     private static final String AAAPARTICLES_ITEM_IN_HAND_RENDERER_MIXIN = "mod.chloeprime.aaaparticles.mixin.client.MixinItemInHandRenderer";
 
     private static final String GREGTECH_MIXIN_JSON = "gtceu.mixins.json";
-    private static final String GREGTECH_ITEMSTACK_MIXIN = "com.gregtechceu.gtceu.core.mixins.ItemStackMixin";
 
     /**
      * acceptTargets fires once after all configs have been collected but before any have been applied,
@@ -59,9 +58,6 @@ public class TFGMixinPlugin implements IMixinConfigPlugin {
                 }
 
                 if (GREGTECH_MIXIN_JSON.equals(currentConfig)) {
-                    // Removes spoilage
-                    currentMixin = GREGTECH_ITEMSTACK_MIXIN;
-                    removeMixin(config, currentMixin);
                     // TODO: TEMPORARY UNTIL TMRV GETS ITS SHIT TOGETHER
                     currentMixin = "com.gregtechceu.gtceu.core.mixins.jei.FluidHelperMixin";
                     removeMixin(config, currentMixin);
