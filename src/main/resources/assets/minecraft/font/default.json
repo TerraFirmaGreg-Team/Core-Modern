@@ -12,5 +12,19 @@
         "type": "bitmap",
         "chars": ["🍂"],
         "height": 8
+    },
+    {
+        "file": "tfg:font/bone_icon.png",
+        "ascent": 7,
+        "type": "bitmap",
+        "chars": ["🦴"],
+        "height": 8
+    },
+    {
+        "file": "tfg:font/drop_icon.png",
+        "ascent": 7,
+        "type": "bitmap",
+        "chars": ["💧"],
+        "height": 8
     }
 ]}

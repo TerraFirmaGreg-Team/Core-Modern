@@ -79,15 +79,24 @@ public class BowlBlock extends DeviceBlock
                 }
                 if (held.isEmpty() && hand == InteractionHand.MAIN_HAND)
                 {
-                    ItemHandlerHelper.giveItemToPlayer(player, inv.extractItem(0, player.isShiftKeyDown() ? 16 : 1, false));
-                    Helpers.playSound(level, pos, SoundEvents.SAND_PLACE);
-                    return InteractionResult.sidedSuccess(level.isClientSide);
+                    ItemStack extracted = inv.extractItem(0, player.isShiftKeyDown() ? 64 : 1, false);
+                    if (!extracted.isEmpty())
+                    {
+                        ItemHandlerHelper.giveItemToPlayer(player, extracted);
+                        Helpers.playSound(level, pos, SoundEvents.SAND_PLACE);
+                        return InteractionResult.sidedSuccess(level.isClientSide);
+                    }
                 }
-                if (Helpers.isItem(held, TFCTags.Items.POWDERS))
+                if (BowlBlockEntity.isValidPowder(held))
                 {
-                    player.setItemInHand(hand, Helpers.insertAllSlots(inv, held));
-                    Helpers.playSound(level, pos, SoundEvents.SAND_PLACE);
-                    return InteractionResult.sidedSuccess(level.isClientSide);
+                    int beforeCount = held.getCount();
+                    ItemStack remainder = Helpers.insertAllSlots(inv, held);
+                    if (remainder.getCount() != beforeCount)
+                    {
+                        player.setItemInHand(hand, remainder);
+                        Helpers.playSound(level, pos, SoundEvents.SAND_PLACE);
+                        return InteractionResult.sidedSuccess(level.isClientSide);
+                    }
                 }
                 if (Helpers.isItem(held, TFCTags.Items.CAN_BE_SALTED) && ChemicalHelper.getMaterialStack(current).material() == GTMaterials.Salt)
                 {

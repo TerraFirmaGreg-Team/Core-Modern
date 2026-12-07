@@ -24,6 +24,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.LiteralContents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -170,7 +171,7 @@ public abstract class CustomComponent implements ICustomComponent
             LOGGER.error("Cannot load text component from json {}", json);
             return Optional.empty();
         }
-        return Optional.of(text);
+        return Optional.of(text.getContents() instanceof LiteralContents literal ? Component.translatable(literal.text()).setStyle(text.getStyle()) : text);
     }
 
     @SuppressWarnings({"unchecked", "deprecation"})
