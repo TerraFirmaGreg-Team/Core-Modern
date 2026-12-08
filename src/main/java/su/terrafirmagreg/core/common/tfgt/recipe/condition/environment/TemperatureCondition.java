@@ -30,7 +30,7 @@ public class TemperatureCondition extends AbstractRangeCondition<TemperatureCond
 
     @Override
     protected float getValue(ServerLevel level, BlockPos pos) {
-        return EnvironmentSystem.getAverageTemperature(level, pos);
+        return EnvironmentSystem.getTemperature(level, pos);
     }
 
     @Override
