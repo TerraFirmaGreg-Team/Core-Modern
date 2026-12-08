@@ -28,7 +28,6 @@ import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.SlotWidget;
 import dev.emi.emi.api.widget.TextureWidget;
 import dev.emi.emi.api.widget.WidgetHolder;
-import su.terrafirmagreg.core.common.data.items.TFGItems;
 import vazkii.patchouli.common.item.PatchouliItems;
 
 import su.terrafirmagreg.core.TFGCore;
@@ -36,6 +35,7 @@ import su.terrafirmagreg.core.common.data.TFGRecipeTypes;
 import su.terrafirmagreg.core.common.data.TFGRegistries;
 import su.terrafirmagreg.core.common.data.blocks.TFGBlocks;
 import su.terrafirmagreg.core.common.data.blocks.TFGBlocks_Create;
+import su.terrafirmagreg.core.common.data.items.TFGItems;
 import su.terrafirmagreg.core.common.data.tfgt.TFGMultiMachines;
 import su.terrafirmagreg.core.common.item.wearable.LiquidFuelJetpack;
 import su.terrafirmagreg.core.common.recipe.ArtisanRecipe;
@@ -134,7 +134,7 @@ public class TFGEmiPlugin implements EmiPlugin {
         emiRegistry.addWorkstation(COMBUSTION_ENGINE, EmiStack.of(TFGBlocks_Create.ALUMINIUM_COMBUSTION_ENGINE.asItem()));
         emiRegistry.addWorkstation(COMBUSTION_ENGINE, EmiStack.of(TFGBlocks_Create.STAINLESS_STEEL_COMBUSTION_ENGINE.asItem()));
         emiRegistry.addWorkstation(COMBUSTION_ENGINE, EmiStack.of(TFGBlocks_Create.TITANIUM_COMBUSTION_ENGINE.asItem()));
-		emiRegistry.addWorkstation(COMBUSTION_ENGINE, EmiStack.of(TFGItems.LIQUID_FUEL_JETPACK));
+        emiRegistry.addWorkstation(COMBUSTION_ENGINE, EmiStack.of(TFGItems.LIQUID_FUEL_JETPACK));
 
         for (var fuel : Minecraft.getInstance().level.registryAccess().registryOrThrow(TFGRegistries.FUEL_TYPE)) {
             emiRegistry.addRecipe(new CombustionEngineRecipe(fuel));
@@ -206,7 +206,7 @@ public class TFGEmiPlugin implements EmiPlugin {
 
         emiRegistry.addCategory(FIELD_GUIDE);
         emiRegistry.addWorkstation(FIELD_GUIDE, EmiStack.of(PatchouliItems.BOOK));
-		emiRegistry.addWorkstation(FIELD_GUIDE, EmiIngredient.of(TFCTags.Items.LECTERNS));
+        emiRegistry.addWorkstation(FIELD_GUIDE, EmiIngredient.of(TFCTags.Items.LECTERNS));
         FieldGuideInfoLoader.load().forEach(emiRegistry::addRecipe);
     }
 
