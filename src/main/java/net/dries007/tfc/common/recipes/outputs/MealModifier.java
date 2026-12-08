@@ -14,6 +14,9 @@ import java.util.Map;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import net.dries007.tfc.common.capabilities.food.*;
+import net.dries007.tfc.config.TFCConfig;
+import net.dries007.tfc.util.calendar.Calendars;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
@@ -22,11 +25,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import org.jetbrains.annotations.Nullable;
 
-import net.dries007.tfc.common.capabilities.food.FoodCapability;
-import net.dries007.tfc.common.capabilities.food.FoodData;
-import net.dries007.tfc.common.capabilities.food.FoodHandler;
-import net.dries007.tfc.common.capabilities.food.IFood;
-import net.dries007.tfc.common.capabilities.food.Nutrient;
 import net.dries007.tfc.common.capabilities.heat.HeatCapability;
 import net.dries007.tfc.common.recipes.RecipeHelpers;
 import net.dries007.tfc.util.Helpers;
@@ -128,12 +126,17 @@ public record MealModifier(FoodData baseFood, List<MealPortion> portions) implem
     @Override
     public void addTooltipInfo(List<Component> tooltip)
     {
+        // Decay modifier to day(s) tooltip.
+        float effectiveDecay = baseFood.decayModifier() * Helpers.getValueOrDefault(TFCConfig.SERVER.foodDecayModifier).floatValue();
+        long freshnessTicks = (long) ((1.0f / effectiveDecay) * FoodHandler.DEFAULT_DECAY_TICKS);
+        Component deltaText = Calendars.CLIENT.getTimeDelta(freshnessTicks);
+
         tooltip.add(Component.translatable("tfg.tooltip.isp.meal.header"));
         tooltip.add(Component.literal("  ").append(Component.translatable("tfg.tooltip.isp.meal.food")));
         tooltip.add(formatField("    ", "tfg.tooltip.isp.meal.hunger", Integer.toString(baseFood.hunger())));
         tooltip.add(formatField("    ", "tfg.tooltip.isp.meal.water", formatFloat(baseFood.water())));
         tooltip.add(formatField("    ", "tfg.tooltip.isp.meal.saturation", formatFloat(baseFood.saturation())));
-        tooltip.add(formatField("    ", "tfg.tooltip.isp.meal.decay_modifier", formatFloat(baseFood.decayModifier())));
+        tooltip.add(formatField("    ", "tfg.tooltip.isp.meal.decay_modifier", deltaText));
         for (Nutrient nutrient : Nutrient.VALUES)
         {
             float value = baseFood.nutrient(nutrient);
