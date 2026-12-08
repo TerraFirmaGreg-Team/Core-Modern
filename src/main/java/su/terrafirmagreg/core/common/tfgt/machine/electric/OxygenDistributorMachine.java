@@ -136,8 +136,8 @@ public class OxygenDistributorMachine implements IBlockSensitiveMachine, IEnviro
             return;
 
         int baseCost = ingredient == null ? 0 : ingredient.getAmount();
-        // baseCost mB/min per 10k blocks -> mB/tick for actual volume and multiply by Rotor Efficiency
-        envLogic.setFluidCostPerTick(baseCost * computeEffectiveVolume() / (60.0 * 20 * EnclosedRoomEnergyCurve.BASE_VOLUME) * host.getConsumptionMultiplier());
+        // baseCost mB/t per 10k blocks -> mB/tick for actual volume and multiply by Rotor Efficiency
+        envLogic.setFluidCostPerTick(baseCost * computeEffectiveVolume() / (double) EnclosedRoomEnergyCurve.BASE_VOLUME * host.getConsumptionMultiplier());
     }
 
     @Nullable
@@ -308,9 +308,8 @@ public class OxygenDistributorMachine implements IBlockSensitiveMachine, IEnviro
         if (costPerTick <= 0)
             return null;
 
-        double mbPerMinute = costPerTick * 1200;
-        String formatString = mbPerMinute >= 10 ? "%.0f mB/min" : "%.2f mB/min";
-        return String.format(formatString, mbPerMinute);
+        String formatString = costPerTick >= 10 ? "%.0f mB/t" : "%.2f mB/t";
+        return String.format(formatString, costPerTick);
     }
 
     private void requestBreachTrace() {
