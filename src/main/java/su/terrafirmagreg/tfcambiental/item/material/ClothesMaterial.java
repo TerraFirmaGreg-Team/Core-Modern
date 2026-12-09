@@ -29,11 +29,11 @@ public final class ClothesMaterial implements ArmorMaterial, TemperatureAltering
     public static final float T3_INSULATION = -1.0f;
     public static final float T4_INSULATION = -2.0f;
 
-    // clothes lose 1 durability every 30s
-    public static final int T1_DURABILITY = 6 * 60 * 2;
-    public static final int T2_DURABILITY = 24 * 60 * 2;
-    public static final int T3_DURABILITY = 36 * 60 * 2;
-    public static final int T4_DURABILITY = 60 * 60 * 2;
+    // clothes lose 1 durability every 60s
+    public static final int T1_DURABILITY = 6 * 60 * 3;
+    public static final int T2_DURABILITY = 24 * 60 * 3;
+    public static final int T3_DURABILITY = 36 * 60 * 3;
+    public static final int T4_DURABILITY = 60 * 60 * 3;
 
     public static final ClothesMaterial STRAW = new ClothesMaterial(
             "tfcambiental:straw",
