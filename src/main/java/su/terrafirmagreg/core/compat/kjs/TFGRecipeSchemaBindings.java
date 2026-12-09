@@ -22,6 +22,10 @@ public final class TFGRecipeSchemaBindings {
         return recipe.addCondition(AtmosphereCondition.breathable());
     }
 
+    public static GTRecipeJS isInert(GTRecipeJS recipe) {
+        return recipe.addCondition(AtmosphereCondition.inert());
+    }
+
     public static GTRecipeJS hasAtmosphere(GTRecipeJS recipe, String fluidTag) {
         return recipe.addCondition(new AtmosphereCondition(AtmosphereCondition.fluidTag(fluidTag)));
     }

@@ -44,6 +44,10 @@ public class AtmosphereCondition extends RecipeCondition<AtmosphereCondition> {
         return new AtmosphereCondition(TFGTags.Fluids.BreathableAir);
     }
 
+    public static AtmosphereCondition inert() {
+        return new AtmosphereCondition(TFGTags.Fluids.InertAir);
+    }
+
     public static TagKey<Fluid> fluidTag(String name) {
         String id = name.startsWith("#") ? name.substring(1) : name;
         ResourceLocation location = ResourceLocation.tryParse(id);

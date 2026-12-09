@@ -28,6 +28,10 @@ public interface TFGRecipeSchema {
             return this.addCondition(AtmosphereCondition.breathable());
         }
 
+        public GTRecipeSchema.GTRecipeJS isInert() {
+            return this.addCondition(AtmosphereCondition.inert());
+        }
+
         public GTRecipeSchema.GTRecipeJS atmosphere(String fluidTag) {
             return this.addCondition(new AtmosphereCondition(AtmosphereCondition.fluidTag(fluidTag)));
         }
