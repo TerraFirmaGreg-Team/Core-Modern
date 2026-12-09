@@ -80,6 +80,7 @@ public final class ServerConfig {
 
     public final ForgeConfigSpec.IntValue sandAccumulateChance;
     public final ForgeConfigSpec.IntValue sandDecumulateChance;
+    public final ForgeConfigSpec.BooleanValue enableVenusAcidFire;
     public final ForgeConfigSpec.BooleanValue enableSnowCorrection;
     public final ForgeConfigSpec.IntValue snowMaxAccumulationOnUpdate;
     public final ForgeConfigSpec.BooleanValue enableTFGFoodDebuffs;
@@ -208,6 +209,11 @@ public final class ServerConfig {
         sandDecumulateChance = builder
                 .comment("\nThe chance that sand piles will decumulate during a sandstoem. Lower values = faster sand dispersal, but also more block updates (aka lag).")
                 .defineInRange("sandDecumulateChance", 36, 1, Integer.MAX_VALUE);
+
+        builder.pop().push("venus_climate");
+        enableVenusAcidFire = builder
+                .comment("\nEnables acid rain on Venus setting fire to blocks that are not in the #tfg:venus_fire_immune tag (Low performance impact mostly from the block updates of burning blocks.")
+                .define("enableVenusAcidFire", true);
 
         builder.pop().push("overworld_climate");
         enableSnowCorrection = builder

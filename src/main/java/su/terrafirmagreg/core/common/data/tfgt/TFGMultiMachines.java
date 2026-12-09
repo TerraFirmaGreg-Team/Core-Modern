@@ -63,6 +63,7 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraftforge.registries.ForgeRegistries;
 
@@ -80,6 +81,7 @@ import su.terrafirmagreg.core.TFGCore;
 import su.terrafirmagreg.core.api.pattern.TFGPredicates;
 import su.terrafirmagreg.core.common.data.TFGTags;
 import su.terrafirmagreg.core.common.data.blocks.TFGBlocks;
+import su.terrafirmagreg.core.common.data.blocks.TFGBlocks_Asphalt;
 import su.terrafirmagreg.core.common.data.blocks.TFGBlocks_Casings;
 import su.terrafirmagreg.core.common.data.blocks.TFGBlocks_Girders;
 import su.terrafirmagreg.core.common.tfgt.interdim_logistics.machine.InterplanetaryItemLauncherMachine;
@@ -98,11 +100,11 @@ public class TFGMultiMachines {
     public static void init() {
     }
 
-    private static net.minecraft.world.level.block.state.BlockState orientedBlockState(String namespace, String path, Direction dir) {
+    private static BlockState orientedBlockState(String namespace, String path, Direction dir) {
         Block block = ForgeRegistries.BLOCKS.getValue(ResourceLocation.fromNamespaceAndPath(namespace, path));
         if (block == null)
             return Blocks.AIR.defaultBlockState();
-        net.minecraft.world.level.block.state.BlockState state = block.defaultBlockState();
+        BlockState state = block.defaultBlockState();
         if (dir.getAxis().isHorizontal() && state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
             return state.setValue(BlockStateProperties.HORIZONTAL_FACING, dir);
         }
@@ -1270,6 +1272,43 @@ public class TFGMultiMachines {
                                 .and(Predicates.blocks(AEBlocks.SPATIAL_IO_PORT.block())))
                         .build();
             })
+            .register();
+
+    public static final MultiblockMachineDefinition AUTOMOTIVE_WORKSHOP = REGISTRATE
+            .multiblock("automotive_workshop", WorkableElectricMultiblockMachine::new)
+            .rotationState(RotationState.NON_Y_AXIS)
+            .allowFlip(false)
+            .allowExtendedFacing(false)
+            .recipeType(TFGTRecipeTypes.AUTOMOTIVE_WORKSHOP_RECIPES)
+            .recipeModifiers(GTRecipeModifiers.OC_NON_PERFECT_SUBTICK, GTRecipeModifiers.BATCH_MODE)
+            .appearanceBlock(GCYMBlocks.CASING_INDUSTRIAL_STEAM)
+            .modelProperty(GTMachineModelProperties.RECIPE_LOGIC_STATUS, RecipeLogic.Status.IDLE)
+            .workableCasingModel(
+                    GTCEu.id("block/casings/gcym/industrial_steam_casing"),
+                    TFGCore.id("block/machines/automotive_workshop"))
+            .pattern(definition -> MultiblockPatternBuilder.start(RelativeDirection.FRONT, RelativeDirection.UP, RelativeDirection.LEFT)
+                    .slice("EBBBBBE", "       ", "       ", "       ", "       ", "       ")
+                    .slice("ECCDCCE", "       ", "       ", "       ", "       ", "       ")
+                    .slice("ECCDCCE", "       ", "       ", "       ", "       ", "       ")
+                    .slice("ECCDCCE", "E     E", "F     E", "H     H", "H     H", "HHHHHHH")
+                    .slice("ECCDCCE", "       ", "       ", "       ", "       ", "       ")
+                    .slice("ECCDCCE", "       ", "       ", "       ", "       ", "       ")
+                    .slice("EBBBBBE", "       ", "       ", "       ", "       ", "       ")
+                    .where(' ', Predicates.any())
+                    .where('B', Predicates.blocks(GTBlocks.CASING_STEEL_SOLID.get()))
+                    .where('C', Predicates.blockTag(TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("rnr", "functional_concrete_roads")))
+                            .or(Predicates.blocks(TFGBlocks_Asphalt.ASPHALT_ROAD.get())))
+                    .where('D', Predicates.blocks(steel_catwalk.get()))
+                    .where('E', Predicates.blocks(GCYMBlocks.CASING_INDUSTRIAL_STEAM.get())
+                            .or(Predicates.autoAbilities(true, false, false))
+                            .or(Predicates.abilities(PartAbility.IMPORT_ITEMS).setMaxGlobalLimited(3).setPreviewCount(3))
+                            .or(Predicates.abilities(PartAbility.IMPORT_FLUIDS).setMaxGlobalLimited(3).setPreviewCount(3))
+                            .or(Predicates.abilities(PartAbility.EXPORT_ITEMS).setMaxGlobalLimited(1))
+                            .or(Predicates.abilities(PartAbility.INPUT_ENERGY).setMinGlobalLimited(1).setMaxGlobalLimited(2).setPreviewCount(1)))
+                    .where('F', Predicates.controller(definition))
+                    .where('H', Predicates.blockTag(TFGTags.Blocks.GIRDER)
+                            .or(Predicates.blockTag(TFGTags.Blocks.TRUSS)))
+                    .build())
             .register();
 
     public static final MultiblockMachineDefinition PYROLYSE_OVEN = REGISTRATE

@@ -48,6 +48,7 @@ public class TFGBlocks_Girders {
         GIRDERS.add(COPPER_BRACE);
         GIRDERS.add(METAL_BRACE);
         GIRDERS.add(ZINC_BRACE);
+        GIRDERS.add(ROPE_BRACE);
     }
 
     public static final BlockEntry<TFGGirderBlock> TIN_ALLOY_BEAM = TFGCore.REGISTRATE
@@ -224,7 +225,7 @@ public class TFGBlocks_Girders {
             .tag(TFGTags.Blocks.GIRDER, TFGTags.Blocks.PAVING_GIRDER, BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.MINEABLE_WITH_AXE)
             .onRegister(CreateRegistrate.blockModel(() -> TFGGirderConnectedBeamModel::new))
             .item().model((ctx, prov) -> {
-                prov.withExistingParent(ctx.getName(), TFGCore.id("block/girder/wood/item")).texture("0", TFGCore.id("block/girder/wood/tin_alloy_brace"));
+                prov.withExistingParent(ctx.getName(), TFGCore.id("block/girder/wood/item")).texture("0", TFGCore.id("block/girder/pole/tin_alloy_brace"));
             })
             .tag(TFGTags.Items.GIRDER).build()
             .register();
@@ -237,7 +238,7 @@ public class TFGBlocks_Girders {
             .tag(TFGTags.Blocks.GIRDER, TFGTags.Blocks.PAVING_GIRDER, BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.MINEABLE_WITH_AXE)
             .onRegister(CreateRegistrate.blockModel(() -> TFGGirderConnectedBeamModel::new))
             .item().model((ctx, prov) -> {
-                prov.withExistingParent(ctx.getName(), TFGCore.id("block/girder/wood/item")).texture("0", TFGCore.id("block/girder/wood/brass_brace"));
+                prov.withExistingParent(ctx.getName(), TFGCore.id("block/girder/wood/item")).texture("0", TFGCore.id("block/girder/pole/brass_brace"));
             })
             .tag(TFGTags.Items.GIRDER).build()
             .register();
@@ -250,7 +251,7 @@ public class TFGBlocks_Girders {
             .tag(TFGTags.Blocks.GIRDER, TFGTags.Blocks.PAVING_GIRDER, BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.MINEABLE_WITH_AXE)
             .onRegister(CreateRegistrate.blockModel(() -> TFGGirderConnectedBeamModel::new))
             .item().model((ctx, prov) -> {
-                prov.withExistingParent(ctx.getName(), TFGCore.id("block/girder/wood/item")).texture("0", TFGCore.id("block/girder/wood/copper_brace"));
+                prov.withExistingParent(ctx.getName(), TFGCore.id("block/girder/wood/item")).texture("0", TFGCore.id("block/girder/pole/copper_brace"));
             })
             .tag(TFGTags.Items.GIRDER).build()
             .register();
@@ -263,7 +264,7 @@ public class TFGBlocks_Girders {
             .tag(TFGTags.Blocks.GIRDER, TFGTags.Blocks.PAVING_GIRDER, BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.MINEABLE_WITH_AXE)
             .onRegister(CreateRegistrate.blockModel(() -> TFGGirderConnectedBeamModel::new))
             .item().model((ctx, prov) -> {
-                prov.withExistingParent(ctx.getName(), TFGCore.id("block/girder/wood/item")).texture("0", TFGCore.id("block/girder/wood/metal_brace"));
+                prov.withExistingParent(ctx.getName(), TFGCore.id("block/girder/wood/item")).texture("0", TFGCore.id("block/girder/pole/metal_brace"));
             })
             .tag(TFGTags.Items.GIRDER).build()
             .register();
@@ -276,7 +277,20 @@ public class TFGBlocks_Girders {
             .tag(TFGTags.Blocks.GIRDER, TFGTags.Blocks.PAVING_GIRDER, BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.MINEABLE_WITH_AXE)
             .onRegister(CreateRegistrate.blockModel(() -> TFGGirderConnectedBeamModel::new))
             .item().model((ctx, prov) -> {
-                prov.withExistingParent(ctx.getName(), TFGCore.id("block/girder/wood/item")).texture("0", TFGCore.id("block/girder/wood/zinc_brace"));
+                prov.withExistingParent(ctx.getName(), TFGCore.id("block/girder/wood/item")).texture("0", TFGCore.id("block/girder/pole/zinc_brace"));
+            })
+            .tag(TFGTags.Items.GIRDER).build()
+            .register();
+
+    public static final BlockEntry<TFGGirderBlock> ROPE_BRACE = TFGCore.REGISTRATE
+            .block("girder/wood/rope_brace", p -> new TFGGirderBlock(p, PlacementHelpers.register(new TFGGirderPlacementHelper(TFGBlocks_Girders.ROPE_BRACE)), false))
+            .initialProperties(SharedProperties::wooden)
+            .properties(p -> p.mapColor(MapColor.COLOR_GRAY).sound(SoundType.WOOD))
+            .setData(ProviderType.BLOCKSTATE, NonNullBiConsumer.noop())
+            .tag(TFGTags.Blocks.GIRDER, TFGTags.Blocks.PAVING_GIRDER, BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.MINEABLE_WITH_AXE)
+            .onRegister(CreateRegistrate.blockModel(() -> TFGGirderConnectedBeamModel::new))
+            .item().model((ctx, prov) -> {
+                prov.withExistingParent(ctx.getName(), TFGCore.id("block/girder/wood/item")).texture("0", TFGCore.id("block/girder/pole/rope_brace"));
             })
             .tag(TFGTags.Items.GIRDER).build()
             .register();

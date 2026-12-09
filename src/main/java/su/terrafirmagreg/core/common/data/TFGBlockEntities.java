@@ -149,6 +149,12 @@ public class TFGBlockEntities {
     //Unsure why i cannot make this be a CanoeComponentBlockEntity but whatever
     public static final BlockEntityEntry<BlockEntity> CANOE_COMPONENT_BLOCK_ENTITY;
 
+    public static final BlockEntityEntry<CeramicPotBlockEntity> CERAMIC_POT = TFGCore.REGISTRATE
+            .blockEntity("ceramic_pot", CeramicPotBlockEntity::new)
+            .validBlock(TFGBlocks.CERAMIC_POT)
+            .renderer(() -> CookingApplianceBlockEntityRenderer.CeramicPot::new)
+            .register();
+
     public static final BlockEntityEntry<CopperPotBlockEntity> COPPER_POT = TFGCore.REGISTRATE
             .blockEntity("copper_pot", CopperPotBlockEntity::new)
             .validBlock(TFGBlocks.COPPER_POT)

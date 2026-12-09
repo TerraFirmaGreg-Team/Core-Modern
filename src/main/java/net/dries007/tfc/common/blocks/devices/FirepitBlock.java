@@ -46,7 +46,6 @@ import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.client.IGhostBlockHandler;
 import net.dries007.tfc.client.particle.TFCParticles;
-import net.dries007.tfc.common.TFCTags;
 import net.dries007.tfc.common.blockentities.AbstractFirepitBlockEntity;
 import net.dries007.tfc.common.blockentities.FirepitBlockEntity;
 import net.dries007.tfc.common.blockentities.TFCBlockEntities;
@@ -58,6 +57,8 @@ import net.dries007.tfc.common.items.Powder;
 import net.dries007.tfc.common.items.TFCItems;
 import net.dries007.tfc.util.Helpers;
 import net.dries007.tfc.util.advancements.TFCAdvancements;
+import su.terrafirmagreg.core.common.block.appliances.CeramicPotBlock;
+import su.terrafirmagreg.core.common.data.blocks.TFGBlocks;
 
 public class FirepitBlock extends BottomSupportedDeviceBlock implements IGhostBlockHandler, IBellowsConsumer
 {
@@ -180,6 +181,13 @@ public class FirepitBlock extends BottomSupportedDeviceBlock implements IGhostBl
         {
             return TFCBlocks.GRILL.get().defaultBlockState().setValue(LIT, lookState.getValue(LIT));
         }
+        else if (Helpers.isItem(item, TFGBlocks.CERAMIC_POT.get().asItem()))
+        {
+            return TFGBlocks.CERAMIC_POT.get().defaultBlockState()
+                .setValue(CeramicPotBlock.FIREPIT, true)
+                .setValue(CeramicPotBlock.LIT, lookState.getValue(LIT))
+                .setValue(CeramicPotBlock.FACING, player.getDirection().getOpposite());
+        }
         return null;
     }
 
@@ -208,6 +216,9 @@ public class FirepitBlock extends BottomSupportedDeviceBlock implements IGhostBl
         if (level.getBlockEntity(pos) instanceof FirepitBlockEntity firepit)
         {
             final ItemStack stack = player.getItemInHand(hand);
+            if (stack.getItem() == TFGBlocks.CERAMIC_POT.asItem()) {
+                return InteractionResult.PASS;
+            }
             if (stack.getItem() == TFCItems.POT.get() || stack.getItem() == TFCItems.WROUGHT_IRON_GRILL.get())
             {
                 if (!level.isClientSide)
