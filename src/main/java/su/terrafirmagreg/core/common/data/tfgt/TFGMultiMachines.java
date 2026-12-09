@@ -34,6 +34,7 @@ import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.multiblock.Predicates;
 import com.gregtechceu.gtceu.api.multiblock.pattern.MultiblockPatternBuilder;
 import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
+import com.gregtechceu.gtceu.api.recipe.OverclockingLogic;
 import com.gregtechceu.gtceu.api.recipe.content.ContentModifier;
 import com.gregtechceu.gtceu.api.recipe.modifier.ModifierFunction;
 import com.gregtechceu.gtceu.api.recipe.modifier.ParallelLogic;
@@ -1123,7 +1124,8 @@ public class TFGMultiMachines {
                     HiggsEmitterMultiblock::new)
             .rotationState(RotationState.ALL)
             .recipeType(TFGTRecipeTypes.GRAVITY_EMISSION)
-            .recipeModifier(HiggsEmitterMultiblock::recipeModifier, true)
+            .recipeModifier(GTRecipeModifiers.ELECTRIC_OVERCLOCK.apply(
+                    OverclockingLogic.create(1.0, OverclockingLogic.STD_VOLTAGE_FACTOR, false)))
             .appearanceBlock(TFGBlocks_Casings.AE2_CASING)
             .tooltips(
                     Component.translatable("tfg.tooltip.machine.higgs_emitter_1"),

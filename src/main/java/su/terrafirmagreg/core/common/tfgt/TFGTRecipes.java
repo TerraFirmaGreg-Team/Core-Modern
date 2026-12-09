@@ -175,13 +175,11 @@ public class TFGTRecipes {
             }
         }
 
-        // TODO Example recipes, replace with kubejs actual recipes
-        // Base fluid amount = X mB per minute per 10,000 blocks.
-        // E.g. 100 means 100 mB/min for a 10k block room, 10 mB/min for 1k blocks.
-        // The actual per-tick consumption is scaled by room volume in EnvironmentRecipeLogic.
+        // Base fluid amount = X mB/t per 10,000 blocks.
+        // The actual per-tick consumption is scaled by room volume in OxygenDistributorMachine.
         TFGTRecipeTypes.OXYGEN_DISTRIBUTION.recipeBuilder("oxygen_distribution")
                 .perTick(true)
-                .inputFluids(FluidIngredient.of(TFGTags.Fluids.BreathableCompressedAir, 1))
+                .inputFluids(FluidIngredient.of(TFGTags.Fluids.CompressedAir, 1))
                 .perTick(false)
                 .duration(20)
                 .EUt(16)
@@ -194,7 +192,7 @@ public class TFGTRecipes {
 
         TFGTRecipeTypes.GRAVITY_EMISSION.recipeBuilder("gravity_emission")
                 .duration(20)
-                .EUt(2)
+                .EUt(GTValues.VH[GTValues.LV])
                 .save(provider);
 
     }

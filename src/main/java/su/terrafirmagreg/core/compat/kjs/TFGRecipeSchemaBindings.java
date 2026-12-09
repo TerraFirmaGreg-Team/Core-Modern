@@ -7,6 +7,7 @@ import com.gregtechceu.gtceu.integration.kjs.recipe.GTRecipeSchema.GTRecipeJS;
 import net.minecraft.resources.ResourceLocation;
 
 import su.terrafirmagreg.core.common.tfgt.recipe.condition.*;
+import su.terrafirmagreg.core.common.tfgt.recipe.condition.environment.*;
 
 /**
  * KubeJS recipe schema bindings for TFG.
@@ -14,13 +15,39 @@ import su.terrafirmagreg.core.common.tfgt.recipe.condition.*;
 @SuppressWarnings("unused")
 public final class TFGRecipeSchemaBindings {
 
-    // Oxygenated Conditions.
+    // Environment Conditions.
     public static GTRecipeJS isOxygenated(GTRecipeJS recipe, boolean isOxygenated) {
-        return recipe.addCondition(new OxygenatedCondition(false, isOxygenated));
+        if (!isOxygenated)
+            throw new IllegalArgumentException("isOxygenated(false) is not supported");
+        return recipe.addCondition(AtmosphereCondition.breathable());
     }
 
-    public static GTRecipeJS isOxygenated(GTRecipeJS recipe, boolean isOxygenated, boolean reverse) {
-        return recipe.addCondition(new OxygenatedCondition(reverse, isOxygenated));
+    public static GTRecipeJS isInert(GTRecipeJS recipe) {
+        return recipe.addCondition(AtmosphereCondition.inert());
+    }
+
+    public static GTRecipeJS hasAtmosphere(GTRecipeJS recipe, String atmosphere) {
+        return recipe.addCondition(AtmosphereCondition.of(atmosphere));
+    }
+
+    public static GTRecipeJS isVacuum(GTRecipeJS recipe) {
+        return recipe.addCondition(AtmosphereCondition.vacuum());
+    }
+
+    public static GTRecipeJS notAtmosphere(GTRecipeJS recipe, String atmosphere) {
+        return recipe.addCondition(AtmosphereCondition.notAtmosphere(atmosphere));
+    }
+
+    public static GTRecipeJS pressure(GTRecipeJS recipe, Float min, Float max) {
+        return recipe.addCondition(new PressureCondition(min, max));
+    }
+
+    public static GTRecipeJS temperature(GTRecipeJS recipe, Float min, Float max) {
+        return recipe.addCondition(new TemperatureCondition(min, max));
+    }
+
+    public static GTRecipeJS gravity(GTRecipeJS recipe, Float min, Float max) {
+        return recipe.addCondition(new GravityCondition(min, max));
     }
 
     // Month Conditions.
@@ -89,23 +116,6 @@ public final class TFGRecipeSchemaBindings {
 
     public static GTRecipeJS climateAvgRainfallLessThan(GTRecipeJS recipe, float value) {
         return recipe.addCondition(AverageRainfallCondition.lessThan(value));
-    }
-
-    // Gravity Conditions.
-    public static GTRecipeJS gravityGreaterThan(GTRecipeJS recipe, float value) {
-        return recipe.addCondition(GravityCondition.greaterThan(value));
-    }
-
-    public static GTRecipeJS gravityLessThan(GTRecipeJS recipe, float value) {
-        return recipe.addCondition(GravityCondition.lessThan(value));
-    }
-
-    public static GTRecipeJS gravityRange(GTRecipeJS recipe, float start, float end) {
-        return recipe.addCondition(GravityCondition.ofRange(false, start, end));
-    }
-
-    public static GTRecipeJS gravityRange(GTRecipeJS recipe, float start, float end, boolean reverse) {
-        return recipe.addCondition(GravityCondition.ofRange(reverse, start, end));
     }
 
     // Animal Present Conditions
