@@ -5,7 +5,9 @@ import com.gregtechceu.gtceu.api.recipe.condition.RecipeConditionType;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.mojang.serialization.Codec;
 
+import su.terrafirmagreg.core.TFGCore;
 import su.terrafirmagreg.core.common.tfgt.recipe.condition.*;
+import su.terrafirmagreg.core.common.tfgt.recipe.condition.environment.*;
 
 /**
  * Registry class for TFG custom recipe conditions.
@@ -15,7 +17,9 @@ public class TFGRecipeConditions {
     private TFGRecipeConditions() {
     }
 
-    public static RecipeConditionType<OxygenatedCondition> OXYGENATED;
+    public static RecipeConditionType<AtmosphereCondition> ATMOSPHERE;
+    public static RecipeConditionType<PressureCondition> PRESSURE;
+    public static RecipeConditionType<TemperatureCondition> TEMPERATURE;
     public static RecipeConditionType<MonthCondition> MONTHS;
     public static RecipeConditionType<SeasonCondition> SEASONS;
     public static RecipeConditionType<AverageTemperatureCondition> CLIMATE_AVG_TEMPERATURE;
@@ -25,7 +29,12 @@ public class TFGRecipeConditions {
     public static RecipeConditionType<AnimalPresentCondition> ANIMAL_PRESENT;
 
     public static void init() {
-        OXYGENATED = register("oxygenated", OxygenatedCondition::new, OxygenatedCondition.CODEC);
+    }
+
+    static {
+        ATMOSPHERE = register("atmosphere", AtmosphereCondition::new, AtmosphereCondition.CODEC);
+        PRESSURE = register("pressure", PressureCondition::new, PressureCondition.CODEC);
+        TEMPERATURE = register("temperature", TemperatureCondition::new, TemperatureCondition.CODEC);
         MONTHS = register("months", MonthCondition::new, MonthCondition.CODEC);
         SEASONS = register("seasons", SeasonCondition::new, SeasonCondition.CODEC);
         CLIMATE_AVG_TEMPERATURE = register("climate_avg_temperature", AverageTemperatureCondition::new, AverageTemperatureCondition.CODEC);
@@ -38,6 +47,6 @@ public class TFGRecipeConditions {
             String name,
             RecipeConditionType.ConditionFactory<T> factory,
             Codec<T> codec) {
-        return GTRegistries.RECIPE_CONDITIONS.register(name, new RecipeConditionType<>(factory, codec));
+        return GTRegistries.RECIPE_CONDITIONS.register(TFGCore.id(name), new RecipeConditionType<>(factory, codec));
     }
 }

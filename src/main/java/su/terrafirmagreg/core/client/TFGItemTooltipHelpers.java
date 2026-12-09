@@ -7,7 +7,7 @@ import javax.annotation.Nullable;
 import org.jetbrains.annotations.NotNull;
 
 import com.eerussianguy.firmalife.common.blocks.CompostTumblerBlock;
-import com.gregtechceu.gtceu.common.item.TurbineRotorBehaviour;
+import com.gregtechceu.gtceu.common.item.behavior.TurbineRotorBehaviour;
 import com.simibubi.create.foundation.utility.CreateLang;
 
 import net.createmod.catnip.lang.Lang;
@@ -17,10 +17,15 @@ import net.dries007.tfc.common.blocks.devices.QuernBlock;
 import net.dries007.tfc.common.blocks.plant.fruit.FruitTreeSaplingBlock;
 import net.dries007.tfc.common.blocks.wood.TFCSaplingBlock;
 import net.dries007.tfc.common.capabilities.VesselLike;
+import net.dries007.tfc.common.capabilities.food.FoodCapability;
+import net.dries007.tfc.common.capabilities.food.FoodHandler;
+import net.dries007.tfc.common.capabilities.food.IFood;
 import net.dries007.tfc.common.recipes.HeatingRecipe;
 import net.dries007.tfc.common.recipes.inventory.ItemStackInventory;
+import net.dries007.tfc.common.recipes.outputs.ItemStackModifier;
 import net.dries007.tfc.util.Drinkable;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -38,10 +43,12 @@ import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
 
 import su.terrafirmagreg.core.TFGCore;
 import su.terrafirmagreg.core.client.util.SaplingGrowthCache;
+import su.terrafirmagreg.core.common.block.appliances.*;
 import su.terrafirmagreg.core.common.block.asphalt.AsphaltRoadHelper;
 import su.terrafirmagreg.core.common.block.palmtree.PalmTreeSaplingBlock;
 import su.terrafirmagreg.core.common.capability.ILargeEgg;
@@ -53,6 +60,8 @@ import su.terrafirmagreg.core.common.event.NormalOreProspectorEventHelper;
 import su.terrafirmagreg.core.common.event.OreProspectorEvent;
 import su.terrafirmagreg.core.common.event.WeakOreProspectorEventHelper;
 import su.terrafirmagreg.core.common.tfgt.machine.multiblock.part.RotorVentPartMachine;
+import su.terrafirmagreg.core.compat.emi.IItemStackModifierEmiHolder;
+import su.terrafirmagreg.core.compat.emi.TFGEmiPlugin;
 import su.terrafirmagreg.core.config.TFGConfig;
 
 @SuppressWarnings("NoTranslation")
@@ -143,6 +152,46 @@ public class TFGItemTooltipHelpers {
                             .append(Component.translatable("tfc.tooltip.time_delta_days", daysToGrow)
                                     .withStyle(ChatFormatting.ITALIC, dynamicColor))));
         }
+
+        // Copper Pot
+        if (block instanceof CopperPotBlock) {
+            tooltip.add(shiftHintTooltip(Component.translatable("tfg.tooltip.copper_pot.flavor_text")));
+        }
+
+        // Condenser
+        if (block instanceof CondenserBlock) {
+            tooltip.add(shiftHintTooltip(Component.translatable("tfg.tooltip.condenser.flavor_text")));
+        }
+
+        // Skillet
+        if (block instanceof SkilletBlock) {
+            tooltip.add(shiftHintTooltip(Component.translatable("tfg.tooltip.skillet.flavor_text")));
+        }
+
+        // Mixing Bowl
+        if (block instanceof MixingBowlBlock) {
+            tooltip.add(shiftHintTooltip(Component.translatable("tfg.tooltip.mixing_bowl.flavor_text")));
+        }
+
+        // Fire Box
+        if (block instanceof FireBoxBlock) {
+            tooltip.add(shiftHintTooltip(Component.translatable("tfg.tooltip.fire_box.flavor_text")));
+        }
+
+        // Fire Box Top Oven
+        if (block instanceof FireBoxTopOvenBlock) {
+            tooltip.add(shiftHintTooltip(Component.translatable("tfg.tooltip.fire_box_top_oven.flavor_text")));
+        }
+
+        // Baking Dish
+        if (block instanceof BakingDishBlock) {
+            tooltip.add(shiftHintTooltip(Component.translatable("tfg.tooltip.baking_dish.flavor_text")));
+        }
+
+        // Ceramic Pot
+        if (block instanceof CeramicPotBlock) {
+            tooltip.add(shiftHintTooltip(Component.translatable("tfg.tooltip.ceramic_pot.flavor_text")));
+        }
     }
 
     @SuppressWarnings({ "deprecation", "ConstantConditions" })
@@ -209,6 +258,28 @@ public class TFGItemTooltipHelpers {
                     if (totalVolume > 3024) {
                         text.add(1, Component.translatable("tfg.tooltip.vessel_warning"));
                     }
+                }
+            }
+
+            boolean isStackInEMI = false;
+            if (ModList.get().isLoaded("emi")) {
+                isStackInEMI = TFGEmiPlugin.isHoveringEmi(stack);
+            }
+            // Apply tooltips only to stacks in EMI.
+            if (isStackInEMI) {
+
+                // Dynamic Meal Tooltip
+                IFood food = FoodCapability.get(stack);
+                if (food instanceof FoodHandler.Dynamic) {
+                    event.getToolTip().add(Component.translatable("tfg.tooltip.isp.dynamic_meal"));
+                }
+            }
+
+            // EMI Item Stack Modifier Info
+            List<ItemStackModifier> modifiers = IItemStackModifierEmiHolder.EMI_STACK_MODIFIERS.get(stack);
+            if (modifiers != null) {
+                for (ItemStackModifier modifier : modifiers) {
+                    modifier.addTooltipInfo(text);
                 }
             }
         }
@@ -286,5 +357,18 @@ public class TFGItemTooltipHelpers {
 
     private static String formatReduction(double multiplier) {
         return String.format("%.0f%%", (1.0 - multiplier) * 100);
+    }
+
+    /**
+     * Component helper for "press-shift" tooltips.
+     * @param component Component to display.
+     * @return Component to display or shift display.
+     */
+    public static Component shiftHintTooltip(Component component) {
+        if (Screen.hasShiftDown()) {
+            return component;
+        } else {
+            return Component.translatable("tfg.tooltip.shift_hint").withStyle(ChatFormatting.GOLD);
+        }
     }
 }

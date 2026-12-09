@@ -1,31 +1,42 @@
 package su.terrafirmagreg.core.common.tfgt.machine.electric;
 
 import java.util.*;
+import java.util.function.Supplier;
 
 import javax.annotation.Nullable;
 
 import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
-import com.gregtechceu.gtceu.api.gui.GuiTextures;
-import com.gregtechceu.gtceu.api.machine.trait.NotifiableFluidTank;
+import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableFluidTank;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
+import com.gregtechceu.gtceu.api.recipe.ingredient.FluidIngredient;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
-import com.lowdragmc.lowdraglib.gui.texture.GuiTextureGroup;
-import com.lowdragmc.lowdraglib.gui.texture.TextTexture;
-import com.lowdragmc.lowdraglib.gui.widget.*;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.IFluidHandler.FluidAction;
 
+import brachy.modularui.api.drawable.Text;
+import brachy.modularui.api.widget.IWidget;
+import brachy.modularui.utils.serialization.network.ByteBufAdapters;
+import brachy.modularui.value.sync.BooleanSyncValue;
+import brachy.modularui.value.sync.DoubleSyncValue;
+import brachy.modularui.value.sync.GenericSyncValue;
+import brachy.modularui.value.sync.InteractionSyncHandler;
+import brachy.modularui.value.sync.PanelSyncManager;
+import brachy.modularui.widgets.ButtonWidget;
+import brachy.modularui.widgets.ProgressWidget;
 import earth.terrarium.adastra.common.blocks.SlidingDoorBlock;
 import earth.terrarium.adastra.common.blocks.properties.SlidingDoorPartProperty;
 import earth.terrarium.adastra.common.items.armor.SpaceSuitItem;
@@ -37,16 +48,17 @@ import lombok.Getter;
 import lombok.Setter;
 
 import su.terrafirmagreg.core.TFGCore;
-import su.terrafirmagreg.core.common.data.tfgt.machine.trait.EnvironmentRecipeLogic;
 import su.terrafirmagreg.core.common.environment.*;
 import su.terrafirmagreg.core.common.environment.RoomScan.Status;
+import su.terrafirmagreg.core.common.tfgt.machine.trait.EnvironmentRecipeLogic;
+import su.terrafirmagreg.core.common.tfgt.ui.TFGUITextures;
 
 /**
  * Oxygen Distributor machine logic. Maintains a sealed room with breathable atmosphere via flood fill.
  * Attach to a GT machine wrapper ({@link OxygenDistributorSingleblock} or a multiblock) via composition.
  * The GT wrapper handles registration and lifecycle hooks; this class handles everything else.
  */
-public class OxygenDistributorMachine implements IBlockSensitiveMachine, IEnvironmentMachine {
+public class OxygenDistributorMachine implements IBlockSensitiveMachine, IEnvironmentMachine.IAtmosphereMachine {
 
     /** GT machine wrapper hosting this logic */
     private final IOxygenDistributorHost host;
@@ -54,6 +66,14 @@ public class OxygenDistributorMachine implements IBlockSensitiveMachine, IEnviro
     /** The provider that holds our room data and handles oxygen queries */
     @Nullable
     private OxygenProvider provider;
+
+    /** The provider that exposes this room's pressure to the dimension */
+    @Nullable
+    private PressureProvider pressureProvider;
+
+    /** Atmosphere supplied by the current recipe */
+    @Nullable
+    private Fluid currentAtmosphere;
 
     /** Pending scan result from async validation */
     private RoomScan newRoomScan;
@@ -106,102 +126,128 @@ public class OxygenDistributorMachine implements IBlockSensitiveMachine, IEnviro
 
     /** Called by the wrapper's beforeWorking. */
     public void beforeWorking(@Nullable GTRecipe recipe) {
-        updateFluidCost(recipe);
+        FluidIngredient ingredient = recipe == null ? null : getFluidIngredient(recipe);
+        updateFluidCost(ingredient);
+        currentAtmosphere = resolveAtmosphere(ingredient);
     }
 
-    private void updateFluidCost(@Nullable GTRecipe recipe) {
+    private void updateFluidCost(@Nullable FluidIngredient ingredient) {
         if (!(host.getRecipeLogic() instanceof EnvironmentRecipeLogic envLogic))
             return;
-        if (recipe == null) {
-            envLogic.setFluidCostPerTick(0);
-            return;
-        }
 
-        int baseCost = 0;
+        int baseCost = ingredient == null ? 0 : ingredient.getAmount();
+        // baseCost mB/t per 10k blocks -> mB/tick for actual volume and multiply by Rotor Efficiency
+        envLogic.setFluidCostPerTick(baseCost * computeEffectiveVolume() / (double) EnclosedRoomEnergyCurve.BASE_VOLUME * host.getConsumptionMultiplier());
+    }
+
+    @Nullable
+    private static FluidIngredient getFluidIngredient(GTRecipe recipe) {
         var fluidInputs = recipe.getTickInputContents(FluidRecipeCapability.CAP);
-        if (!fluidInputs.isEmpty()) {
-            baseCost = FluidRecipeCapability.CAP.of(fluidInputs.get(0).getContent()).getAmount();
-        }
-        // baseCost mB/min per 10k blocks -> mB/tick for actual volume and multiply by Rotor Efficiency
-        envLogic.setFluidCostPerTick(baseCost * computeEffectiveVolume() / (60.0 * 20 * EnclosedRoomEnergyCurve.BASE_VOLUME) * host.getConsumptionMultiplier());
+        if (fluidInputs.isEmpty())
+            return null;
+        return fluidInputs.get(0).content() instanceof FluidIngredient ingredient ? ingredient : null;
+    }
+
+    @Nullable
+    private Fluid resolveAtmosphere(@Nullable FluidIngredient ingredient) {
+        FluidStack stack = host.getAtmosphereInput();
+        if (ingredient == null || stack == null || !ingredient.test(stack))
+            return null;
+
+        return stack.getFluid();
     }
 
     private int computeEffectiveVolume() {
         RoomScan scan = getRoomScan();
-        if (scan.isSealed()) {
-            return Math.max(1, scan.interiorSize());
-
-        } else if (scan.status() == Status.NULL) {
-            return 1;
-
-        } else {
-            // Unsealed: cost based on BASE_VOLUME, scaled by pressure difference
-            float pressure = manager != null ? manager.getPressure(getPos()) : 0.0f;
-            if (pressure < 1.0f) {
-                float leakFactor = 1.0f - pressure;
-                return Math.max(1, (int) (EnclosedRoomEnergyCurve.BASE_VOLUME * (1.0f + 0.3f * leakFactor)));
-            } else {
-                return Math.max(1, (int) (EnclosedRoomEnergyCurve.BASE_VOLUME / pressure));
-            }
-        }
+        if (!scan.isSealed())
+            return scan.status() == Status.NULL ? 1 : EnclosedRoomEnergyCurve.BASE_VOLUME;
+        return Math.max(1, scan.interiorSize());
     }
 
     //////////////////////////////////////
     // ************* GUI ************** //
     //////////////////////////////////////
 
-    public static final int UI_WIDTH = 164 + 10;
-    public static final int UI_HEIGHT = 78;
-    public static final int UI_RIGHT_COL_X = UI_WIDTH - 40;
-
-    /** Adds the shared widgets (status, find leak, fill suit, progress bar) to an existing group. */
-    public void addSharedWidgets(WidgetGroup group) {
-        // Status text
-        group.addWidget(new ComponentPanelWidget(4, 4, this::addStatusText)
-                .setMaxWidthLimit(UI_RIGHT_COL_X - 4));
-
-        // "Find Leak" button, only visible when room is unsealed with an escape point
-        var traceButton = new ButtonWidget(41 - 23, UI_HEIGHT - 19, 18, 18,
-                new GuiTextureGroup(GuiTextures.BUTTON, new TextTexture("💨")), cd -> {
-                    if (!cd.isRemote) {
-                        requestBreachTrace();
-                    }
-                }) {
-            @Override
-            public void updateScreen() {
-                super.updateScreen();
-                setVisible(host.showTraceButton());
-            }
-        };
-        traceButton.setHoverTooltips(Component.translatable("tfg.machine.oxygen_distributor.find_leak"));
-        group.addWidget(traceButton);
-
-        // "Fill Suit" button
-        ButtonWidget fillButton = new ButtonWidget(41 + 5, UI_HEIGHT - 19, 18, 18,
-                new GuiTextureGroup(GuiTextures.BUTTON, new TextTexture("⛽")), null);
-        fillButton.setOnPressCallback(cd -> {
-            if (!cd.isRemote) {
-                fillSpaceSuit(fillButton.getGui().entityPlayer);
-            }
-        });
-        fillButton.setHoverTooltips(Component.translatable("tfg.machine.oxygen_distributor.fill_suit"));
-        group.addWidget(fillButton);
-
-        // Progress bar
-        group.addWidget(new ProgressWidget(host.getRecipeLogic()::getProgressPercent,
-                UI_RIGHT_COL_X, UI_HEIGHT - 19 - 20 - 8, 20, 20,
-                host.getRecipeType().getRecipeUI().getProgressBarTexture()));
-    }
-
-    private void addStatusText(List<Component> textList) {
+    public List<IWidget> createStatusWidgets(PanelSyncManager syncManager) {
+        List<IWidget> widgets = new ArrayList<>();
         if (!host.isFormed()) {
-            textList.add(Component.translatable("tfg.machine.unformed").withStyle(ChatFormatting.GRAY));
-            return;
+            widgets.add(Text.lang("tfg.machine.unformed").withStyle(ChatFormatting.GRAY).asWidget());
+            return widgets;
         }
 
-        RoomScan scan = getRoomScan();
-        boolean elevated = !scan.isSealed();
+        GenericSyncValue<Component> status = componentSync(syncManager, "oxygenStatus", this::computeStatusLine);
+        GenericSyncValue<Component> size = componentSync(syncManager, "oxygenSize", this::computeSizeLine);
+        GenericSyncValue<Component> consumption = componentSync(syncManager, "oxygenConsumption", this::computeConsumptionLine);
+        GenericSyncValue<Component> energy = componentSync(syncManager, "oxygenEnergy", this::computeEnergyLine);
+        GenericSyncValue<Component> activity = componentSync(syncManager, "oxygenActivity", this::computeActivityLine);
+        DoubleSyncValue progressSync = new DoubleSyncValue(host.getRecipeLogic()::getProgressPercent);
+        syncManager.syncValue("oxygenProgress", progressSync);
 
+        widgets.add(dynamicLine(status));
+        widgets.add(dynamicLine(size));
+        widgets.add(dynamicLine(consumption));
+        widgets.add(dynamicLine(energy));
+        widgets.add(dynamicLine(activity));
+        widgets.add(new ProgressWidget()
+                .widthRel(0.8f).height(20)
+                .value(progressSync));
+        return widgets;
+    }
+
+    public IWidget createTraceButton(PanelSyncManager syncManager) {
+        InteractionSyncHandler traceHandler = new InteractionSyncHandler();
+        traceHandler.setOnMousePressed(mouseData -> {
+            if (!mouseData.isClient())
+                requestBreachTrace();
+        });
+        BooleanSyncValue showTraceSync = new BooleanSyncValue(host::showTraceButton);
+        syncManager.syncValue("oxygenShowTrace", showTraceSync);
+
+        return new ButtonWidget<>()
+                .size(18, 18)
+                .overlay(TFGUITextures.BUTTON_FIND_LEAK)
+                .syncHandler(traceHandler)
+                .setEnabledIf(w -> showTraceSync.getBoolValue())
+                .tooltip(tooltip -> tooltip.addLine(Component.translatable("tfg.machine.oxygen_distributor.find_leak")));
+    }
+
+    public IWidget createFillSuitButton(Player player) {
+        InteractionSyncHandler fillHandler = new InteractionSyncHandler();
+        fillHandler.setOnMousePressed(mouseData -> {
+            if (!mouseData.isClient())
+                fillSpaceSuit(player);
+        });
+
+        return new ButtonWidget<>()
+                .size(18, 18)
+                .overlay(TFGUITextures.BUTTON_FILL_SUIT)
+                .syncHandler(fillHandler)
+                .tooltip(tooltip -> tooltip.addLine(Component.translatable("tfg.machine.oxygen_distributor.fill_suit")));
+    }
+
+    private static GenericSyncValue<Component> componentSync(PanelSyncManager syncManager, String key,
+            Supplier<Component> getter) {
+        GenericSyncValue<Component> sync = GenericSyncValue.builder(Component.class)
+                .adapter(ByteBufAdapters.COMPONENT)
+                .getter(getter)
+                .build();
+        syncManager.syncValue(key, sync);
+        return sync;
+    }
+
+    private static IWidget dynamicLine(GenericSyncValue<Component> sync) {
+        return Text.dynamic(() -> {
+            Component value = sync.getValue();
+            return value == null ? Component.empty() : value;
+        }).asWidget()
+                .setEnabledIf(w -> {
+                    Component value = sync.getValue();
+                    return value != null && !value.getString().isEmpty();
+                });
+    }
+
+    private Component computeStatusLine() {
+        RoomScan scan = getRoomScan();
         Component statusText = switch (scan.status()) {
             case SEALED -> Component.translatable("tfg.machine.oxygen_distributor.status.sealed").withStyle(ChatFormatting.GREEN);
             case ESCAPED_BUILD_HEIGHT -> Component.translatable("tfg.machine.oxygen_distributor.status.breached").withStyle(ChatFormatting.RED);
@@ -216,40 +262,42 @@ public class OxygenDistributorMachine implements IBlockSensitiveMachine, IEnviro
             statusText = Component.translatable("tfg.machine.oxygen_distributor.status.chunk_unloaded").withStyle(ChatFormatting.YELLOW);
         }
 
-        textList.add(Component.translatable("tfg.machine.oxygen_distributor.status").append(statusText));
+        return Component.translatable("tfg.machine.oxygen_distributor.status").append(statusText);
+    }
 
-        if (scan.isSealed() && scan.interiorSize() > 0) {
-            textList.add(Component.translatable("tfg.machine.oxygen_distributor.size",
-                    FormattingUtil.formatNumbers(scan.interiorSize())).withStyle(ChatFormatting.AQUA));
-        }
+    private Component computeSizeLine() {
+        RoomScan scan = getRoomScan();
+        if (!scan.isSealed() || scan.interiorSize() <= 0)
+            return Component.empty();
+        return Component.translatable("tfg.machine.oxygen_distributor.size",
+                FormattingUtil.formatNumbers(scan.interiorSize())).withStyle(ChatFormatting.AQUA);
+    }
 
+    private Component computeConsumptionLine() {
         String consumptionText = getFluidConsumptionDisplay();
-        if (consumptionText != null) {
-            textList.add(Component.translatable("tfg.machine.oxygen_distributor.consumption", consumptionText)
-                    .withStyle(elevated ? ChatFormatting.RED : ChatFormatting.AQUA));
-        }
-        textList.add(Component.translatable("tfg.machine.oxygen_distributor.energy",
+        if (consumptionText == null)
+            return Component.empty();
+        return Component.translatable("tfg.machine.oxygen_distributor.consumption", consumptionText)
+                .withStyle(getRoomScan().isSealed() ? ChatFormatting.AQUA : ChatFormatting.RED);
+    }
+
+    private Component computeEnergyLine() {
+        return Component.translatable("tfg.machine.oxygen_distributor.energy",
                 String.format("%,.0f", computeEnergyCostPerTick()))
-                .withStyle(elevated ? ChatFormatting.RED : ChatFormatting.AQUA));
+                .withStyle(getRoomScan().isSealed() ? ChatFormatting.AQUA : ChatFormatting.RED);
+    }
 
+    private Component computeActivityLine() {
         Component ventProblem = host.getVentProblem();
-        if (isWorking()) {
-            textList.add(Component.translatable("tfg.machine.oxygen_distributor.active").withStyle(ChatFormatting.GREEN));
-
-        } else if (ventProblem != null) {
-            textList.add(ventProblem.copy().withStyle(ChatFormatting.RED));
-
-        } else if (host.getEnergyInputPerSec() < computeEnergyCostPerTick()) {
-            textList.add(Component.translatable("tfg.machine.oxygen_distributor.status.no_energy")
-                    .withStyle(ChatFormatting.RED));
-        } else if (host.getRecipeLogic() != null && host.getRecipeLogic().isIdle()
-                && !host.getRecipeLogic().getFailureReasons().isEmpty()) {
-            for (Component reason : host.getRecipeLogic().getFailureReasons()) {
-                textList.add(reason.copy().withStyle(ChatFormatting.RED));
-            }
-        } else {
-            textList.add(Component.translatable("tfg.machine.oxygen_distributor.idle").withStyle(ChatFormatting.GRAY));
-        }
+        if (isWorking())
+            return Component.translatable("tfg.machine.oxygen_distributor.active").withStyle(ChatFormatting.GREEN);
+        if (ventProblem != null)
+            return ventProblem.copy().withStyle(ChatFormatting.RED);
+        if (host.getEnergyInputPerSec() < computeEnergyCostPerTick())
+            return Component.translatable("tfg.machine.oxygen_distributor.status.no_energy").withStyle(ChatFormatting.RED);
+        if (host.getRecipeLogic().isIdle() && host.getRecipeLogic().getBestFailureReason() != null)
+            return host.getRecipeLogic().getBestFailureReason().copy().withStyle(ChatFormatting.RED);
+        return Component.translatable("tfg.machine.oxygen_distributor.idle").withStyle(ChatFormatting.GRAY);
     }
 
     @Nullable
@@ -260,9 +308,8 @@ public class OxygenDistributorMachine implements IBlockSensitiveMachine, IEnviro
         if (costPerTick <= 0)
             return null;
 
-        double mbPerMinute = costPerTick * 1200;
-        String formatString = mbPerMinute >= 10 ? "%.0f mB/min" : "%.2f mB/min";
-        return String.format(formatString, mbPerMinute);
+        String formatString = costPerTick >= 10 ? "%.0f mB/t" : "%.2f mB/t";
+        return String.format(formatString, costPerTick);
     }
 
     private void requestBreachTrace() {
@@ -293,7 +340,7 @@ public class OxygenDistributorMachine implements IBlockSensitiveMachine, IEnviro
         });
     }
 
-    private void fillSpaceSuit(net.minecraft.world.entity.player.Player player) {
+    private void fillSpaceSuit(Player player) {
         ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
         if (!(chest.getItem() instanceof SpaceSuitItem))
             return;
@@ -393,17 +440,21 @@ public class OxygenDistributorMachine implements IBlockSensitiveMachine, IEnviro
         TFGCore.LOGGER.debug("Registered in {} new chunks for block change listening", toAdd.size());
 
         manager.updateProvider(provider, oldScan, newScan);
+        if (pressureProvider != null)
+            manager.updatePressureProvider(pressureProvider, pressureProvider.getRoomScan(), newScan);
 
         host.setShowTraceButton(!newScan.isSealed() && newScan.status() != Status.NULL && newScan.hasEscapePoint());
 
-        // Decompression: sealed && working -> breached
+        float insidePressure = getPressure();
+        float outsidePressure = manager.getDimensionPressure();
+        float pressureDifferential = (insidePressure - outsidePressure) / Math.max(insidePressure, outsidePressure);
         if (isWorking()
                 && oldScan.isSealed()
                 && newScan.status() == Status.ESCAPED_BUILD_HEIGHT
-                && manager.getPressure(getPos()) < DimensionEnvironment.DECOMPRESSION_THRESHOLD) {
+                && Math.abs(pressureDifferential) >= 0.05f) {
             BlockPos breachPoint = findBreachPoint(oldScan, newScan);
             if (breachPoint != null) {
-                activeDecompression = manager.startDecompression(breachPoint, oldScan);
+                activeDecompression = manager.startDecompression(breachPoint, oldScan, pressureDifferential < 0.0f);
             }
         }
 
@@ -528,16 +579,23 @@ public class OxygenDistributorMachine implements IBlockSensitiveMachine, IEnviro
         manager = EnvironmentSystem.getManager(level);
         provider = manager.getOrCreateProvider(getPos());
         provider.attach(this);
+        pressureProvider = manager.getOrCreatePressureProvider(getPos());
+        pressureProvider.attach(this);
+        manager.updatePressureProvider(pressureProvider, pressureProvider.getRoomScan(), provider.getRoomScan());
         requestValidation();
     }
 
     public void onUnload() {
         TFGCore.LOGGER.debug("onUnload, pos={}, provider={}", getPos(), provider != null);
-        if (provider == null)
+        if (provider == null && pressureProvider == null)
             return;
-        provider.detach();
+        if (provider != null)
+            provider.detach();
+        if (pressureProvider != null)
+            pressureProvider.detach();
         deregisterListeners();
         provider = null;
+        pressureProvider = null;
     }
 
     public void onRemoved() {
@@ -546,7 +604,9 @@ public class OxygenDistributorMachine implements IBlockSensitiveMachine, IEnviro
             return;
         deregisterListeners();
         manager.removeProvider(getPos());
+        manager.removePressureProvider(getPos());
         provider = null;
+        pressureProvider = null;
     }
 
     private void deregisterListeners() {
@@ -567,16 +627,27 @@ public class OxygenDistributorMachine implements IBlockSensitiveMachine, IEnviro
     // IEnvironmentMachine / IBlockSensitiveMachine
     @Override
     public BlockPos getPos() {
-        return host.self().getPos();
+        return host.self().getBlockPos();
     }
 
     @Override
-    public net.minecraft.world.level.Level getLevel() {
+    public Level getEnvironmentLevel() {
         return level;
     }
 
     @Override
     public boolean isWorking() {
         return host.getRecipeLogic() != null && host.getRecipeLogic().isWorking();
+    }
+
+    @Override
+    public float getPressure() {
+        return DimensionEnvironment.EARTH_PRESSURE;
+    }
+
+    @Override
+    @Nullable
+    public Fluid getAtmosphere() {
+        return isWorking() ? currentAtmosphere : null;
     }
 }

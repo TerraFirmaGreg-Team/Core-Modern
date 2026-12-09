@@ -5,21 +5,20 @@ import java.util.*;
 import org.jetbrains.annotations.NotNull;
 
 import com.gregtechceu.gtceu.api.capability.recipe.*;
-import com.gregtechceu.gtceu.api.machine.feature.IRecipeLogicMachine;
-import com.gregtechceu.gtceu.api.machine.trait.NotifiableItemStackHandler;
-import com.gregtechceu.gtceu.api.machine.trait.RecipeLogic;
+import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableItemStackHandler;
+import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
 import com.gregtechceu.gtceu.api.recipe.ActionResult;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
 import com.gregtechceu.gtceu.api.recipe.ingredient.SizedIngredient;
-import com.lowdragmc.lowdraglib.syncdata.annotation.Persisted;
-import com.lowdragmc.lowdraglib.syncdata.field.ManagedFieldHolder;
+import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 
 import net.dries007.tfc.common.capabilities.food.FoodCapability;
 import net.dries007.tfc.common.capabilities.food.IFood;
 import net.dries007.tfc.common.recipes.RecipeHelpers;
 import net.dries007.tfc.common.recipes.outputs.ItemStackProvider;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.StackedContents;
 import net.minecraft.world.inventory.CraftingContainer;
@@ -30,19 +29,16 @@ import su.terrafirmagreg.core.TFGCore;
 
 public class ISPOutputRecipeLogic extends RecipeLogic {
 
-    public static final ManagedFieldHolder MANAGED_FIELD_HOLDER = new ManagedFieldHolder(ISPOutputRecipeLogic.class,
-            RecipeLogic.MANAGED_FIELD_HOLDER);
-
-    @Override
-    public ManagedFieldHolder getFieldHolder() {
-        return MANAGED_FIELD_HOLDER;
-    }
-
     // There is probably a better way to expose the TFC recipe data
-    record TFCRecipeData(List<SizedIngredient> inputs, ItemStackProvider outputISP, List<ItemStack> secondaryOutputs) {
+    public record TFCRecipeData(List<SizedIngredient> inputs, ItemStackProvider outputISP,
+            List<ItemStack> secondaryOutputs) {
     }
 
     private static final Map<String, TFCRecipeData> TFCRecipes = new HashMap<>();
+
+    public static TFCRecipeData getRecipeData(ResourceLocation id) {
+        return id != null ? TFCRecipes.get(id.getPath()) : null;
+    }
 
     @SuppressWarnings("unused")
     public static void RegisterRecipeData(String id, List<Ingredient> inputs, ItemStackProvider output,
@@ -59,7 +55,7 @@ public class ISPOutputRecipeLogic extends RecipeLogic {
         TFCRecipes.put(id, new TFCRecipeData(sizedIngredients, output, secondaryOutputs));
     }
 
-    @Persisted
+    @SaveField
     List<ItemStack> currentItems = new ArrayList<>();
 
     List<ItemStack> currentItemsSimulated = new ArrayList<>();
@@ -140,8 +136,8 @@ public class ISPOutputRecipeLogic extends RecipeLogic {
 
     }
 
-    public ISPOutputRecipeLogic(IRecipeLogicMachine machine) {
-        super(machine);
+    public ISPOutputRecipeLogic() {
+        super();
     }
 
     private IRecipeCapabilityHolder getCapHolder() {

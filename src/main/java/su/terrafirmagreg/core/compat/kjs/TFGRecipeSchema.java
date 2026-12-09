@@ -10,6 +10,7 @@ import dev.latvian.mods.kubejs.recipe.schema.RecipeSchema;
 import lombok.experimental.Accessors;
 
 import su.terrafirmagreg.core.common.tfgt.recipe.condition.*;
+import su.terrafirmagreg.core.common.tfgt.recipe.condition.environment.*;
 
 /**
  * KubeJS recipe schema extensions for TFG.
@@ -20,13 +21,39 @@ public interface TFGRecipeSchema {
     @Accessors(chain = true, fluent = true)
     class TFGRecipeJS extends GTRecipeSchema.GTRecipeJS {
 
-        // Oxygenated Conditions.
+        // Environment Conditions.
         public GTRecipeSchema.GTRecipeJS isOxygenated(boolean isOxygenated) {
-            return this.addCondition(new OxygenatedCondition(false, isOxygenated));
+            if (!isOxygenated)
+                throw new IllegalArgumentException("isOxygenated(false) is no longer supported; omit the call or use atmosphere(...)");
+            return this.addCondition(AtmosphereCondition.breathable());
         }
 
-        public GTRecipeSchema.GTRecipeJS isOxygenated(boolean isOxygenated, boolean reverse) {
-            return this.addCondition(new OxygenatedCondition(reverse, isOxygenated));
+        public GTRecipeSchema.GTRecipeJS isInert() {
+            return this.addCondition(AtmosphereCondition.inert());
+        }
+
+        public GTRecipeSchema.GTRecipeJS atmosphere(String fluidTag) {
+            return this.addCondition(AtmosphereCondition.of(fluidTag));
+        }
+
+        public GTRecipeSchema.GTRecipeJS vacuum() {
+            return this.addCondition(AtmosphereCondition.vacuum());
+        }
+
+        public GTRecipeSchema.GTRecipeJS notAtmosphere(String atmosphere) {
+            return this.addCondition(AtmosphereCondition.notAtmosphere(atmosphere));
+        }
+
+        public GTRecipeSchema.GTRecipeJS pressure(Float min, Float max) {
+            return this.addCondition(new PressureCondition(min, max));
+        }
+
+        public GTRecipeSchema.GTRecipeJS temperature(Float min, Float max) {
+            return this.addCondition(new TemperatureCondition(min, max));
+        }
+
+        public GTRecipeSchema.GTRecipeJS gravity(Float min, Float max) {
+            return this.addCondition(new GravityCondition(min, max));
         }
 
         // Month Conditions.
@@ -97,22 +124,6 @@ public interface TFGRecipeSchema {
             return this.addCondition(AverageRainfallCondition.lessThan(value));
         }
 
-        // Gravity Conditions.
-        public GTRecipeSchema.GTRecipeJS gravityGreaterThan(float value) {
-            return this.addCondition(GravityCondition.greaterThan(value));
-        }
-
-        public GTRecipeSchema.GTRecipeJS gravityLessThan(float value) {
-            return this.addCondition(GravityCondition.lessThan(value));
-        }
-
-        public GTRecipeSchema.GTRecipeJS gravityRange(float start, float end) {
-            return this.addCondition(GravityCondition.ofRange(false, start, end));
-        }
-
-        public GTRecipeSchema.GTRecipeJS gravityRange(float start, float end, boolean reverse) {
-            return this.addCondition(GravityCondition.ofRange(reverse, start, end));
-        }
     }
 
     RecipeSchema SCHEMA = new RecipeSchema(

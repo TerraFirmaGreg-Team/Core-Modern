@@ -6,8 +6,11 @@
 
 package net.dries007.tfc.common.recipes.outputs;
 
+import java.util.List;
+
 import com.google.gson.JsonObject;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
 import net.dries007.tfc.common.recipes.RecipeHelpers;
@@ -33,6 +36,8 @@ public interface ItemStackModifier
     {
         return false;
     }
+
+    default void addTooltipInfo(List<Component> tooltip) {}
 
     Serializer<?> serializer();
 

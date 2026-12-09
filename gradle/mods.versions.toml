@@ -8,10 +8,11 @@ cctweaked = "1.121.0"
 configuration = "3.1.0-forge,1.20.1"
 architecturyApi = "9.2.14+forge"
 ferriteCore = "6.0.1-forge,1.20.1"
-tmrv = "0.9.0+mc.20.1"
+# 0.9.4
+tmrv = "9600340"
 
 # EMI
-emi = "1.1.22+1.20.1+forge"
+emi = "1.1.24+1.20.1+forge"
 
 # Create
 ponder = "1.0.91"
@@ -24,10 +25,11 @@ createSteamPowered = "1.20.1-3.1.0"
 greate = "0.0.81"
 strutYourStuff = "1.1.1+mc1.20.1-forge,1.20.1"
 createDeco = "6373226"
+createAdditions = "7208610"
 
 # GregTech
-gtceu = "mc1.20.1-7.5.3"
-ldlib = "mc1.20.1-1.0.40.b-forge"
+gtceu = "8.0.0-SNAPSHOT"
+modularui = "3.3.1-SNAPSHOT"
 gtmUtils = "2.9.2"
 
 # KubeJS
@@ -50,6 +52,7 @@ tfcgenviewer = "1.5.1"
 waterFlasks = "3.0.10"
 ihearttfc = "5901425"
 sacksNSuch = "1.2.6"
+alekiroofs = "5310531"
 
 # AE2
 guideme = "20.1.13"
@@ -79,6 +82,9 @@ species = "3.5"
 simplyStackedDimensions = "7657445"
 jellies = "0.1.6"
 arthropocolypse = "5397648"
+opposingForce = "1.20.1-2.0.3"
+aliencraftKepler = "9336309"
+primitiveCreatures = "7287434"
 
 # Grappling Hook (needs cloth-config at runtime)
 clothConfig = "11.1.136+forge"
@@ -110,7 +116,7 @@ buildingGadgets = "6850495"
 # FowlPlay
 smartbrainlib = "1.15"
 yacl = "3.6.6+1.20.1-forge"
-fowlplay = "1.2.3+1.20.1-forge"
+fowlplay = "1.2.4+1.20.1-forge"
 
 # Embeddium + Oculus
 embeddium = "0.3.31+mc1.20.1"
@@ -123,7 +129,7 @@ oculus = "1.20.1-1.8.0"
 configuration = { module = "maven.modrinth:configuration", version.ref = "configuration" }
 architecturyApi = { module = "maven.modrinth:architectury-api", version.ref = "architecturyApi" }
 ferriteCore = { module = "maven.modrinth:ferrite-core", version.ref = "ferriteCore" }
-tmrv = { module = "maven.modrinth:tmrv", version.ref = "tmrv" }
+tmrv = { module = "curse.maven:tmrv-updated-1727144", version.ref = "tmrv" }
 
 # EMI
 emi = { module = "maven.modrinth:emi", version.ref = "emi" }
@@ -142,10 +148,11 @@ createSteamPowered = { module = "maven.modrinth:create-steam-powered", version.r
 greate = { module = "maven.modrinth:greate", version.ref = "greate" }
 strutYourStuff = { module = "maven.modrinth:strut-your-stuff", version.ref = "strutYourStuff" }
 createDeco = { module = "curse.maven:create-deco-509285", version.ref = "createDeco" }
+createAdditions = { module = "curse.maven:createaddition-439890", version.ref = "createAdditions" }
 
 # GregTech
-gtceu = { module = "maven.modrinth:gregtechceu-modern", version.ref = "gtceu" }
-ldlib = { module = "maven.modrinth:ldlib", version.ref = "ldlib" }
+gtceu = { module = "com.gregtechceu.gtceu:gtceu-1.20.1", version.ref = "gtceu" }
+modularui = { module = "brachy.modularui:modularui-mc1.20.1", version.ref = "modularui" }
 gtmUtils = { module = "maven.modrinth:gregtech-modern-utilities", version.ref = "gtmUtils" }
 
 # KubeJS
@@ -168,6 +175,7 @@ tfcgenviewer = { module = "maven.modrinth:tfcgenviewer", version.ref = "tfcgenvi
 waterFlasks = { module = "maven.modrinth:water-flasks", version.ref = "waterFlasks" }
 ihearttfc = { module = "curse.maven:ihearttfc-1118578", version.ref = "ihearttfc" } # MR has no 1.1.3 for forge/1.20.1; unfiltered coord resolves a Java 21 build
 sacksNSuch = { module = "maven.modrinth:sacks-n-such", version.ref = "sacksNSuch" }
+alekiroofs = { module = "curse.maven:alekis-ridiculously-simple-roofs-1010046", version.ref = "alekiroofs" }
 
 # AE2 (UELM fork)
 guideme = { module = "maven.modrinth:guideme", version.ref = "guideme" }
@@ -199,6 +207,9 @@ species = { module = "maven.modrinth:species", version.ref = "species" }
 simplyStackedDimensions = { module = "curse.maven:simply-stacked-dimensions-523416", version.ref = "simplyStackedDimensions" }
 jellies = { module = "maven.modrinth:jellies", version.ref = "jellies" }
 arthropocolypse = { module = "curse.maven:arthropocolypse-1018606", version.ref = "arthropocolypse" }
+opposingForce = { module = "maven.modrinth:opposing-force", version.ref = "opposingForce" }
+aliencraftKepler = { module = "curse.maven:aliencraft-kepler-22b-1444616", version.ref = "aliencraftKepler" }
+primitiveCreatures = { module = "curse.maven:primitive-creatures-1218288", version.ref = "primitiveCreatures" }
 
 # Grappling Hook (needs cloth-config at runtime)
 clothConfig = { module = "maven.modrinth:cloth-config", version.ref = "clothConfig" }

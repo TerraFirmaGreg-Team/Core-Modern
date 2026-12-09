@@ -19,7 +19,7 @@ public record FoodDataUpdatePacket(
 {
     private static float[] readNutrients(FriendlyByteBuf buffer)
     {
-        float[] nutrients = new float[Nutrient.TOTAL];
+        float[] nutrients = new float[Nutrient.POSITIVE_COUNT];
         for (int i = 0; i < nutrients.length; i++)
         {
             nutrients[i] = buffer.readFloat();
