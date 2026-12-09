@@ -9,12 +9,7 @@ import javax.annotation.Nullable;
 import org.jetbrains.annotations.NotNull;
 
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
-import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
-import com.gregtechceu.gtceu.api.misc.EnergyContainerList;
-import com.gregtechceu.gtceu.api.recipe.GTRecipe;
-import com.gregtechceu.gtceu.api.recipe.modifier.ModifierFunction;
-import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifier;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.common.mui.GTMultiblockTextUtil;
@@ -50,6 +45,10 @@ public class HiggsEmitterMultiblock extends WorkableElectricMultiblockMachine im
     @Getter
     private float targetGravity = DimensionEnvironment.EARTH_GRAVITY;
 
+    @SaveField
+    @SyncToClient
+    private int radius = 16;
+
     @Nullable
     private GravityProvider provider;
 
@@ -60,21 +59,9 @@ public class HiggsEmitterMultiblock extends WorkableElectricMultiblockMachine im
         recipeLogic.setRegressWhenWaiting(false);
     }
 
-    public int computeEnergyPerTick() {
-        EnergyContainerList energy = getEnergyContainer();
-        long voltage = energy != null ? energy.getHighestInputVoltage() : 0;
-        return (int) Math.round(voltage * 0.5);
-    }
-
-    /** @return the current bubble radius, derived from the energy the hatch supports. */
+    /** @return the current bubble radius, derived from the compacted energy input of the hatches. */
     public int getRadius() {
-        EnergyContainerList energy = getEnergyContainer();
-        if (energy == null) {
-            return 0;
-        }
-        long voltage = energy.getHighestInputVoltage();
-        int tier = GTUtil.getFloorTierByVoltage(voltage);
-        return 16 * (tier + 1);
+        return radius;
     }
 
     // ==================== Recipe ====================
@@ -84,23 +71,11 @@ public class HiggsEmitterMultiblock extends WorkableElectricMultiblockMachine im
         return recipeLogic.isWorking();
     }
 
-    public static ModifierFunction recipeModifier(@NotNull MetaMachine machine, @NotNull GTRecipe recipe) {
-        if (!(machine instanceof HiggsEmitterMultiblock emitter)) {
-            return RecipeModifier.nullWrongType(HiggsEmitterMultiblock.class, machine);
-        }
-        double energy = emitter.computeEnergyPerTick();
-        double baseEUt = recipe.getInputEUt().getTotalEU();
-        if (baseEUt <= 0) {
-            return ModifierFunction.NULL;
-        }
-        return ModifierFunction.builder().eutMultiplier(Math.max(0, energy / baseEUt)).build();
-    }
-
     // ==================== UI ====================
 
     @Override
     public List<IWidget> getWidgetsForDisplay(PanelSyncManager syncManager) {
-        List<IWidget> widgets = new ArrayList<>();
+        List<IWidget> widgets = new ArrayList<>(super.getWidgetsForDisplay(syncManager));
 
         widgets.add(GTMultiblockTextUtil.addWorkingStatusLine(this, syncManager, () -> Component.translatable("tfg.machine.oxygen_distributor.active").withStyle(ChatFormatting.GREEN)));
 
@@ -112,23 +87,15 @@ public class HiggsEmitterMultiblock extends WorkableElectricMultiblockMachine im
                         .size(74, 14)
                         .setNumbersDouble(v -> Math.max(0, Math.min(v, MAX_TARGET_GRAVITY)))
                         .setDefaultNumber(DimensionEnvironment.EARTH_GRAVITY)
-                        .value(SyncHandlers.doubleNumber(() -> targetGravity, v -> setTargetGravity((float) v))
+                        .value(SyncHandlers.doubleNumber(() -> Math.round(targetGravity * 1000.0) / 1000.0, v -> setTargetGravity((float) v))
                                 .allowC2S())
                         .tooltip(t -> t.addLine(Component.translatable("tfg.machine.higgs_emitter.gravity.tooltip",
                                 String.format(Locale.ROOT, "%.3f", DimensionEnvironment.EARTH_GRAVITY))))));
 
         widgets.add(Text.lang("tfg.machine.higgs_emitter.radius",
                 FormattingUtil.formatNumbers(getRadius())).withStyle(ChatFormatting.AQUA).asWidget());
-        widgets.add(Text.lang("tfg.machine.oxygen_distributor.energy",
-                String.format("%,d", computeEnergyPerTick()))
-                .withStyle(ChatFormatting.AQUA).asWidget());
 
         return widgets;
-    }
-
-    private long getEnergyInputPerSec() {
-        EnergyContainerList energy = getEnergyContainer();
-        return energy != null ? Math.max(0, energy.getInputPerSec()) : 0;
     }
 
     private void setTargetGravity(float value) {
@@ -158,6 +125,8 @@ public class HiggsEmitterMultiblock extends WorkableElectricMultiblockMachine im
     @Override
     public void formStructure(@NotNull String substructureName) {
         super.formStructure(substructureName);
+        radius = 16 * (GTUtil.getFloorTierByVoltage(getOverclockVoltage()) + 1);
+        getSyncDataHolder().markClientSyncFieldDirty("radius");
         if (!(getLevel() instanceof ServerLevel serverLevel))
             return;
 
