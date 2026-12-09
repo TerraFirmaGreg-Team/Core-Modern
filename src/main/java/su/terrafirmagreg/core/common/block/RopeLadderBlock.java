@@ -30,7 +30,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class RopeLadderBlock extends Block {
 
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
-    private static final int MAX_LENGTH = 64;
     private static final int REMOVE_NO_LOOT = Block.UPDATE_NEIGHBORS | Block.UPDATE_CLIENTS | Block.UPDATE_SUPPRESS_DROPS;
 
     private static final VoxelShape EAST_AABB = Block.box(0, 0, 0, 4, 16, 16);
@@ -76,32 +75,31 @@ public class RopeLadderBlock extends Block {
 
         Direction facing = state.getValue(FACING);
         BlockPos nextPos = pos.below();
-        int placed = 1;
+
+        // because the stack can be of size 1 from the beginning:
+        // the find... function returns the OG stack if it has > 1 item
+        // or another stack
+        // or an empty stack
         ItemStack ladderStack = findMatchingLadderInInventory(player, stack);
-        if (!player.getAbilities().instabuild) {
-            ladderStack.shrink(1);
-        }
-        while (placed < MAX_LENGTH && nextPos.getY() >= level.getMinBuildHeight()) {
+        while (nextPos.getY() >= level.getMinBuildHeight() && ladderStack.getCount() > 0) {
+            // so this is guaranteed to be either empty,
+            // or reference a valid stack, 
+            // so even if the og stack is exactly 1, 
+            // it should not go into an ifinite loop
+
             BlockState nextState = level.getBlockState(nextPos);
             if (!nextState.canBeReplaced() || !nextState.getFluidState().isEmpty()) {
                 break;
             }
 
-            ladderStack = findMatchingLadderInInventory(player, stack);
-            if (ladderStack.isEmpty()) {
-                break;
-            }
-
-            if (ladderStack.is(asItem()) && ladderStack.getCount() < 1) {
-                break;
+            if (!player.getAbilities().instabuild) {
+                ladderStack.shrink(1);
+                if (ladderStack == stack && ladderStack.getCount() == 1 || ladderStack.isEmpty()) {
+                    ladderStack = findMatchingLadderInInventory(player, stack);
+                }
             }
 
             level.setBlock(nextPos, defaultBlockState().setValue(FACING, facing), Block.UPDATE_ALL);
-            if (!player.getAbilities().instabuild) {
-                ladderStack.shrink(1);
-            }
-
-            placed++;
             nextPos = nextPos.below();
         }
     }
@@ -193,11 +191,14 @@ public class RopeLadderBlock extends Block {
     }
 
     private ItemStack findMatchingLadderInInventory(Player player, ItemStack placementStack) {
-        if (placementStack.is(asItem()) && !placementStack.isEmpty()) {
+        if (placementStack.is(asItem()) && placementStack.getCount() > 1 || player.getAbilities().instabuild) {
             return placementStack;
         }
         for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
             ItemStack s = player.getInventory().getItem(i);
+            if (s == placementStack) {
+                continue;
+            }
             if (s.is(asItem())) {
                 return s;
             }
