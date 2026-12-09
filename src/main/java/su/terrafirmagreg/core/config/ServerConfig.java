@@ -61,6 +61,11 @@ public final class ServerConfig {
     public final ForgeConfigSpec.DoubleValue gasBurnerHeatDelta;
     public final ForgeConfigSpec.DoubleValue gasBurnerCoolDelta;
 
+    public final ForgeConfigSpec.DoubleValue fireBoxEfficiencyMultiplier;
+    public final ForgeConfigSpec.DoubleValue fireBoxHeatDelta;
+    public final ForgeConfigSpec.DoubleValue fireBoxCoolDelta;
+    public final ForgeConfigSpec.IntValue fireBoxTopOvenHeatLoss;
+
     public final ForgeConfigSpec.IntValue HARVEST_BASKET_RANGE;
 
     public final ForgeConfigSpec.ConfigValue<List<? extends String>> SYRINGE_BLACKLIST;
@@ -75,6 +80,7 @@ public final class ServerConfig {
 
     public final ForgeConfigSpec.IntValue sandAccumulateChance;
     public final ForgeConfigSpec.IntValue sandDecumulateChance;
+    public final ForgeConfigSpec.BooleanValue enableVenusAcidFire;
     public final ForgeConfigSpec.BooleanValue enableSnowCorrection;
     public final ForgeConfigSpec.IntValue snowMaxAccumulationOnUpdate;
     public final ForgeConfigSpec.BooleanValue enableTFGFoodDebuffs;
@@ -204,6 +210,11 @@ public final class ServerConfig {
                 .comment("\nThe chance that sand piles will decumulate during a sandstoem. Lower values = faster sand dispersal, but also more block updates (aka lag).")
                 .defineInRange("sandDecumulateChance", 36, 1, Integer.MAX_VALUE);
 
+        builder.pop().push("venus_climate");
+        enableVenusAcidFire = builder
+                .comment("\nEnables acid rain on Venus setting fire to blocks that are not in the #tfg:venus_fire_immune tag (Low performance impact mostly from the block updates of burning blocks.")
+                .define("enableVenusAcidFire", true);
+
         builder.pop().push("overworld_climate");
         enableSnowCorrection = builder
                 .comment("\nEnables instant snow and ice removal as chunks are loaded in and the temperature is warm enough.")
@@ -306,6 +317,20 @@ public final class ServerConfig {
         atmosphereRevalidationBaseTicks = builder
                 .comment("\nBase delay (in ticks) between room revalidation checks. Larger rooms get longer delays.")
                 .defineInRange("revalidationBaseTicks", 10, 1, 100);
+
+        builder.pop().push("Fire Box");
+        fireBoxEfficiencyMultiplier = builder
+                .comment("\nHow efficiently the fire box uses fuel and air ticks. Default: 1.5, min: 0.1, max: intMax")
+                .defineInRange("Fire Box Efficiency Multiplier", 1.5, 0.1, Integer.MAX_VALUE);
+        fireBoxHeatDelta = builder
+                .comment("\nHow quickly the fire box raises in temperature. Default: 3.0, min: 0.1, max: intMax")
+                .defineInRange("Fire Box Heat Delta", 3.0, 0.1, Integer.MAX_VALUE);
+        fireBoxCoolDelta = builder
+                .comment("\nHow quickly the fire box lowers in temperature. Default: 2.0, min: 0.1, max: intMax")
+                .defineInRange("Fire Box Cool Delta", 2.0, 0.1, Integer.MAX_VALUE);
+        fireBoxTopOvenHeatLoss = builder
+                .comment("\nHow much heat is lost when fire box top ovens spread their heat to other blocks (in C). Default: 300, min: 100, max: intMax")
+                .defineInRange("Fire Box Top Oven Heat Loss", 300, 100, Integer.MAX_VALUE);
 
         builder.pop();
     }

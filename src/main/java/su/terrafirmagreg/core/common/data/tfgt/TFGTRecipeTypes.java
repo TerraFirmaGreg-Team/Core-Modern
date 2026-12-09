@@ -330,5 +330,13 @@ public class TFGTRecipeTypes {
                     .setItemSlotsOverlay(IO.OUT, 0, 2, GTGuiTextures.DUST_OVERLAY))
             .setSound(GTSoundEntries.CENTRIFUGE);
 
+    public static final GTRecipeType AUTOMOTIVE_WORKSHOP_RECIPES = GTRecipeTypes
+            .register(TFGCore.id("automotive_workshop"), GTRecipeTypes.MULTIBLOCK)
+            .setEUIO(IO.IN)
+            .setMaxIOSize(12, 1, 3, 0)
+            .setSound(GTSoundEntries.ASSEMBLER)
+            .UI(builder -> builder
+                    .setProgressBar(new ProgressBarTextureSet(20, ProgressDrawable.Direction.UP, PROGRESS_BAR_CAR)));
+
     // endregion
 }

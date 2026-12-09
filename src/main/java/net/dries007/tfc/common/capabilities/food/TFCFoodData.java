@@ -6,6 +6,7 @@
 
 package net.dries007.tfc.common.capabilities.food;
 
+import lombok.Getter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -30,6 +31,10 @@ import net.dries007.tfc.network.PacketHandler;
 import net.dries007.tfc.util.advancements.TFCAdvancements;
 import net.dries007.tfc.util.calendar.ICalendar;
 import net.dries007.tfc.util.climate.Climate;
+import su.terrafirmagreg.core.common.data.TFGEffects;
+import su.terrafirmagreg.core.common.food.nutrient.NutrientEffectsHandler;
+import su.terrafirmagreg.core.network.TFGNetworkHandler;
+import su.terrafirmagreg.core.network.packet.ExtendedNutrientsPacket;
 
 /**
  * A note on the reason why {@link TFCFoodData} serializes to an external capability (player data):
@@ -96,6 +101,7 @@ public class TFCFoodData extends net.minecraft.world.food.FoodData
     private final net.minecraft.world.food.FoodData delegate; // We keep this here to do normal vanilla tracking (rather than using super). This is also friendlier to other mods if they replace this
     private final NutritionData nutritionData; // Separate handler for nutrition, because it's a bit complex
     private long lastDrinkTick;
+    @Getter
     private float thirst;
 
     public TFCFoodData(Player sourcePlayer, net.minecraft.world.food.FoodData delegate)
@@ -160,7 +166,8 @@ public class TFCFoodData extends net.minecraft.world.food.FoodData
         else
         {
             // Passive exhaustion - call the source player instead of the local method
-            player.causeFoodExhaustion(PASSIVE_EXHAUSTION_PER_TICK * TFCConfig.SERVER.passiveExhaustionModifier.get().floatValue());
+            player.causeFoodExhaustion(PASSIVE_EXHAUSTION_PER_TICK * TFCConfig.SERVER.passiveExhaustionModifier.get().floatValue()
+                * NutrientEffectsHandler.getParasitesPassiveExhaustionModifier(sourcePlayer.getUUID()));
 
             // Same check as the original food stats, so hunger and thirst loss are synced
             if (delegate.getExhaustionLevel() >= 4.0F)
@@ -202,7 +209,8 @@ public class TFCFoodData extends net.minecraft.world.food.FoodData
                 final float thirstBonus = Mth.inverseLerp(getThirst(), 20, MAX_THIRST);
                 final float multiplier = 1 + foodBonus + thirstBonus; // Range: [1, 4] depending on total thirst and hunger
 
-                player.heal(multiplier * PASSIVE_HEALING_PER_TEN_TICKS * TFCConfig.SERVER.naturalRegenerationModifier.get().floatValue());
+                player.heal(multiplier * PASSIVE_HEALING_PER_TEN_TICKS * TFCConfig.SERVER.naturalRegenerationModifier.get().floatValue()
+                    * NutrientEffectsHandler.getHealingModifierMultiplier(player.getUUID()));
             }
         }
 
@@ -230,6 +238,14 @@ public class TFCFoodData extends net.minecraft.world.food.FoodData
         if (player instanceof ServerPlayer serverPlayer)
         {
             PacketHandler.send(PacketDistributor.PLAYER.with(() -> serverPlayer), new FoodDataUpdatePacket(nutritionData.getNutrients(), thirst));
+            float[] extendedNutrients = nutritionData.getExtendedNutrients();
+            if (extendedNutrients.length > 0)
+            {
+                TFGNetworkHandler.INSTANCE.send(
+                    PacketDistributor.PLAYER.with(() -> serverPlayer),
+                    new ExtendedNutrientsPacket(extendedNutrients));
+            }
+            NutrientEffectsHandler.tick(serverPlayer, nutritionData);
         }
     }
 
@@ -262,7 +278,7 @@ public class TFCFoodData extends net.minecraft.world.food.FoodData
     public void addExhaustion(float exhaustion)
     {
         // Exhaustion from all vanilla sources is reduced
-        delegate.addExhaustion(EXHAUSTION_MULTIPLIER * exhaustion);
+        delegate.addExhaustion(EXHAUSTION_MULTIPLIER * exhaustion * NutrientEffectsHandler.getProteinExhaustionMultiplier(sourcePlayer.getUUID()));
     }
 
     @Override
@@ -349,6 +365,7 @@ public class TFCFoodData extends net.minecraft.world.food.FoodData
     {
         this.nutritionData.onClientUpdate(nutrients);
         this.thirst = thirst;
+        NutrientEffectsHandler.onClientUpdate(sourcePlayer, nutritionData);
     }
 
     public float getHealthModifier()
@@ -367,7 +384,12 @@ public class TFCFoodData extends net.minecraft.world.food.FoodData
      */
     public float getThirstModifier(Player player)
     {
-        return TFCConfig.SERVER.thirstModifier.get().floatValue() * (1 + getThirstContributionFromTemperature(player));
+        if (player.hasEffect(TFGEffects.QUENCHED.get()))
+        {
+            return 0f;
+        }
+        return TFCConfig.SERVER.thirstModifier.get().floatValue() * (1 + getThirstContributionFromTemperature(player))
+            * NutrientEffectsHandler.getThirstModifierMultiplier(sourcePlayer.getUUID());
     }
 
     /**
@@ -378,16 +400,12 @@ public class TFCFoodData extends net.minecraft.world.food.FoodData
         if (TFCConfig.SERVER.enableThirstOverheating.get())
         {
             final float temp = Climate.getTemperature(player.level(), player.blockPosition());
-            return Mth.clampedMap(temp, 22f, 34f, 0f, MAX_TEMPERATURE_THIRST_DECAY);
+            return Mth.clampedMap(temp, 22f, 34f, 0f, MAX_TEMPERATURE_THIRST_DECAY)
+                * NutrientEffectsHandler.getMicroplasticsThirstTemperatureModifier(sourcePlayer.getUUID());
         }
         return 0;
     }
 
-
-    public float getThirst()
-    {
-        return thirst;
-    }
 
     public void setThirst(float thirst)
     {

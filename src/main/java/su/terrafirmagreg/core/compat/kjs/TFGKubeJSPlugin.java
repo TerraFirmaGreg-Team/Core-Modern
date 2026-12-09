@@ -52,6 +52,12 @@ public final class TFGKubeJSPlugin extends KubeJSPlugin {
         }
         event.register(TFGCore.id("item_repair"), ItemRepairRecipeSchema.SCHEMA);
         event.register(TFGCore.id("gas_burner_fuel"), GasBurnerFuelRecipeSchema.SCHEMA);
+        event.register(TFGCore.id("unposter"), UnposterRecipeSchema.SCHEMA);
+        event.register(TFGCore.id("copper_pot"), CopperPotRecipeSchema.SCHEMA);
+        event.register(TFGCore.id("ceramic_pot"), CeramicPotRecipeSchema.SCHEMA);
+        event.register(TFGCore.id("skillet"), SkilletRecipeSchema.SCHEMA);
+        event.register(TFGCore.id("mixing_bowl"), MixingBowlRecipeSchema.SCHEMA);
+        event.register(TFGCore.id("baking_dish"), BakingDishRecipeSchema.SCHEMA);
     }
 
     @Override

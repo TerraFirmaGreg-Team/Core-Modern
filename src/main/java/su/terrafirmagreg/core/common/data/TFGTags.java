@@ -9,16 +9,21 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraftforge.registries.ForgeRegistries;
 
+import dev.emi.emi.registry.EmiTags;
+
 import su.terrafirmagreg.core.TFGCore;
 
 public final class TFGTags {
 
     public static final class Items {
 
-        public static final TagKey<Item> HIDDEN = createItemTag(ResourceLocation.fromNamespaceAndPath("c", "hidden_from_recipe_viewers"));
+        public static final TagKey<Item> HIDDEN = createItemTag(EmiTags.HIDDEN_FROM_RECIPE_VIEWERS);
 
         public static final TagKey<Item> Casings = createItemTag("casings");
-
+        public static final TagKey<Item> Medicine = createItemTag("medicine");
+        public static final TagKey<Item> MedicinePowders = createItemTag("medicine/powders");
+        public static final TagKey<Item> MedicinePills = createItemTag("medicine/pills");
+        public static final TagKey<Item> MedicineTablets = createItemTag("medicine/tablets");
         public static final TagKey<Item> Chains = createItemTag(ResourceLocation.fromNamespaceAndPath("forge", "chains"));
         public static final TagKey<Item> Harvester = createItemTag("harvester");
 
@@ -91,6 +96,8 @@ public final class TFGTags {
 
         public static final TagKey<Item> DYNAMIC_COLOR = createItemTag("dynamic_color");
 
+        public static final TagKey<Item> WirelessChargerBoosted = createItemTag("wireless_charger/boosted");
+
         // Used in an interface mixin, which can't have local fields, so they live here instead
         public static final TagKey<Item> RICH_RAW_MATERIALS = createItemTag(ResourceLocation.fromNamespaceAndPath("forge", "rich_raw_materials"));
         public static final TagKey<Item> POOR_RAW_MATERIALS = createItemTag(ResourceLocation.fromNamespaceAndPath("forge", "poor_raw_materials"));
@@ -106,6 +113,14 @@ public final class TFGTags {
         public static final TagKey<Item> FLUORAPATITE_SANDSTONE = createItemTag("fluorapatite_sandstone");
         public static final TagKey<Item> SULFIE_FOOD = createItemTag("sulfie_food");
 
+        public static final TagKey<Item> APPLIANCE_CATALYSTS = createItemTag("appliance_catalysts");
+        public static final TagKey<Item> APPLIANCE_TOOLS = createItemTag("appliance_tools");
+
+        public static final TagKey<Item> OVEN_BLACKLISTED = createItemTag("oven_blacklisted");
+
+        public static final TagKey<Item> BAKING_DISHES = createItemTag("baking_dishes");
+        public static final TagKey<Item> UNFIRED_BAKING_DISHES = createItemTag("unfired_baking_dishes");
+
         private static TagKey<Item> createItemTag(String path) {
             return createItemTag(TFGCore.id(path));
         }
@@ -116,11 +131,12 @@ public final class TFGTags {
     }
 
     public static final class Blocks {
-        public static final TagKey<Block> HIDDEN = createBlockTag(ResourceLocation.fromNamespaceAndPath("c", "hidden_from_recipe_viewers"));
+        public static final TagKey<Block> HIDDEN = createBlockTag(EmiTags.HIDDEN_FROM_RECIPE_VIEWERS);
 
         public static final TagKey<Block> Casings = createBlockTag("casings");
         public static final TagKey<Block> HarvesterHarvestable = createBlockTag("harvester_harvestable");
         public static final TagKey<Block> DoNotDestroyInSpace = createBlockTag("do_not_destroy_in_space");
+        public static final TagKey<Block> VenusFireImmune = createBlockTag("venus_fire_immune");
         public static final TagKey<Block> HeightmapIgnore = createBlockTag("heightmap_ignore");
         public static final TagKey<Block> DecorativePlantAttachable = createBlockTag("decorative_plant_attachable");
         public static final TagKey<Block> TitaniumConcrete = createBlockTag("titanium_concrete");
@@ -151,7 +167,10 @@ public final class TFGTags {
         public static final TagKey<Block> FALLING_CONCUSSIVE = createBlockTag("falling_concussive");
         public static final TagKey<Block> HORNFELS = createBlockTag("hornfels");
         public static final TagKey<Block> UNPOSTER_GROWABLE = createBlockTag("unposter_growable");
+        public static final TagKey<Block> UNPOSTER_BLACKLIST = createBlockTag("unposter_blacklist");
         public static final TagKey<Block> SILK_MOTH_BLOCKS = createBlockTag("silk_moth_blocks");
+
+        public static final TagKey<Block> BAKING_DISHES = createBlockTag("baking_dishes");
 
         // Environment system tags
         public static final TagKey<Block> AtmospherePassable = createBlockTag("atmosphere_passable");
@@ -179,6 +198,7 @@ public final class TFGTags {
         public static final TagKey<Fluid> SMR_FLUIDS = createFluidTag("smr_fluids");
         public static final TagKey<Fluid> GT_OILS = createFluidTag("oils");
         public static final TagKey<Fluid> OreProcGas = createFluidTag("ore_proc_gas");
+        public static final TagKey<Fluid> CONDENSER_COOLANTS = createFluidTag("condenser_coolants");
 
         private static TagKey<Fluid> createFluidTag(String path) {
             return createFluidTag(TFGCore.id(path));
