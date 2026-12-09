@@ -26,8 +26,16 @@ public final class TFGRecipeSchemaBindings {
         return recipe.addCondition(AtmosphereCondition.inert());
     }
 
-    public static GTRecipeJS hasAtmosphere(GTRecipeJS recipe, String fluidTag) {
-        return recipe.addCondition(new AtmosphereCondition(AtmosphereCondition.fluidTag(fluidTag)));
+    public static GTRecipeJS hasAtmosphere(GTRecipeJS recipe, String atmosphere) {
+        return recipe.addCondition(AtmosphereCondition.of(atmosphere));
+    }
+
+    public static GTRecipeJS isVacuum(GTRecipeJS recipe) {
+        return recipe.addCondition(AtmosphereCondition.vacuum());
+    }
+
+    public static GTRecipeJS notAtmosphere(GTRecipeJS recipe, String atmosphere) {
+        return recipe.addCondition(AtmosphereCondition.notAtmosphere(atmosphere));
     }
 
     public static GTRecipeJS pressure(GTRecipeJS recipe, Float min, Float max) {

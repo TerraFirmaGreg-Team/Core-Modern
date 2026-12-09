@@ -33,7 +33,15 @@ public interface TFGRecipeSchema {
         }
 
         public GTRecipeSchema.GTRecipeJS atmosphere(String fluidTag) {
-            return this.addCondition(new AtmosphereCondition(AtmosphereCondition.fluidTag(fluidTag)));
+            return this.addCondition(AtmosphereCondition.of(fluidTag));
+        }
+
+        public GTRecipeSchema.GTRecipeJS vacuum() {
+            return this.addCondition(AtmosphereCondition.vacuum());
+        }
+
+        public GTRecipeSchema.GTRecipeJS notAtmosphere(String atmosphere) {
+            return this.addCondition(AtmosphereCondition.notAtmosphere(atmosphere));
         }
 
         public GTRecipeSchema.GTRecipeJS pressure(Float min, Float max) {
