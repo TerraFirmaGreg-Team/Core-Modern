@@ -1,0 +1,7 @@
+{
+  "parent": "tfg:block/strut/wood_attachment",
+  "textures": {
+    "0": "tfg:block/girder/wood/rope_brace",
+    "particle": "tfg:block/girder/wood/rope_brace"
+  }
+}

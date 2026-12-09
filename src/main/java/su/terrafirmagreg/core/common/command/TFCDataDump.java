@@ -17,9 +17,6 @@ import net.minecraft.network.chat.TextColor;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 
-import su.terrafirmagreg.core.common.food.nutrient.NutritionDataExtension;
-import su.terrafirmagreg.core.common.food.nutrient.TFGNutrients;
-
 /**
  * Custom command for dumping TFC player data into chat.
  * Dumps Avg. Temp, Current Temp, Rainfall, and Nutrients.
@@ -54,12 +51,7 @@ public class TFCDataDump {
         if (player.getFoodData() instanceof TFCFoodData tfcFoodData) {
             NutritionData nutritionData = tfcFoodData.getNutrition();
             for (Nutrient nutrient : Nutrient.VALUES) {
-                float value01;
-                if (nutrient.ordinal() < TFGNutrients.ORIGINAL_COUNT) {
-                    value01 = nutritionData.getNutrient(nutrient);
-                } else {
-                    value01 = NutritionDataExtension.getExtendedNutrient(nutritionData, nutrient);
-                }
+                float value01 = nutritionData.getNutrient(nutrient);
                 float display = value01 * 100f;
 
                 int color = getNutrientColor(nutrient);

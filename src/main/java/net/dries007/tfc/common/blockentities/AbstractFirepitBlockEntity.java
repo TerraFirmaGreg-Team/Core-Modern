@@ -497,6 +497,6 @@ public abstract class AbstractFirepitBlockEntity<C extends IItemHandlerModifiabl
             return modelLocations[slot];
         }
 
-        private static final BurnStage[] HEAT_STAGES = {FRESH, DRIED, RED, WHITE};
+        public static final BurnStage[] HEAT_STAGES = {FRESH, DRIED, RED, WHITE};
     }
 }

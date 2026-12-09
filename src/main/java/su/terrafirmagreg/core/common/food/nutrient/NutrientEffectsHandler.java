@@ -1,10 +1,10 @@
 package su.terrafirmagreg.core.common.food.nutrient;
 
-import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
+import com.google.common.collect.MapMaker;
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.common.data.GTMedicalConditions;
 
@@ -67,7 +67,7 @@ public final class NutrientEffectsHandler {
     /**
      * Tracks the last nutrition update to avoid re-applying unchanged effects.
      */
-    private static final Map<NutritionData, float[]> LAST_NUTRITION_SNAPSHOT = new IdentityHashMap<>();
+    private static final Map<NutritionData, float[]> LAST_NUTRITION_SNAPSHOT = new MapMaker().weakKeys().makeMap();
 
     /**
      * Returns the thirst modifier multiplier for the player.
@@ -181,9 +181,9 @@ public final class NutrientEffectsHandler {
             // Decrease by 3% each day.
             Nutrient toxinsNutrient = TFGNutrients.getByName("TOXINS");
             if (toxinsNutrient != null) {
-                float toxins = NutritionDataExtension.getExtendedNutrient(nutritionData, toxinsNutrient);
+                float toxins = nutritionData.getExtendedNutrient(toxinsNutrient);
                 if (toxins > 0) {
-                    NutritionDataExtension.setExtendedNutrient(nutritionData, toxinsNutrient, toxins - 0.03f);
+                    nutritionData.setExtendedNutrient(toxinsNutrient, toxins - 0.03f);
                 }
             }
 
@@ -191,9 +191,9 @@ public final class NutrientEffectsHandler {
             // Decrease by 1% each day.
             Nutrient microplasticsNutrient = TFGNutrients.getByName("MICROPLASTICS");
             if (microplasticsNutrient != null) {
-                float microplastics = NutritionDataExtension.getExtendedNutrient(nutritionData, microplasticsNutrient);
+                float microplastics = nutritionData.getExtendedNutrient(microplasticsNutrient);
                 if (microplastics > 0) {
-                    NutritionDataExtension.setExtendedNutrient(nutritionData, microplasticsNutrient, microplastics - 0.01f);
+                    nutritionData.setExtendedNutrient(microplasticsNutrient, microplastics - 0.01f);
                 }
             }
 
@@ -201,12 +201,12 @@ public final class NutrientEffectsHandler {
             // >10% -> 20% chance to increase by 10% daily to a max of 60% parasites.
             Nutrient parasitesNutrient = TFGNutrients.getByName("PARASITES");
             if (parasitesNutrient != null) {
-                float parasites = NutritionDataExtension.getExtendedNutrient(nutritionData, parasitesNutrient);
+                float parasites = nutritionData.getExtendedNutrient(parasitesNutrient);
                 if (parasites > 0.1f) {
                     if (player.getRandom().nextFloat() < 0.20f) {
                         float newParasites = Math.min(0.6f, parasites + 0.1f);
                         if (newParasites != parasites) {
-                            NutritionDataExtension.setExtendedNutrient(nutritionData, parasitesNutrient, newParasites);
+                            nutritionData.setExtendedNutrient(parasitesNutrient, newParasites);
                         }
                     }
                 }
@@ -233,7 +233,7 @@ public final class NutrientEffectsHandler {
             if (!TFGNutrients.isTransient(nutrient))
                 continue;
 
-            float value = NutritionDataExtension.getExtendedNutrient(nutritionData, nutrient);
+            float value = nutritionData.getExtendedNutrient(nutrient);
             if (value <= 0)
                 continue;
 
@@ -339,7 +339,7 @@ public final class NutrientEffectsHandler {
             }
 
             // Reset the transient nutrient to 0 immediately.
-            NutritionDataExtension.setExtendedNutrient(nutritionData, nutrient, 0f);
+            nutritionData.setExtendedNutrient(nutrient, 0f);
         }
     }
 
@@ -558,7 +558,7 @@ public final class NutrientEffectsHandler {
         }
 
         if (toxins > 0.99f && !player.getAbilities().invulnerable) {
-            NutritionDataExtension.setExtendedNutrient(nutritionData, toxinsNutrient, 0.90f);
+            nutritionData.setExtendedNutrient(toxinsNutrient, 0.90f);
             if (!player.hasEffect(TFGEffects.FINAL_MOMENTS.get())) {
                 player.addEffect(new MobEffectInstance(TFGEffects.FINAL_MOMENTS.get(), 18000, 0, false, true));
             }

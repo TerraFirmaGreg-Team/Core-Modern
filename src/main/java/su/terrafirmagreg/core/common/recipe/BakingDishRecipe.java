@@ -14,6 +14,7 @@ import net.dries007.tfc.common.capabilities.food.IFood;
 import net.dries007.tfc.common.capabilities.heat.HeatCapability;
 import net.dries007.tfc.common.recipes.RecipeHelpers;
 import net.dries007.tfc.common.recipes.ingredients.FluidStackIngredient;
+import net.dries007.tfc.common.recipes.ingredients.ItemStackIngredient;
 import net.dries007.tfc.common.recipes.outputs.ItemStackProvider;
 import net.dries007.tfc.util.Helpers;
 import net.minecraft.core.NonNullList;
@@ -77,6 +78,22 @@ public class BakingDishRecipe extends CookingApplianceRecipe {
             NonNullList<Ingredient> itemIngredients,
             List<FluidStackIngredient> fluidIngredients,
             Ingredient catalyst,
+            float catalystChance,
+            Ingredient tool,
+            int toolDamage,
+            List<ItemStackProvider> itemOutputs,
+            List<FluidStack> fluidOutputs,
+            int duration,
+            float minTemp,
+            List<RecipeAttachment> attachments) {
+        super(id, itemIngredients, fluidIngredients, catalyst, catalystChance, tool, toolDamage, itemOutputs, fluidOutputs, duration, minTemp, attachments);
+    }
+
+    public BakingDishRecipe(
+            ResourceLocation id,
+            NonNullList<Ingredient> itemIngredients,
+            List<FluidStackIngredient> fluidIngredients,
+            ItemStackIngredient catalyst,
             float catalystChance,
             Ingredient tool,
             int toolDamage,

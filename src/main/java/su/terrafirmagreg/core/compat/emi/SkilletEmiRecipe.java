@@ -5,14 +5,10 @@ import java.util.List;
 
 import org.jetbrains.annotations.Nullable;
 
-import com.eerussianguy.beneath.common.blocks.BeneathBlocks;
-import com.eerussianguy.beneath.common.blocks.HellforgeBlock;
 import com.eerussianguy.firmalife.common.blocks.FLBlocks;
 import com.eerussianguy.firmalife.common.blocks.OvenBottomBlock;
 import com.eerussianguy.firmalife.common.blocks.OvenType;
 
-import net.dries007.tfc.common.blocks.TFCBlocks;
-import net.dries007.tfc.common.blocks.devices.CharcoalForgeBlock;
 import net.dries007.tfc.config.TFCConfig;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -112,8 +108,8 @@ public class SkilletEmiRecipe implements EmiRecipe {
 
         this.inputs = new ArrayList<>(this.itemInputs);
         // Catalyst
-        if (!recipe.getCatalyst().isEmpty()) {
-            this.inputs.add(EmiIngredient.of(recipe.getCatalyst()).setChance(recipe.getCatalystChance()));
+        if (!recipe.getCatalyst().ingredient().isEmpty()) {
+            this.inputs.add(EmiIngredient.of(recipe.getCatalyst().ingredient(), recipe.getCatalyst().count()).setChance(recipe.getCatalystChance()));
         }
         // Tool
         if (!recipe.getTool().isEmpty()) {
@@ -187,8 +183,8 @@ public class SkilletEmiRecipe implements EmiRecipe {
 
         // Catalyst
         int catalystX = inputItemX + (SLOT_SIZE * 3) + 9;
-        if (!recipe.getCatalyst().isEmpty()) {
-            holder.addSlot(EmiIngredient.of(recipe.getCatalyst()).setChance(recipe.getCatalystChance()), catalystX, inputItemY + 1).drawBack(false);
+        if (!recipe.getCatalyst().ingredient().isEmpty()) {
+            holder.addSlot(EmiIngredient.of(recipe.getCatalyst().ingredient(), recipe.getCatalyst().count()).setChance(recipe.getCatalystChance()), catalystX, inputItemY + 1).drawBack(false);
         }
 
         // Tool
@@ -249,12 +245,6 @@ public class SkilletEmiRecipe implements EmiRecipe {
 
             holder.add(new CyclingWidget(
                     widgetBounds,
-                    new EmiBlockWidget(
-                            TFCBlocks.CHARCOAL_FORGE.get().defaultBlockState().setValue(CharcoalForgeBlock.HEAT, 3),
-                            heatSourceX, heatSourceY, heatSourceZ, renderScale, renderRotX, renderRotY),
-                    new EmiBlockWidget(
-                            BeneathBlocks.HELLFORGE.get().defaultBlockState().setValue(HellforgeBlock.HEAT, 3),
-                            heatSourceX, heatSourceY, heatSourceZ, renderScale, renderRotX, renderRotY),
                     new EmiBlockWidget(
                             TFGBlocks.FIRE_BOX.get().defaultBlockState().setValue(GasBurnerBlock.HEAT, 3).setValue(GasBurnerBlock.LIT, true),
                             heatSourceX, heatSourceY, heatSourceZ, renderScale, renderRotX, renderRotY),
