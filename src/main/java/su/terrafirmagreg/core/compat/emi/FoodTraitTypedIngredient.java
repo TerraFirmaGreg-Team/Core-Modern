@@ -7,6 +7,7 @@ import net.dries007.tfc.common.capabilities.food.FoodTrait;
 import net.dries007.tfc.common.recipes.outputs.ItemStackModifier;
 import net.minecraft.world.item.ItemStack;
 
+import mezz.jei.api.ingredients.IIngredientHelper;
 import mezz.jei.api.ingredients.IIngredientType;
 import mezz.jei.api.ingredients.ITypedIngredient;
 
@@ -35,6 +36,11 @@ public class FoodTraitTypedIngredient implements ITypedIngredient<ItemStack>, IF
     @Override
     public ItemStack getIngredient() {
         return delegate.getIngredient();
+    }
+
+    @Override
+    public ITypedIngredient<ItemStack> normalize(IIngredientHelper<ItemStack> iIngredientHelper) {
+        return delegate;
     }
 
     @Override
