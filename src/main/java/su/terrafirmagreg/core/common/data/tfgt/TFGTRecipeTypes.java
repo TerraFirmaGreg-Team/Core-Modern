@@ -337,5 +337,61 @@ public class TFGTRecipeTypes {
                     .setItemSlotsOverlay(IO.OUT, 0, 2, GTGuiTextures.DUST_OVERLAY))
             .setSound(GTSoundEntries.CENTRIFUGE);
 
+    public static final GTRecipeType AUTOMOTIVE_WORKSHOP_RECIPES = GTRecipeTypes
+            .register(TFGCore.id("automotive_workshop"), GTRecipeTypes.MULTIBLOCK)
+            .setEUIO(IO.IN)
+            .setMaxIOSize(12, 1, 3, 0)
+            .setSound(GTSoundEntries.ASSEMBLER)
+            .UI(builder -> builder
+                    .setProgressBar(new ProgressBarTextureSet(20, ProgressDrawable.Direction.UP, PROGRESS_BAR_CAR)));
+
     // endregion
+
+    public static final GTRecipeType OSTRUM_HARVESTER = GTRecipeTypes
+            .register(TFGCore.id("ostrum_harvester"), GTRecipeTypes.MULTIBLOCK)
+            .setMaxIOSize(0, 1, 1, 0)
+            .setEUIO(IO.IN)
+            .setSound(GTSoundEntries.TURBINE)
+            .UI(builder -> builder
+                    .setProgressBar(GTGuiTextures.PROGRESS_GAS_COLLECTOR)
+                    .setItemSlotOverlay(IO.OUT, 0, GTGuiTextures.EXTRACTOR_OVERLAY));
+
+    public static final GTRecipeType MOON_DUST_HARVESTER = GTRecipeTypes
+            .register(TFGCore.id("moon_dust_harvester"), GTRecipeTypes.MULTIBLOCK)
+            .setMaxIOSize(1, 1, 0, 0)
+            .setEUIO(IO.IN)
+            .setSound(GTSoundEntries.TURBINE)
+            .UI(builder -> builder
+                    .setProgressBar(GTGuiTextures.PROGRESS_GAS_COLLECTOR)
+                    .setItemSlotOverlay(IO.OUT, 0, GTGuiTextures.DUST_OVERLAY));
+
+    public static final GTRecipeType COAL_LIQUEFACTION_TOWER = GTRecipeTypes
+            .register(TFGCore.id("coal_liquefaction_tower"), GTRecipeTypes.MULTIBLOCK)
+            .setMaxIOSize(2, 0, 3, 3)
+            .setEUIO(IO.IN)
+            .setSound(GTSoundEntries.COMBUSTION)
+            .UI(builder -> builder
+                    .setProgressBar(GTGuiTextures.PROGRESS_CRACKING)
+                    .setItemSlotOverlay(IO.IN, 0, GTGuiTextures.HEATING_OVERLAY_1));
+
+    public static final GTRecipeType LARGE_SOLAR_ARRAY_1 = GTRecipeTypes
+            .register(TFGCore.id("large_solar_panel"), GTRecipeTypes.GENERATOR)
+            .setEUIO(IO.OUT)
+            .setMaxIOSize(2, 0, 2, 1)
+            .setSound(GTSoundEntries.COOLING)
+            .UI(builder -> builder.setProgressBar(GTGuiTextures.PROGRESS_ARROW));
+
+    public static final GTRecipeType LARGE_SOLAR_ARRAY_2 = GTRecipeTypes
+            .register(TFGCore.id("large_solar_panel_tier2"), GTRecipeTypes.GENERATOR)
+            .setEUIO(IO.OUT)
+            .setMaxIOSize(2, 0, 2, 1)
+            .setSound(GTSoundEntries.COOLING)
+            .UI(builder -> builder.setProgressBar(GTGuiTextures.PROGRESS_ARROW));
+
+    public static final GTRecipeType LARGE_SOLAR_ARRAY_3 = GTRecipeTypes
+            .register(TFGCore.id("large_solar_panel_tier3"), GTRecipeTypes.GENERATOR)
+            .setEUIO(IO.OUT)
+            .setMaxIOSize(2, 0, 2, 1)
+            .setSound(GTSoundEntries.COOLING)
+            .UI(builder -> builder.setProgressBar(GTGuiTextures.PROGRESS_ARROW));
 }

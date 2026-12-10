@@ -18,6 +18,7 @@ import net.dries007.tfc.common.capabilities.food.IFood;
 import net.dries007.tfc.common.recipes.RecipeHelpers;
 import net.dries007.tfc.common.recipes.outputs.ItemStackProvider;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.StackedContents;
 import net.minecraft.world.inventory.CraftingContainer;
@@ -29,10 +30,15 @@ import su.terrafirmagreg.core.TFGCore;
 public class ISPOutputRecipeLogic extends RecipeLogic {
 
     // There is probably a better way to expose the TFC recipe data
-    record TFCRecipeData(List<SizedIngredient> inputs, ItemStackProvider outputISP, List<ItemStack> secondaryOutputs) {
+    public record TFCRecipeData(List<SizedIngredient> inputs, ItemStackProvider outputISP,
+            List<ItemStack> secondaryOutputs) {
     }
 
     private static final Map<String, TFCRecipeData> TFCRecipes = new HashMap<>();
+
+    public static TFCRecipeData getRecipeData(ResourceLocation id) {
+        return id != null ? TFCRecipes.get(id.getPath()) : null;
+    }
 
     @SuppressWarnings("unused")
     public static void RegisterRecipeData(String id, List<Ingredient> inputs, ItemStackProvider output,

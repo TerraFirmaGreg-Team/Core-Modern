@@ -3,6 +3,7 @@ package su.terrafirmagreg.core.common.food.nutrient;
 /**
  * Interface for builders that support extended nutrients to expose methods to KubeJS.
  */
+@SuppressWarnings("unused")
 public interface IExtendedNutrientBuilder<T> {
 
     // --------- Negative Nutrients -----------

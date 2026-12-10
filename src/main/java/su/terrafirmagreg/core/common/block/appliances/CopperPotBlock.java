@@ -9,6 +9,7 @@ import net.dries007.tfc.common.capabilities.size.Size;
 import net.dries007.tfc.common.capabilities.size.Weight;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
@@ -55,12 +56,16 @@ public class CopperPotBlock extends CookingApplianceBlock implements IItemSize {
                 volume = volume - 0.2F;
 
             double x = pos.getX() + 0.3F + (rand.nextFloat() * 0.3F);
-            double y = pos.getY() + fluidLevel + (rand.nextFloat() * 0.2F);
+            double y = pos.getY() + fluidLevel + (rand.nextFloat() * 0.1F);
             double z = pos.getZ() + 0.3F + (rand.nextFloat() * 0.3F);
 
             if (cookTime > 10 && (maxCookTime - cookTime) > 30) {
                 if (rand.nextInt(10) == 0) {
-                    level.playLocalSound(x, y, z, TFGSounds.COOKING.getMainEvent(), SoundSource.BLOCKS, volume, rand.nextFloat() * 0.7F + 0.1F, false);
+                    if (temperature > 0) {
+                        level.playLocalSound(x, y, z, TFGSounds.COOKING.getMainEvent(), SoundSource.BLOCKS, volume, rand.nextFloat() * 0.7F + 0.1F, false);
+                    } else {
+                        level.playLocalSound(x, y, z, SoundEvents.WATER_AMBIENT, SoundSource.BLOCKS, volume + 0.2F, rand.nextFloat() * 0.7F + 1.5F, false);
+                    }
                 }
 
                 // Only render particles if there is nothing above the pot and no attachments.
@@ -75,9 +80,9 @@ public class CopperPotBlock extends CookingApplianceBlock implements IItemSize {
                         }
                     }
 
-                    int bubbleChance = rand.nextInt(4);
+                    int bubbleChance = rand.nextInt(2);
                     for (int i = 0; i < bubbleChance; i++) {
-                        level.addParticle(ParticleTypes.BUBBLE_POP, x, y, z, 0, 0, 0);
+                        level.addParticle(TFCParticles.BUBBLE.get(), false, x, y, z, 0, 0.05D, 0);
                     }
                 }
             }

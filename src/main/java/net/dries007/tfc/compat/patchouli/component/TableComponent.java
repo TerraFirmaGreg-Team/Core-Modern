@@ -86,7 +86,7 @@ public class TableComponent extends CustomComponent
 
         try
         {
-            title = Component.Serializer.fromJson(titleString);
+            title = asTextComponent(titleString).orElse(null);
 
             for (JsonElement element : jsonStrings.getAsJsonArray())
             {

@@ -23,6 +23,9 @@ public class TFGUITextures {
     public static final UITexture PROGRESS_BAR_BOULE = UITexture.fullImage(
             "tfg:textures/gui/progress_bar/progress_bar_boule.png");
 
+    public static final UITexture PROGRESS_BAR_CAR = UITexture.fullImage(
+            "tfg:textures/gui/progress_bar/progress_bar_car.png");
+
     public static final UITexture BUTTON_FIND_LEAK = UITexture.fullImage(TFGCore.MOD_ID,
             "textures/gui/widgets/button_find_leak.png", ColorType.DEFAULT);
 

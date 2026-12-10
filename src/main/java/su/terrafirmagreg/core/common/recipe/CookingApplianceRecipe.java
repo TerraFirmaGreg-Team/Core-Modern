@@ -19,6 +19,7 @@ import net.dries007.tfc.common.recipes.ISimpleRecipe;
 import net.dries007.tfc.common.recipes.RecipeHelpers;
 import net.dries007.tfc.common.recipes.RecipeSerializerImpl;
 import net.dries007.tfc.common.recipes.ingredients.FluidStackIngredient;
+import net.dries007.tfc.common.recipes.ingredients.ItemStackIngredient;
 import net.dries007.tfc.common.recipes.outputs.ItemStackProvider;
 import net.dries007.tfc.util.JsonHelpers;
 import net.minecraft.core.NonNullList;
@@ -49,7 +50,8 @@ public abstract class CookingApplianceRecipe implements ISimpleRecipe<Container>
                 ResourceLocation id,
                 NonNullList<Ingredient> itemIngredients,
                 List<FluidStackIngredient> fluidIngredients,
-                Ingredient catalyst,
+                ItemStackIngredient catalyst,
+                float catalystChance,
                 Ingredient tool,
                 int toolDamage,
                 List<ItemStackProvider> itemOutputs,
@@ -69,7 +71,9 @@ public abstract class CookingApplianceRecipe implements ISimpleRecipe<Container>
     @Getter
     protected final List<FluidStackIngredient> fluidIngredients;
     @Getter
-    protected final Ingredient catalyst;
+    protected final ItemStackIngredient catalyst;
+    @Getter
+    protected final float catalystChance;
     @Getter
     protected final Ingredient tool;
     @Getter
@@ -96,7 +100,7 @@ public abstract class CookingApplianceRecipe implements ISimpleRecipe<Container>
             List<FluidStack> fluidOutputs,
             int duration,
             float minTemp) {
-        this(id, itemIngredients, fluidIngredients, catalyst, tool, toolDamage, itemOutputs, fluidOutputs, duration, minTemp, List.of());
+        this(id, itemIngredients, fluidIngredients, toCatalystIngredient(catalyst), 1.0f, tool, toolDamage, itemOutputs, fluidOutputs, duration, minTemp, List.of());
     }
 
     public CookingApplianceRecipe(
@@ -111,10 +115,43 @@ public abstract class CookingApplianceRecipe implements ISimpleRecipe<Container>
             int duration,
             float minTemp,
             List<RecipeAttachment> attachments) {
+        this(id, itemIngredients, fluidIngredients, toCatalystIngredient(catalyst), 1.0f, tool, toolDamage, itemOutputs, fluidOutputs, duration, minTemp, attachments);
+    }
+
+    public CookingApplianceRecipe(
+            ResourceLocation id,
+            NonNullList<Ingredient> itemIngredients,
+            List<FluidStackIngredient> fluidIngredients,
+            Ingredient catalyst,
+            float catalystChance,
+            Ingredient tool,
+            int toolDamage,
+            List<ItemStackProvider> itemOutputs,
+            List<FluidStack> fluidOutputs,
+            int duration,
+            float minTemp,
+            List<RecipeAttachment> attachments) {
+        this(id, itemIngredients, fluidIngredients, toCatalystIngredient(catalyst), catalystChance, tool, toolDamage, itemOutputs, fluidOutputs, duration, minTemp, attachments);
+    }
+
+    public CookingApplianceRecipe(
+            ResourceLocation id,
+            NonNullList<Ingredient> itemIngredients,
+            List<FluidStackIngredient> fluidIngredients,
+            ItemStackIngredient catalyst,
+            float catalystChance,
+            Ingredient tool,
+            int toolDamage,
+            List<ItemStackProvider> itemOutputs,
+            List<FluidStack> fluidOutputs,
+            int duration,
+            float minTemp,
+            List<RecipeAttachment> attachments) {
         this.id = id;
         this.itemIngredients = itemIngredients;
         this.fluidIngredients = fluidIngredients;
-        this.catalyst = catalyst != null ? catalyst : Ingredient.EMPTY;
+        this.catalyst = catalyst != null ? catalyst : ItemStackIngredient.EMPTY;
+        this.catalystChance = Math.max(0.0f, Math.min(1.0f, catalystChance));
         this.tool = tool != null ? tool : Ingredient.EMPTY;
         this.toolDamage = Math.max(0, toolDamage);
         this.itemOutputs = itemOutputs;
@@ -122,6 +159,13 @@ public abstract class CookingApplianceRecipe implements ISimpleRecipe<Container>
         this.duration = duration;
         this.minTemp = minTemp;
         this.attachments = attachments != null ? attachments : List.of();
+    }
+
+    private static ItemStackIngredient toCatalystIngredient(@Nullable Ingredient catalyst) {
+        if (catalyst == null || catalyst.isEmpty()) {
+            return ItemStackIngredient.EMPTY;
+        }
+        return new ItemStackIngredient(catalyst, 1);
     }
 
     public int getEffectiveDuration(CookingApplianceBlockEntity appliance) {
@@ -242,9 +286,9 @@ public abstract class CookingApplianceRecipe implements ISimpleRecipe<Container>
     }
 
     public boolean hasRottenInputs(CookingApplianceBlockEntity appliance) {
-        if (!this.catalyst.isEmpty()) {
+        if (!this.catalyst.ingredient().isEmpty()) {
             ItemStack catalystStack = appliance.getCatalystStack();
-            if (!catalystStack.isEmpty() && this.catalyst.test(catalystStack)) {
+            if (!catalystStack.isEmpty() && this.catalyst.ingredient().test(catalystStack)) {
                 final IFood food = FoodCapability.get(catalystStack);
                 if (food != null && food.isRotten()) {
                     return true;
@@ -269,7 +313,7 @@ public abstract class CookingApplianceRecipe implements ISimpleRecipe<Container>
 
     public boolean matchesInputs(CookingApplianceBlockEntity appliance) {
         // Check catalyst.
-        if (!this.catalyst.isEmpty()) {
+        if (!this.catalyst.ingredient().isEmpty()) {
             ItemStack catalystStack = appliance.getCatalystStack();
             if (catalystStack.isEmpty() || !this.catalyst.test(catalystStack)) {
                 return false;
@@ -333,7 +377,7 @@ public abstract class CookingApplianceRecipe implements ISimpleRecipe<Container>
         }
 
         // Check catalyst.
-        if (!this.catalyst.isEmpty()) {
+        if (!this.catalyst.ingredient().isEmpty()) {
             ItemStack catalystStack = appliance.getCatalystStack();
             if (catalystStack.isEmpty() || !this.catalyst.test(catalystStack)) {
                 return false;
@@ -401,6 +445,7 @@ public abstract class CookingApplianceRecipe implements ISimpleRecipe<Container>
             return true;
         }
 
+        ItemStack catalystStack = !this.catalyst.ingredient().isEmpty() ? appliance.getCatalystStack() : ItemStack.EMPTY;
         List<ItemStack> nonNullInputs = new ArrayList<>();
         List<ItemStack> foodInputs = new ArrayList<>();
         for (int i = 0; i < appliance.getItemInputCount(); i++) {
@@ -423,7 +468,9 @@ public abstract class CookingApplianceRecipe implements ISimpleRecipe<Container>
             for (int outIdx = 0; outIdx < this.itemOutputs.size(); outIdx++) {
                 ItemStackProvider provider = this.itemOutputs.get(outIdx);
                 ItemStack input = ItemStack.EMPTY;
-                if (!foodInputs.isEmpty()) {
+                if (!catalystStack.isEmpty()) {
+                    input = catalystStack;
+                } else if (!foodInputs.isEmpty()) {
                     input = foodInputs.get(Math.min(outIdx, foodInputs.size() - 1));
                 } else if (!nonNullInputs.isEmpty()) {
                     input = nonNullInputs.get(Math.min(outIdx, nonNullInputs.size() - 1));
@@ -579,6 +626,7 @@ public abstract class CookingApplianceRecipe implements ISimpleRecipe<Container>
     }
 
     public void assembleOutputs(CookingApplianceBlockEntity appliance) {
+        ItemStack catalystStack = !this.catalyst.ingredient().isEmpty() ? appliance.getCatalystStack() : ItemStack.EMPTY;
         List<ItemStack> nonNullInputs = new ArrayList<>();
         List<ItemStack> foodInputs = new ArrayList<>();
         for (int i = 0; i < appliance.getItemInputCount(); i++) {
@@ -598,7 +646,9 @@ public abstract class CookingApplianceRecipe implements ISimpleRecipe<Container>
             for (int outIdx = 0; outIdx < this.itemOutputs.size(); outIdx++) {
                 ItemStackProvider provider = this.itemOutputs.get(outIdx);
                 ItemStack input = ItemStack.EMPTY;
-                if (!foodInputs.isEmpty()) {
+                if (!catalystStack.isEmpty()) {
+                    input = catalystStack;
+                } else if (!foodInputs.isEmpty()) {
                     input = foodInputs.get(Math.min(outIdx, foodInputs.size() - 1));
                 } else if (!nonNullInputs.isEmpty()) {
                     input = nonNullInputs.get(Math.min(outIdx, nonNullInputs.size() - 1));
@@ -749,10 +799,22 @@ public abstract class CookingApplianceRecipe implements ISimpleRecipe<Container>
                 fluidIngredients.add(FluidStackIngredient.fromJson(JsonHelpers.getAsJsonObject(json, "fluid_ingredient")));
             }
 
-            Ingredient catalyst = Ingredient.EMPTY;
+            ItemStackIngredient catalyst = ItemStackIngredient.EMPTY;
             if (json.has("catalyst")) {
-                catalyst = Ingredient.fromJson(json.get("catalyst"));
+                JsonElement catalystEl = json.get("catalyst");
+                if (catalystEl.isJsonObject()) {
+                    JsonObject obj = catalystEl.getAsJsonObject();
+                    if (obj.has("ingredient")) {
+                        catalyst = ItemStackIngredient.fromJson(obj);
+                    } else {
+                        int count = Math.max(1, JsonHelpers.getAsInt(obj, "count", 1));
+                        catalyst = new ItemStackIngredient(Ingredient.fromJson(obj), count);
+                    }
+                } else {
+                    catalyst = new ItemStackIngredient(Ingredient.fromJson(catalystEl), 1);
+                }
             }
+            float catalystChance = JsonHelpers.getAsFloat(json, "catalyst_chance", JsonHelpers.getAsFloat(json, "catalyst_consumption_chance", 1.0f));
 
             Ingredient tool = Ingredient.EMPTY;
             if (json.has("tool")) {
@@ -818,6 +880,7 @@ public abstract class CookingApplianceRecipe implements ISimpleRecipe<Container>
                     itemIngredients,
                     fluidIngredients,
                     catalyst,
+                    catalystChance,
                     tool,
                     toolDamage,
                     itemOutputs,
@@ -841,7 +904,8 @@ public abstract class CookingApplianceRecipe implements ISimpleRecipe<Container>
                 fluidIngredients.add(FluidStackIngredient.fromNetwork(buffer));
             }
 
-            Ingredient catalyst = Ingredient.fromNetwork(buffer);
+            ItemStackIngredient catalyst = ItemStackIngredient.fromNetwork(buffer);
+            float catalystChance = buffer.readFloat();
             Ingredient tool = Ingredient.fromNetwork(buffer);
             int toolDamage = buffer.readVarInt();
 
@@ -874,6 +938,7 @@ public abstract class CookingApplianceRecipe implements ISimpleRecipe<Container>
                     itemIngredients,
                     fluidIngredients,
                     catalyst,
+                    catalystChance,
                     tool,
                     toolDamage,
                     itemOutputs,
@@ -896,6 +961,7 @@ public abstract class CookingApplianceRecipe implements ISimpleRecipe<Container>
             }
 
             recipe.catalyst.toNetwork(buffer);
+            buffer.writeFloat(recipe.catalystChance);
             recipe.tool.toNetwork(buffer);
             buffer.writeVarInt(recipe.toolDamage);
 
