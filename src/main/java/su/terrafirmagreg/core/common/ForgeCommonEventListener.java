@@ -322,51 +322,56 @@ public final class ForgeCommonEventListener {
 
     private static void remapBlocks(MissingMappingsEvent.Mapping<Block> mapping) {
 
-        if (mapping.getKey().equals(GTCEu.id("heat_exchanger")))
-            mapping.remap(TFGMultiMachines.HEAT_EXCHANGER.getBlock());
-        //if (mapping.getKey().equals(GTCEu.id("ostrum_linear_accelerator")))
-        //    mapping.remap(TFGMultiMachines.OSTRUM_LINEAR_ACCELERATOR.getBlock());
-        if (mapping.getKey().equals(GTCEu.id("steam_bloomery")))
-            mapping.remap(TFGMultiMachines.STEAM_BLOOMERY.getBlock());
-        if (mapping.getKey().equals(GTCEu.id("bronze_large_boiler")))
-            mapping.remap(TFGMultiMachines.LARGE_BOILER_BRONZE.getBlock());
-        if (mapping.getKey().equals(GTCEu.id("steel_large_boiler")))
-            mapping.remap(TFGMultiMachines.LARGE_BOILER_BRONZE.getBlock());
-        if (mapping.getKey().equals(TFGCore.id("large_steel_boiler")))
-            mapping.remap(TFGMultiMachines.LARGE_BOILER_BRONZE.getBlock());
-
+        if (mapping.getKey().equals(GTCEu.id("coal_liquefaction_tower")))
+            mapping.remap(TFGMultiMachines.LIQUEFACTION_TOWER.getBlock());
+        if (mapping.getKey().equals(GTCEu.id("ostrum_harvester")))
+            mapping.remap(TFGMultiMachines.OSTRUM_HARVESTER.getBlock());
+        if (mapping.getKey().equals(GTCEu.id("moon_dust_harvester")))
+            mapping.remap(TFGMultiMachines.MOON_DUST_HARVESTER.getBlock());
+        if (mapping.getKey().equals(GTCEu.id("nuclear_fuel_factory")))
+            mapping.remap(TFGMultiMachines.NUCLEAR_FUEL_FACTORY.getBlock());
+        if (mapping.getKey().equals(GTCEu.id("large_solar_panel")))
+            mapping.remap(TFGMultiMachines.LARGE_SOLAR_ARRAY_1.getBlock());
+        if (mapping.getKey().equals(GTCEu.id("large_solar_panel_tier2")))
+            mapping.remap(TFGMultiMachines.LARGE_SOLAR_ARRAY_2.getBlock());
+        if (mapping.getKey().equals(GTCEu.id("large_solar_panel_tier3")))
+            mapping.remap(TFGMultiMachines.LARGE_SOLAR_ARRAY_3.getBlock());
     }
 
     private static void remapItems(MissingMappingsEvent.Mapping<Item> mapping) {
 
-        if (mapping.getKey().equals(GTCEu.id("heat_exchanger")))
-            mapping.remap(TFGMultiMachines.HEAT_EXCHANGER.getItem());
-        //if (mapping.getKey().equals(GTCEu.id("ostrum_linear_accelerator")))
-        //    mapping.remap(TFGMultiMachines.OSTRUM_LINEAR_ACCELERATOR.getItem());
-        if (mapping.getKey().equals(GTCEu.id("steam_bloomery")))
-            mapping.remap(TFGMultiMachines.STEAM_BLOOMERY.getItem());
-        if (mapping.getKey().equals(GTCEu.id("bronze_large_boiler")))
-            mapping.remap(TFGMultiMachines.LARGE_BOILER_BRONZE.getItem());
-        if (mapping.getKey().equals(GTCEu.id("steel_large_boiler")))
-            mapping.remap(TFGMultiMachines.LARGE_BOILER_BRONZE.getItem());
-        if (mapping.getKey().equals(TFGCore.id("large_steel_boiler")))
-            mapping.remap(TFGMultiMachines.LARGE_BOILER_BRONZE.getItem());
+        if (mapping.getKey().equals(GTCEu.id("coal_liquefaction_tower")))
+            mapping.remap(TFGMultiMachines.LIQUEFACTION_TOWER.getItem());
+        if (mapping.getKey().equals(GTCEu.id("ostrum_harvester")))
+            mapping.remap(TFGMultiMachines.OSTRUM_HARVESTER.getItem());
+        if (mapping.getKey().equals(GTCEu.id("moon_dust_harvester")))
+            mapping.remap(TFGMultiMachines.MOON_DUST_HARVESTER.getItem());
+        if (mapping.getKey().equals(GTCEu.id("nuclear_fuel_factory")))
+            mapping.remap(TFGMultiMachines.NUCLEAR_FUEL_FACTORY.getItem());
+        if (mapping.getKey().equals(GTCEu.id("large_solar_panel")))
+            mapping.remap(TFGMultiMachines.LARGE_SOLAR_ARRAY_1.getItem());
+        if (mapping.getKey().equals(GTCEu.id("large_solar_panel_tier2")))
+            mapping.remap(TFGMultiMachines.LARGE_SOLAR_ARRAY_2.getItem());
+        if (mapping.getKey().equals(GTCEu.id("large_solar_panel_tier3")))
+            mapping.remap(TFGMultiMachines.LARGE_SOLAR_ARRAY_3.getItem());
     }
 
     private static void remapBlockEntities(MissingMappingsEvent.Mapping<BlockEntityType<?>> mapping) {
 
-        if (mapping.getKey().equals(GTCEu.id("heat_exchanger")))
-            mapping.remap(TFGMultiMachines.HEAT_EXCHANGER.getBlockEntityType());
-        //if (mapping.getKey().equals(GTCEu.id("ostrum_linear_accelerator")))
-        //    mapping.remap(TFGMultiMachines.OSTRUM_LINEAR_ACCELERATOR.getBlockEntityType());
-        if (mapping.getKey().equals(GTCEu.id("steam_bloomery")))
-            mapping.remap(TFGMultiMachines.STEAM_BLOOMERY.getBlockEntityType());
-        if (mapping.getKey().equals(GTCEu.id("bronze_large_boiler")))
-            mapping.remap(TFGMultiMachines.LARGE_BOILER_BRONZE.getBlockEntityType());
-        if (mapping.getKey().equals(GTCEu.id("steel_large_boiler")))
-            mapping.remap(TFGMultiMachines.LARGE_BOILER_BRONZE.getBlockEntityType());
-        if (mapping.getKey().equals(TFGCore.id("large_steel_boiler")))
-            mapping.remap(TFGMultiMachines.LARGE_BOILER_BRONZE.getBlockEntityType());
+        if (mapping.getKey().equals(GTCEu.id("coal_liquefaction_tower")))
+            mapping.remap(TFGMultiMachines.LIQUEFACTION_TOWER.getBlockEntityType());
+        if (mapping.getKey().equals(GTCEu.id("ostrum_harvester")))
+            mapping.remap(TFGMultiMachines.OSTRUM_HARVESTER.getBlockEntityType());
+        if (mapping.getKey().equals(GTCEu.id("moon_dust_harvester")))
+            mapping.remap(TFGMultiMachines.MOON_DUST_HARVESTER.getBlockEntityType());
+        if (mapping.getKey().equals(GTCEu.id("nuclear_fuel_factory")))
+            mapping.remap(TFGMultiMachines.NUCLEAR_FUEL_FACTORY.getBlockEntityType());
+        if (mapping.getKey().equals(GTCEu.id("large_solar_panel")))
+            mapping.remap(TFGMultiMachines.LARGE_SOLAR_ARRAY_1.getBlockEntityType());
+        if (mapping.getKey().equals(GTCEu.id("large_solar_panel_tier2")))
+            mapping.remap(TFGMultiMachines.LARGE_SOLAR_ARRAY_2.getBlockEntityType());
+        if (mapping.getKey().equals(GTCEu.id("large_solar_panel_tier3")))
+            mapping.remap(TFGMultiMachines.LARGE_SOLAR_ARRAY_3.getBlockEntityType());
     }
 
     private static void remapBiomes(MissingMappingsEvent.Mapping<Biome> mapping) {
