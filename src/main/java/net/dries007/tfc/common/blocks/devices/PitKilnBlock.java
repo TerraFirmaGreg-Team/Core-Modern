@@ -13,7 +13,9 @@ import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -115,11 +117,18 @@ public class PitKilnBlock extends DeviceBlock
     @SuppressWarnings("deprecation")
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit)
     {
+        ItemStack held = player.getItemInHand(hand);
+        TagKey<Item> igniters = ItemTags.create(ResourceLocation.fromNamespaceAndPath("forge", "tools/igniter"));
+
+        if (!level.isClientSide() && !held.isEmpty() && held.is(igniters))
+        {
+            return InteractionResult.PASS;
+        }
+
         if (!level.isClientSide() && hand == InteractionHand.MAIN_HAND)
         {
             if (level.getBlockEntity(pos) instanceof PitKilnBlockEntity kiln)
             {
-                ItemStack held = player.getItemInHand(hand);
                 Item item = held.getItem();
                 int stage = state.getValue(STAGE);
                 if (stage < STRAW_END && Helpers.isItem(item, TFCTags.Items.PIT_KILN_STRAW))
