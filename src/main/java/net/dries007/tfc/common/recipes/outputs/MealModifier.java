@@ -21,8 +21,13 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.common.capabilities.heat.HeatCapability;
@@ -133,9 +138,11 @@ public record MealModifier(FoodData baseFood, List<MealPortion> portions) implem
 
         tooltip.add(Component.translatable("tfg.tooltip.isp.meal.header"));
         tooltip.add(Component.literal("  ").append(Component.translatable("tfg.tooltip.isp.meal.food")));
-        tooltip.add(formatField("    ", "tfg.tooltip.isp.meal.hunger", Integer.toString(baseFood.hunger())));
-        tooltip.add(formatField("    ", "tfg.tooltip.isp.meal.water", formatFloat(baseFood.water())));
-        tooltip.add(formatField("    ", "tfg.tooltip.isp.meal.saturation", formatFloat(baseFood.saturation())));
+        tooltip.add(formatField("    ", "tfg.tooltip.isp.meal.hunger", Integer.toString(baseFood.hunger()))
+                .append(Component.literal( " (" + (baseFood.hunger() * 5) + "%)").withStyle(ChatFormatting.GRAY)));
+        tooltip.add(formatField("    ", "tfg.tooltip.isp.meal.water", formatFloat(baseFood.water()) + "%"));
+        tooltip.add(formatField("    ", "tfg.tooltip.isp.meal.saturation", formatFloat(baseFood.saturation()))
+                .append(Component.literal( " (" + (baseFood.saturation() * 5) + "%)").withStyle(ChatFormatting.GRAY)));
         tooltip.add(formatField("    ", "tfg.tooltip.isp.meal.decay_modifier", deltaText));
         for (Nutrient nutrient : Nutrient.VALUES)
         {
@@ -154,7 +161,7 @@ public record MealModifier(FoodData baseFood, List<MealPortion> portions) implem
                 MealPortion portion = portions.get(index);
                 tooltip.add(Component.literal("    [" + index + "]:"));
                 Component ingredientValue = portion.ingredient() != null
-                    ? Component.literal(formatIngredient(portion.ingredient()))
+                    ? formatIngredient(portion.ingredient())
                     : Component.translatable("tfg.tooltip.isp.meal.ingredient_any");
                 tooltip.add(formatField("      ", "tfg.tooltip.isp.meal.ingredient", ingredientValue));
                 tooltip.add(formatField("      ", "tfg.tooltip.isp.meal.nutrient_modifier", formatFloat(portion.nutrientModifier())));
@@ -164,12 +171,12 @@ public record MealModifier(FoodData baseFood, List<MealPortion> portions) implem
         }
     }
 
-    private static Component formatField(String indent, String key, String value)
+    private static MutableComponent formatField(String indent, String key, String value)
     {
         return formatField(indent, key, Component.literal(value).withStyle(ChatFormatting.WHITE));
     }
 
-    private static Component formatField(String indent, String key, Component value)
+    private static MutableComponent formatField(String indent, String key, Component value)
     {
         return Component.literal(indent)
             .append(Component.translatable(key).withStyle(ChatFormatting.GRAY))
@@ -186,22 +193,46 @@ public record MealModifier(FoodData baseFood, List<MealPortion> portions) implem
         return Float.toString(value);
     }
 
-    private static String formatIngredient(Ingredient ingredient)
+    private static Component formatIngredient(Ingredient ingredient)
     {
         JsonElement json = ingredient.toJson();
+        if (json.isJsonArray())
+        {
+            List<Component> entries = new ArrayList<>();
+            for (JsonElement element : json.getAsJsonArray())
+            {
+                entries.add(formatJsonElement(element));
+            }
+            return ComponentUtils.formatList(entries, Component.literal(", "));
+        }
+        return formatJsonElement(json);
+    }
+
+    private static Component formatJsonElement(JsonElement json)
+    {
         if (json.isJsonObject())
         {
             JsonObject obj = json.getAsJsonObject();
             if (obj.has("tag"))
             {
-                return "#" + obj.get("tag").getAsString();
+                return Component.literal("#" + obj.get("tag").getAsString());
             }
             if (obj.has("item"))
             {
-                return obj.get("item").getAsString();
+                String itemId = obj.get("item").getAsString();
+                ResourceLocation id = ResourceLocation.tryParse(itemId);
+                if (id != null)
+                {
+                    Item item = ForgeRegistries.ITEMS.getValue(id);
+                    if (item != null)
+                    {
+                        return item.getDescription();
+                    }
+                }
+                return Component.literal(itemId);
             }
         }
-        return json.toString();
+        return Component.literal(json.toString());
     }
 
     @Override
