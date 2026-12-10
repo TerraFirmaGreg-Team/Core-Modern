@@ -76,7 +76,7 @@ public final class MicrobeRecipeInfo {
         widget.textComponents.child(Text.of(line).asWidget().tooltipBuilder(tooltip -> {
             for (MicrobeTraits.Trait trait : traits) {
                 tooltip.addLine(trait.displayName()
-                        .append(Component.literal(": ").withStyle(ChatFormatting.GRAY))
+                        .append(Component.literal(": ").withStyle(ChatFormatting.DARK_GRAY))
                         .append(trait.description()));
             }
         }));

@@ -92,7 +92,8 @@ public abstract class AbstractRangeCondition<T extends AbstractRangeCondition<T>
             return label.copy().append(Component.literal(" < " + formatValue(max)));
         if (max == null)
             return label.copy().append(Component.literal(" > " + formatValue(min)));
-        return label.copy().append(Component.literal(": " + formatValue(min) + " - " + formatValue(max)));
+        return label.copy().append(Component.literal(": "))
+                .append(Component.translatable("tfg.tooltip.recipe_condition.range", formatValue(min), formatValue(max)));
     }
 
     @Override

@@ -28,7 +28,7 @@ public final class TFGRecipeCategories {
     }
 
     static {
-        MICROBE_REGENERATION = register("tfg_microbe_regeneration", TFGTRecipeTypes.GROWTH_CHAMBER_RECIPES)
+        MICROBE_REGENERATION = register("tfg_microbe_regeneration", TFGTRecipeTypes.BIOREACTOR_RECIPES)
                 .setIcon(new CategoryIcon(TFGCore.id("textures/gui/icons/category/microbe_regeneration.png")));
         MICROBIAL_BIOREACTOR = register("tfg_microbial_bioreactor", TFGTRecipeTypes.BIOREACTOR_RECIPES)
                 .setIcon(new CategoryIcon(TFGCore.id("textures/gui/icons/category/microbial_bioreactor.png")));

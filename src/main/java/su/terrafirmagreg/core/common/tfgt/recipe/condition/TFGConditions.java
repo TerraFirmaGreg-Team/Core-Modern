@@ -4,6 +4,11 @@ import java.util.Arrays;
 
 import com.gregtechceu.gtceu.api.recipe.RecipeCondition;
 
+import su.terrafirmagreg.core.common.tfgt.recipe.condition.environment.AtmosphereCondition;
+import su.terrafirmagreg.core.common.tfgt.recipe.condition.environment.GravityCondition;
+import su.terrafirmagreg.core.common.tfgt.recipe.condition.environment.PressureCondition;
+import su.terrafirmagreg.core.common.tfgt.recipe.condition.environment.TemperatureCondition;
+
 /**
  * Exposed core condition to KubeJS as "TFGConditions".
  * Usage: {@code recipe.addCondition(TFGConditions.oxygenated(false))}
@@ -19,14 +24,60 @@ public final class TFGConditions {
 
     //
 
-    public static RecipeCondition<?> oxygenated(boolean isOxygenated) {
-        return new OxygenatedCondition(false, isOxygenated);
+    public static RecipeCondition<?> atmosphere(String atmosphere) {
+        return AtmosphereCondition.of(atmosphere);
+    }
+
+    //
+
+    public static RecipeCondition<?> temperatureRange(float min, float max) {
+        return new TemperatureCondition(Math.min(min, max), Math.max(min, max));
+    }
+
+    public static RecipeCondition<?> temperatureGreaterThan(float value) {
+        return new TemperatureCondition(value, null);
+    }
+
+    public static RecipeCondition<?> temperatureLessThan(float value) {
+        return new TemperatureCondition(null, value);
+    }
+
+    //
+
+    public static RecipeCondition<?> pressureRange(float min, float max) {
+        return new PressureCondition(Math.min(min, max), Math.max(min, max));
+    }
+
+    public static RecipeCondition<?> pressureGreaterThan(float value) {
+        return new PressureCondition(value, null);
+    }
+
+    public static RecipeCondition<?> pressureLessThan(float value) {
+        return new PressureCondition(null, value);
+    }
+
+    //
+
+    public static RecipeCondition<?> gravityRange(float start, float end) {
+        return new GravityCondition(Math.min(start, end), Math.max(start, end));
+    }
+
+    public static RecipeCondition<?> gravityGreaterThan(float value) {
+        return new GravityCondition(value, null);
+    }
+
+    public static RecipeCondition<?> gravityLessThan(float value) {
+        return new GravityCondition(null, value);
     }
 
     //
 
     public static RecipeCondition<?> skyAccess() {
         return new SkyAccessCondition(false);
+    }
+
+    public static RecipeCondition<?> lightLevel(int minLight) {
+        return new LightLevelCondition(false, minLight);
     }
 
     //
@@ -79,32 +130,12 @@ public final class TFGConditions {
 
     //
 
-    public static RecipeCondition<?> gravityRange(float start, float end) {
-        return GravityCondition.ofRange(false, start, end);
-    }
-
-    public static RecipeCondition<?> gravityGreaterThan(float value) {
-        return GravityCondition.greaterThan(value);
-    }
-
-    public static RecipeCondition<?> gravityLessThan(float value) {
-        return GravityCondition.lessThan(value);
-    }
-
-    //
-
     public static RecipeCondition<?> animalPresent(String animalType) {
         return new AnimalPresentCondition(false, animalType, null);
     }
 
     public static RecipeCondition<?> animalPresentEntity(String entityTypeId) {
         return AnimalPresentCondition.ofEntityType(entityTypeId);
-    }
-
-    //
-
-    public static RecipeCondition<?> lightLevel(int minLight) {
-        return new LightLevelCondition(false, minLight);
     }
 
     // Inversion

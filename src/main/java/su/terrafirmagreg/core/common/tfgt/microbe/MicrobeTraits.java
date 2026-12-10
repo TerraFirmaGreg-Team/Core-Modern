@@ -136,120 +136,154 @@ public record MicrobeTraits(
             return translationKey() + ".desc";
         }
 
-        default ChatFormatting color() {
-            return ChatFormatting.GRAY;
+        default int color() {
+            return 0x8C8C8C;
         }
 
         default MutableComponent displayName() {
-            return Component.translatable(translationKey()).withStyle(color());
+            return Component.translatable(translationKey()).withStyle(style -> style.withColor(color()));
         }
 
         default MutableComponent description() {
-            return Component.translatable(descriptionKey()).withStyle(ChatFormatting.DARK_GRAY);
+            return Component.translatable(descriptionKey()).withStyle(ChatFormatting.GRAY);
         }
     }
 
     public enum Temperature implements Trait {
 
-        PSYCHROPHILE(ChatFormatting.AQUA),
-        MESOPHILE(ChatFormatting.GREEN),
-        THERMOPHILE(ChatFormatting.GOLD),
-        HYPERTHERMOPHILE(ChatFormatting.RED);
+        PSYCHROPHILE(0x4FA8D9),
+        MESOPHILE(0x5BAE5F),
+        THERMOPHILE(0xE0913A),
+        HYPERTHERMOPHILE(0xD9473A);
 
-        private final ChatFormatting color;
+        private final int color;
 
-        Temperature(ChatFormatting color) {
+        Temperature(int color) {
             this.color = color;
         }
 
         @Override
-        public ChatFormatting color() {
+        public int color() {
             return color;
         }
     }
 
     public enum Ph implements Trait {
 
-        ACIDOPHILE(ChatFormatting.RED),
-        NEUTROPHILE(ChatFormatting.GREEN),
-        ALKALIPHILE(ChatFormatting.BLUE);
+        ACIDOPHILE(0xD9534A),
+        NEUTROPHILE(0x7AAE3F),
+        ALKALIPHILE(0x5B7BD9);
 
-        private final ChatFormatting color;
+        private final int color;
 
-        Ph(ChatFormatting color) {
+        Ph(int color) {
             this.color = color;
         }
 
         @Override
-        public ChatFormatting color() {
+        public int color() {
             return color;
         }
     }
 
     public enum Oxygen implements Trait {
 
-        OBLIGATE_AEROBE(ChatFormatting.YELLOW),
-        FACULTATIVE(ChatFormatting.GREEN),
-        MICROAEROPHILE(ChatFormatting.DARK_AQUA),
-        OBLIGATE_ANAEROBE(ChatFormatting.DARK_PURPLE);
+        OBLIGATE_AEROBE(0x4AA8D9),
+        FACULTATIVE(0x3FA68C),
+        MICROAEROPHILE(0x7A88D0),
+        OBLIGATE_ANAEROBE(0xA35BC4);
 
-        private final ChatFormatting color;
+        private final int color;
 
-        Oxygen(ChatFormatting color) {
+        Oxygen(int color) {
             this.color = color;
         }
 
         @Override
-        public ChatFormatting color() {
+        public int color() {
             return color;
         }
     }
 
     /** Cell size modifies the consume chance of regeneration, look up KubeJS @tfg/microbes/data.microbes.js. */
     public enum CellSize implements Trait {
-        SMALL,
-        MEDIUM,
-        LARGE
-    }
 
-    /** Growth Form modifies the regeneration recipe, look up KubeJS @tfg/microbes/data.microbes.js. */
+        SMALL(0x8FA3B8),
+        MEDIUM(0x7389A3),
+        LARGE(0x5C718C);
 
-    public enum GrowthForm implements Trait {
+        private final int color;
 
-        FREE_LIVING,
-        COLONIAL,
-        BIOFILM,
-        FILAMENTOUS;
-    }
-
-    public enum Motility implements Trait {
-        FLAGELLA,
-        PILI,
-        NONE
-    }
-
-    /** Antimicrobial and toxic metals a microbe can resist. Will be used to gate some recipes to some specific microbes.
-     * For now, it's mostly a placeholder though the idea is there.
-     */
-
-    public enum Resistance implements Trait {
-
-        STREPTOMYCIN(ChatFormatting.DARK_PURPLE),
-        PENICILLIN(ChatFormatting.LIGHT_PURPLE),
-        TETRACYCLINE(ChatFormatting.DARK_GREEN),
-        COPPER(ChatFormatting.GOLD),
-        ARSENIC(ChatFormatting.DARK_GRAY),
-        MERCURY(ChatFormatting.GRAY),
-        SILVER(ChatFormatting.YELLOW);
-
-        private final ChatFormatting color;
-
-        Resistance(ChatFormatting color) {
+        CellSize(int color) {
             this.color = color;
         }
 
         @Override
-        public ChatFormatting color() {
+        public int color() {
+            return color;
+        }
+    }
+
+    /** Growth Form modifies the regeneration recipe, look up KubeJS @tfg/microbes/data.microbes.js. */
+    public enum GrowthForm implements Trait {
+
+        FREE_LIVING(0x45AFA3),
+        COLONIAL(0xC9963A),
+        BIOFILM(0x86A33F),
+        FILAMENTOUS(0xBF6FAE);
+
+        private final int color;
+
+        GrowthForm(int color) {
+            this.color = color;
+        }
+
+        @Override
+        public int color() {
+            return color;
+        }
+    }
+
+    public enum Motility implements Trait {
+
+        FLAGELLA(0x4F96D9),
+        PILI(0xCC8445),
+        NONE(0x8C8C8C);
+
+        private final int color;
+
+        Motility(int color) {
+            this.color = color;
+        }
+
+        @Override
+        public int color() {
+            return color;
+        }
+    }
+
+    /**
+     * Antimicrobial and toxic metals a microbe can resist. Will be used to gate some recipes to some specific microbes.
+     * For now, it's mostly a placeholder though the idea is there.
+     */
+    public enum Resistance implements Trait {
+
+        STREPTOMYCIN(0x9F63C9),
+        PENICILLIN(0xCC5F9E),
+        TETRACYCLINE(0xC4A23A),
+        COPPER(0xC9733F),
+        ARSENIC(0x7F8C66),
+        MERCURY(0x6B97A3),
+        SILVER(0x8796AB);
+
+        private final int color;
+
+        Resistance(int color) {
+            this.color = color;
+        }
+
+        @Override
+        public int color() {
             return color;
         }
 
