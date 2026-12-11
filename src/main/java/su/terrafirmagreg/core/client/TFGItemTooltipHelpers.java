@@ -17,9 +17,14 @@ import net.dries007.tfc.common.blocks.devices.QuernBlock;
 import net.dries007.tfc.common.blocks.plant.fruit.FruitTreeSaplingBlock;
 import net.dries007.tfc.common.blocks.wood.TFCSaplingBlock;
 import net.dries007.tfc.common.capabilities.VesselLike;
+import net.dries007.tfc.common.capabilities.food.*;
 import net.dries007.tfc.common.recipes.HeatingRecipe;
 import net.dries007.tfc.common.recipes.inventory.ItemStackInventory;
+import net.dries007.tfc.common.recipes.outputs.ItemStackModifier;
+import net.dries007.tfc.config.TFCConfig;
 import net.dries007.tfc.util.Drinkable;
+import net.dries007.tfc.util.Helpers;
+import net.dries007.tfc.util.calendar.Calendars;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.registries.Registries;
@@ -39,6 +44,7 @@ import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
 
 import su.terrafirmagreg.core.TFGCore;
@@ -55,6 +61,8 @@ import su.terrafirmagreg.core.common.event.NormalOreProspectorEventHelper;
 import su.terrafirmagreg.core.common.event.OreProspectorEvent;
 import su.terrafirmagreg.core.common.event.WeakOreProspectorEventHelper;
 import su.terrafirmagreg.core.common.tfgt.machine.multiblock.part.RotorVentPartMachine;
+import su.terrafirmagreg.core.compat.emi.IItemStackModifierEmiHolder;
+import su.terrafirmagreg.core.compat.emi.TFGEmiPlugin;
 import su.terrafirmagreg.core.config.TFGConfig;
 
 @SuppressWarnings("NoTranslation")
@@ -175,6 +183,16 @@ public class TFGItemTooltipHelpers {
         if (block instanceof FireBoxTopOvenBlock) {
             tooltip.add(shiftHintTooltip(Component.translatable("tfg.tooltip.fire_box_top_oven.flavor_text")));
         }
+
+        // Baking Dish
+        if (block instanceof BakingDishBlock) {
+            tooltip.add(shiftHintTooltip(Component.translatable("tfg.tooltip.baking_dish.flavor_text")));
+        }
+
+        // Ceramic Pot
+        if (block instanceof CeramicPotBlock) {
+            tooltip.add(shiftHintTooltip(Component.translatable("tfg.tooltip.ceramic_pot.flavor_text")));
+        }
     }
 
     @SuppressWarnings({ "deprecation", "ConstantConditions" })
@@ -241,6 +259,49 @@ public class TFGItemTooltipHelpers {
                     if (totalVolume > 3024) {
                         text.add(1, Component.translatable("tfg.tooltip.vessel_warning"));
                     }
+                }
+            }
+
+            boolean isStackInEMI = false;
+            if (ModList.get().isLoaded("emi")) {
+                isStackInEMI = TFGEmiPlugin.isHoveringEmi(stack);
+            }
+            // Apply tooltips only to stacks in EMI.
+            if (isStackInEMI) {
+
+                // Dynamic Meal Tooltip
+                IFood food = FoodCapability.get(stack);
+                if (food instanceof FoodHandler.Dynamic) {
+                    event.getToolTip().add(Component.translatable("tfg.tooltip.isp.dynamic_meal"));
+                }
+
+                // Expiration Tooltip
+                FoodDefinition foodDefinition = FoodCapability.getDefinition(stack);
+                float baseDecay = foodDefinition != null
+                        ? foodDefinition.getData().decayModifier()
+                        : (food != null ? food.getData().decayModifier() : 0.0f);
+
+                if (baseDecay > 0.0f) {
+                    float effectiveDecay = baseDecay * Helpers.getValueOrDefault(TFCConfig.SERVER.foodDecayModifier).floatValue();
+                    if (food != null) {
+                        for (FoodTrait trait : food.getTraits()) {
+                            effectiveDecay *= trait.getDecayModifier();
+                        }
+                    }
+
+                    if (effectiveDecay > 0.0f) {
+                        long freshnessTicks = (long) ((1.0f / effectiveDecay) * FoodHandler.DEFAULT_DECAY_TICKS);
+                        Component deltaText = Calendars.CLIENT.getTimeDelta(freshnessTicks);
+                        event.getToolTip().add(Component.translatable("tfg.tooltip.isp.freshness", deltaText).withStyle(ChatFormatting.WHITE));
+                    }
+                }
+            }
+
+            // EMI Item Stack Modifier Info
+            List<ItemStackModifier> modifiers = IItemStackModifierEmiHolder.EMI_STACK_MODIFIERS.get(stack);
+            if (modifiers != null) {
+                for (ItemStackModifier modifier : modifiers) {
+                    modifier.addTooltipInfo(text);
                 }
             }
         }

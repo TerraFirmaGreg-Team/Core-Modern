@@ -27,6 +27,7 @@ import electrolyte.greate.content.kinetics.base.TieredSingleAxisRotatingVisual;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 
 import su.terrafirmagreg.core.TFGCore;
+import su.terrafirmagreg.core.client.renderer.BakingDishBlockEntityRenderer;
 import su.terrafirmagreg.core.client.renderer.CookingApplianceBlockEntityRenderer;
 import su.terrafirmagreg.core.client.renderer.FireBoxTopOvenBlockEntityRenderer;
 import su.terrafirmagreg.core.client.renderer.TitaniumFlywheelInstance;
@@ -148,6 +149,12 @@ public class TFGBlockEntities {
     //Unsure why i cannot make this be a CanoeComponentBlockEntity but whatever
     public static final BlockEntityEntry<BlockEntity> CANOE_COMPONENT_BLOCK_ENTITY;
 
+    public static final BlockEntityEntry<CeramicPotBlockEntity> CERAMIC_POT = TFGCore.REGISTRATE
+            .blockEntity("ceramic_pot", CeramicPotBlockEntity::new)
+            .validBlock(TFGBlocks.CERAMIC_POT)
+            .renderer(() -> CookingApplianceBlockEntityRenderer.CeramicPot::new)
+            .register();
+
     public static final BlockEntityEntry<CopperPotBlockEntity> COPPER_POT = TFGCore.REGISTRATE
             .blockEntity("copper_pot", CopperPotBlockEntity::new)
             .validBlock(TFGBlocks.COPPER_POT)
@@ -180,6 +187,14 @@ public class TFGBlockEntities {
             .blockEntity("fire_box_top_oven", FireBoxTopOvenBlockEntity::new)
             .validBlock(TFGBlocks.FIRE_BOX_TOP_OVEN)
             .renderer(() -> FireBoxTopOvenBlockEntityRenderer::new)
+            .register();
+
+    @SuppressWarnings("unchecked")
+    public static final BlockEntityEntry<BakingDishBlockEntity> BAKING_DISH = TFGCore.REGISTRATE
+            .<BakingDishBlockEntity>blockEntity("baking_dish", BakingDishBlockEntity::new)
+            .validBlocks((NonNullSupplier<? extends Block>[]) TFGBlocks.BAKING_DISHES.values().toArray(NonNullSupplier[]::new))
+            .validBlock(TFGBlocks.BAKING_DISH_CERAMIC)
+            .renderer(() -> BakingDishBlockEntityRenderer::new)
             .register();
 
     private static final Map<Supplier<?>, Set<Supplier<? extends Block>>> beModification = new Object2ObjectOpenHashMap<>();

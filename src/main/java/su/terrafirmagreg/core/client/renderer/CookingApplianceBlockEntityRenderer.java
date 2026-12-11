@@ -6,6 +6,7 @@ import java.util.WeakHashMap;
 import org.jetbrains.annotations.NotNull;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.simibubi.create.content.kinetics.mixer.MechanicalMixerBlockEntity;
 
@@ -14,8 +15,10 @@ import net.dries007.tfc.client.RenderHelpers;
 import net.dries007.tfc.common.capabilities.Capabilities;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
@@ -26,8 +29,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraftforge.client.model.data.ModelData;
 import net.minecraftforge.fluids.FluidStack;
 
+import su.terrafirmagreg.core.common.block.appliances.CeramicPotBlock;
+import su.terrafirmagreg.core.common.blockentity.appliances.CeramicPotBlockEntity;
 import su.terrafirmagreg.core.common.blockentity.appliances.CookingApplianceBlockEntity;
 import su.terrafirmagreg.core.common.blockentity.appliances.CopperPotBlockEntity;
 import su.terrafirmagreg.core.common.blockentity.appliances.MixingBowlBlockEntity;
@@ -56,6 +62,49 @@ public class CookingApplianceBlockEntityRenderer<T extends CookingApplianceBlock
     public static class CopperPot extends CookingApplianceBlockEntityRenderer<CopperPotBlockEntity> {
         public CopperPot(BlockEntityRendererProvider.Context context) {
             super(context);
+        }
+    }
+
+    public static class CeramicPot extends CookingApplianceBlockEntityRenderer<CeramicPotBlockEntity> {
+        public CeramicPot(BlockEntityRendererProvider.Context context) {
+            super(context);
+        }
+
+        @Override
+        public void render(@NotNull CeramicPotBlockEntity appliance, float partialTicks, @NotNull PoseStack poseStack, @NotNull MultiBufferSource buffer, int combinedLight, int combinedOverlay) {
+            super.render(appliance, partialTicks, poseStack, buffer, combinedLight, combinedOverlay);
+            if (appliance.isFirepit() && appliance.getLevel() != null) {
+                renderFirepitLogs(appliance, poseStack, buffer, combinedLight, combinedOverlay);
+            }
+        }
+
+        private void renderFirepitLogs(CeramicPotBlockEntity firepit, PoseStack poseStack, MultiBufferSource bufferSource, int combinedLight, int combinedOverlay) {
+            Level level = firepit.getLevel();
+            if (level == null) {
+                return;
+            }
+            final var inv = firepit.getFuelInventory();
+            final Minecraft mc = Minecraft.getInstance();
+            final RandomSource random = RandomSource.create();
+            Direction facing = firepit.getBlockState().getValue(CeramicPotBlock.FACING);
+            float rotY = facing.toYRot();
+
+            for (int i = 0; i < 4; i++) {
+                final ItemStack stack = inv.getStackInSlot(i);
+                if (!stack.isEmpty()) {
+                    poseStack.pushPose();
+                    if (rotY != 0) {
+                        poseStack.translate(0.5f, 0.5f, 0.5f);
+                        poseStack.mulPose(Axis.YP.rotationDegrees(-rotY));
+                        poseStack.translate(-0.5f, -0.5f, -0.5f);
+                    }
+                    final BakedModel baked = mc.getModelManager().getModel(firepit.getBurnStage(i).getModel(i));
+                    final VertexConsumer vertexBuffer = bufferSource.getBuffer(RenderType.solid());
+                    mc.getBlockRenderer().getModelRenderer().tesselateWithAO(level, baked, firepit.getBlockState(), firepit.getBlockPos(), poseStack, vertexBuffer, true, random,
+                            combinedLight, combinedOverlay, ModelData.EMPTY, RenderType.solid());
+                    poseStack.popPose();
+                }
+            }
         }
     }
 
@@ -115,14 +164,26 @@ public class CookingApplianceBlockEntityRenderer<T extends CookingApplianceBlock
 
                 float spacing = 1 / 16F;
 
-                float minX = appliance instanceof MixingBowlBlockEntity ? 3 / 16F : 2 / 16F;
+                float minX = 3 / 16F;
                 float maxX = 13 / 16F;
 
                 float minZ = 3 / 16F;
                 float maxZ = 13 / 16F;
 
                 float minY = (2 / 16F) + (i * spacing);
-                float maxY = (appliance instanceof MixingBowlBlockEntity ? 6 / 16F : 14 / 16F) + (i * spacing);
+                float maxY = (14 / 16F) + (i * spacing);
+                if (appliance instanceof MixingBowlBlockEntity) {
+                    maxY = (7 / 16F) + (i * spacing);
+                }
+                if (appliance instanceof CeramicPotBlockEntity cpbe) {
+                    Boolean isFirepit = cpbe.getBlockState().getOptionalValue(CeramicPotBlock.FIREPIT).orElse(false);
+                    minY = (isFirepit ? 8 / 16F : 1 / 16F) + (i * spacing);
+                    maxY = (isFirepit ? 11 / 16F : 4 / 16F) + (i * spacing);
+                    minX = 4 / 16F;
+                    maxX = 12 / 16F;
+                    minZ = 4 / 16F;
+                    maxZ = 12 / 16F;
+                }
                 float fluidY = Mth.map(fluidLevel, 0, fluidToRenderCapacity, minY, maxY);
 
                 RenderHelpers.renderFluidFace(poseStack, fluidToRender, buffer, minX, minZ, maxX, maxZ, fluidY, combinedOverlay, combinedLight);
@@ -260,7 +321,7 @@ public class CookingApplianceBlockEntityRenderer<T extends CookingApplianceBlock
 
             // Copper Pot Translations
             float potTranX = 0.6F;
-            float potTranY = toolY;
+            float potTranY = toolY + 0.07F;
             float potTranZ = 0.6F;
             float potRotX = 45.0F;
             float potRotY = 45.0F;
@@ -273,6 +334,25 @@ public class CookingApplianceBlockEntityRenderer<T extends CookingApplianceBlock
                 rotX = potRotX;
                 rotY = potRotY;
                 rotZ = potRotZ;
+            }
+
+            // Ceramic Pot Translations
+            float cerPotTranX = 0.6F;
+            float cerPotTranY = 12 / 16F;
+            float cerPotTranZ = 0.6F;
+            float cerPotRotX = 45.0F;
+            float cerPotRotY = 45.0F;
+            float cerPotRotZ = 110.0F;
+
+            if (appliance instanceof CeramicPotBlockEntity cpbe) {
+                Boolean isFirepit = cpbe.getBlockState().getOptionalValue(CeramicPotBlock.FIREPIT).orElse(false);
+
+                tranX = cerPotTranX;
+                tranY = isFirepit ? cerPotTranY : 6 / 16F;
+                tranZ = cerPotTranZ;
+                rotX = cerPotRotX;
+                rotY = cerPotRotY;
+                rotZ = cerPotRotZ;
             }
 
             // Skillet Translations
@@ -379,7 +459,15 @@ public class CookingApplianceBlockEntityRenderer<T extends CookingApplianceBlock
      */
     public static float getHighestFluidLevel(CookingApplianceBlockEntity appliance) {
         float minY = 2 / 16F;
-        float maxY = appliance instanceof MixingBowlBlockEntity ? 7 / 16F : 14 / 16F;
+        float maxY = 14 / 16F;
+        if (appliance instanceof MixingBowlBlockEntity) {
+            maxY = 7 / 16F;
+        }
+        if (appliance instanceof CeramicPotBlockEntity cpbe) {
+            Boolean isFirepit = cpbe.getBlockState().getOptionalValue(CeramicPotBlock.FIREPIT).orElse(false);
+            minY = isFirepit ? 8 / 16F : 1 / 16F;
+            maxY = isFirepit ? 11 / 16F : 4 / 16F;
+        }
         float highestLevel = minY;
         boolean foundInOutput = false;
 
@@ -446,7 +534,7 @@ public class CookingApplianceBlockEntityRenderer<T extends CookingApplianceBlock
         }
 
         float totalAngleRadians = orbitAngleDegrees * ((float) Math.PI / 180.0F);
-        float radius = totalCount == 1 ? 0.0F : 0.20F;
+        float radius = totalCount == 1 ? 0.0F : 0.16F;
         float scale = 0.33F;
 
         double x = 0.5D + (Mth.cos(totalAngleRadians) * radius);
@@ -456,7 +544,7 @@ public class CookingApplianceBlockEntityRenderer<T extends CookingApplianceBlock
 
         RandomSource rand = RandomSource.create(posSeed ^ (slot * 312345L + 17L));
         float randY = (rand.nextFloat() + rand.nextFloat()) * 0.5F;
-        double y = highestFluidY + ((randY - 0.5F) * 0.04D);
+        double y = highestFluidY + ((randY - 0.5F) * 0.04D) + 0.05F;
 
         float rotX = rand.nextFloat() * 360.0F;
         float rotZ = rand.nextFloat() * 360.0F;

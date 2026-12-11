@@ -228,8 +228,10 @@ import net.dries007.tfc.world.ChunkGeneratorExtension;
 import net.dries007.tfc.world.FluidPostProcess;
 import net.dries007.tfc.world.chunkdata.ChunkData;
 import net.dries007.tfc.world.chunkdata.ChunkDataCapability;
+import su.terrafirmagreg.core.common.block.appliances.CeramicPotBlock;
 import su.terrafirmagreg.core.common.block.appliances.FireBoxBlock;
 import su.terrafirmagreg.core.common.block.appliances.GasBurnerBlock;
+import su.terrafirmagreg.core.common.blockentity.appliances.CeramicPotBlockEntity;
 import su.terrafirmagreg.core.common.blockentity.appliances.FireBoxBlockEntity;
 import su.terrafirmagreg.core.common.blockentity.appliances.GasBurnerBlockEntity;
 import su.terrafirmagreg.core.common.environment.EnvironmentSystem;
@@ -929,6 +931,11 @@ public final class ForgeEventHandler
         else if (blockEntity instanceof FireBoxBlockEntity fireBox && state.getValue(FireBoxBlock.LIT))
         {
             fireBox.extinguish(state);
+            event.setCanceled(true);
+        }
+        else if (blockEntity instanceof CeramicPotBlockEntity ceramicPot && state.getValue(CeramicPotBlock.LIT) && state.getValue(CeramicPotBlock.FIREPIT))
+        {
+            ceramicPot.extinguish(state);
             event.setCanceled(true);
         }
         else if (blockEntity instanceof CrucibleBlockEntity crucible)

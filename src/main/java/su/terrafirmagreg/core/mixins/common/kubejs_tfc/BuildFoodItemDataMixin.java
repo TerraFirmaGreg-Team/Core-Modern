@@ -17,6 +17,7 @@ import su.terrafirmagreg.core.common.food.nutrient.TFGNutrients;
 /**
  * Mixin to add support for new nutrients to KubeJS-TFC's BuildFoodItemData.
  */
+@SuppressWarnings("AddedMixinMembersNamePattern")
 @Mixin(value = BuildFoodItemData.class, remap = false)
 public class BuildFoodItemDataMixin implements IExtendedNutrientBuilder<BuildFoodItemData> {
 
@@ -146,6 +147,5 @@ public class BuildFoodItemDataMixin implements IExtendedNutrientBuilder<BuildFoo
                 }
             }
         }
-        tfg$extendedNutrients = null;
     }
 }
