@@ -17,6 +17,7 @@ import com.eerussianguy.firmalife.common.FLTags;
 import com.eerussianguy.firmalife.common.blocks.FLBlocks;
 import com.eerussianguy.firmalife.common.blocks.greenhouse.Greenhouse;
 import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.api.GTCEuAPI;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.block.IMachineBlock;
 import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
@@ -55,6 +56,7 @@ import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
 import com.lowdragmc.lowdraglib.utils.BlockInfo;
 import com.simibubi.create.AllBlocks;
+import com.simibubi.create.content.decoration.girder.GirderBlock;
 
 import net.dries007.tfc.common.TFCTags;
 import net.dries007.tfc.common.blocks.TFCBlocks;
@@ -71,6 +73,7 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraftforge.registries.ForgeRegistries;
 
@@ -85,7 +88,9 @@ import su.terrafirmagreg.core.TFGCore;
 import su.terrafirmagreg.core.api.pattern.TFGPredicates;
 import su.terrafirmagreg.core.common.data.TFGTags;
 import su.terrafirmagreg.core.common.data.blocks.TFGBlocks;
+import su.terrafirmagreg.core.common.data.blocks.TFGBlocks_Asphalt;
 import su.terrafirmagreg.core.common.data.blocks.TFGBlocks_Casings;
+import su.terrafirmagreg.core.common.data.blocks.TFGBlocks_Girders;
 import su.terrafirmagreg.core.common.tfgt.interdim_logistics.machine.InterplanetaryItemLauncherMachine;
 import su.terrafirmagreg.core.common.tfgt.interdim_logistics.machine.InterplanetaryItemReceiverMachine;
 import su.terrafirmagreg.core.common.tfgt.machine.multiblock.electric.*;
@@ -101,11 +106,11 @@ public class TFGMultiMachines {
     public static void init() {
     }
 
-    private static net.minecraft.world.level.block.state.BlockState orientedBlockState(String namespace, String path, Direction dir) {
+    private static BlockState orientedBlockState(String namespace, String path, Direction dir) {
         Block block = ForgeRegistries.BLOCKS.getValue(ResourceLocation.fromNamespaceAndPath(namespace, path));
         if (block == null)
             return Blocks.AIR.defaultBlockState();
-        net.minecraft.world.level.block.state.BlockState state = block.defaultBlockState();
+        BlockState state = block.defaultBlockState();
         if (dir.getAxis().isHorizontal() && state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
             return state.setValue(BlockStateProperties.HORIZONTAL_FACING, dir);
         }
@@ -562,7 +567,6 @@ public class TFGMultiMachines {
                     .where(" ", Predicates.any())
                     .where("H", Predicates.blocks(GTBlocks.CASING_PTFE_INERT.get()))
                     .where("A", Predicates.blocks(TFGBlocks_Casings.BIOCULTURE_CASING.get()))
-                    .where("F", Predicates.blocks(TFGBlocks_Casings.IRON_DESH_CASING.get()))
                     .where("F", Predicates.blocks(TFGBlocks_Casings.ULTRAVIOLET_CASING.get()))
                     .where("D", Predicates.blocks(TFGBlocks_Casings.BIOCULTURE_GLASS_CASING.get()))
                     .where("B", Predicates.blocks(ForgeRegistries.BLOCKS.getValue(ResourceLocation.fromNamespaceAndPath("megacells", "mega_crafting_unit"))))
@@ -1324,7 +1328,7 @@ public class TFGMultiMachines {
     public static final MultiblockMachineDefinition OXYGEN_DISTRIBUTOR = REGISTRATE
             .multiblock("oxygen_distributor",
                     holder -> new OxygenDistributorMultiblock(holder))
-            .rotationState(RotationState.NON_Y_AXIS)
+            .rotationState(RotationState.ALL)
             .recipeType(TFGTRecipeTypes.OXYGEN_DISTRIBUTION)
             .recipeModifier(OxygenDistributorMultiblock::recipeModifier, true)
             .appearanceBlock(GTBlocks.CASING_STAINLESS_TURBINE)
@@ -1354,7 +1358,7 @@ public class TFGMultiMachines {
     public static final MultiblockMachineDefinition HIGGS_EMITTER = REGISTRATE
             .multiblock("higgs_emitter",
                     HiggsEmitterMultiblock::new)
-            .rotationState(RotationState.NON_Y_AXIS)
+            .rotationState(RotationState.ALL)
             .recipeType(TFGTRecipeTypes.GRAVITY_EMISSION)
             .recipeModifier(HiggsEmitterMultiblock::recipeModifier, true)
             .appearanceBlock(TFGBlocks_Casings.AE2_CASING)
@@ -1383,7 +1387,7 @@ public class TFGMultiMachines {
 
     public static final MultiblockMachineDefinition HEAT_PUMP = REGISTRATE
             .multiblock("heat_pump", HeatPumpMultiblock::new)
-            .rotationState(RotationState.NON_Y_AXIS)
+            .rotationState(RotationState.ALL)
             .recipeType(TFGTRecipeTypes.SPACE_HEATING)
             .recipeModifier(HeatPumpMultiblock::recipeModifier, true)
             .appearanceBlock(TFGBlocks_Casings.PRESSURE_CASING_DARK)
@@ -1426,6 +1430,7 @@ public class TFGMultiMachines {
                     Component.translatable("tfg.tooltip.machine.me_assembler_2"),
                     Component.translatable("tfg.tooltip.machine.me_assembler_3"),
                     Component.translatable("tfg.tooltip.machine.me_assembler_4"),
+                    Component.translatable("tfg.tooltip.machine.no_oc"),
                     Component.translatable("tfg.tooltip.machine.one_energy_hatch"),
                     Component.translatable("tfg.tooltip.machine.subtick"))
             .workableCasingModel(
@@ -1469,9 +1474,9 @@ public class TFGMultiMachines {
                 List<MultiblockShapeInfo> shapeInfos = new ArrayList<>();
                 var builder = MultiblockShapeInfo.builder()
                         .aisle("  TTnTT  ", "TTr X TTT", "TCT   TCT", "TTT   TTT", "  TTmTT  ")
-                        .aisle("AAACCCAAA", "ICGD  GCA", "ICG   GCA", "ICG  DGCA", "AAACCCAAA")
-                        .aisle("ACCCCCCCA", "ICGDB GCA", "ICG q GCA", "ICG BDGCA", "ACCCCCCCA")
-                        .aisle("AAACCCAAA", "ICGFDDGCA", "ICG  DGCA", "ICGDDFGCA", "AAACCCAAA")
+                        .aisle("AAACCCAAA", "ICG  DGCA", "ICG   GCA", "ICG   GCA", "AAACCCAAA")
+                        .aisle("ACCCCCCCA", "ICG BDGCA", "ICG q GCA", "ICG B GCA", "ACCCCCCCA")
+                        .aisle("AAACCCAAA", "ICGDDFGCA", "ICG  DGCA", "ICG  DGCA", "AAACCCAAA")
                         .aisle("  TTpTT  ", "TTT H TTT", "TCT   TCT", "TTT   TTT", "  TToTT  ")
                         .where('X', definition, Direction.NORTH)
                         .where('A', TFGBlocks_Casings.PTFE_BLACK_CASING.get())
@@ -1576,6 +1581,138 @@ public class TFGMultiMachines {
                 shapeInfos.add(spatialCopy.build());
 
                 return shapeInfos;
+            })
+            .register();
+
+    public static final MultiblockMachineDefinition AUTOMOTIVE_WORKSHOP = REGISTRATE
+            .multiblock("automotive_workshop", WorkableElectricMultiblockMachine::new)
+            .rotationState(RotationState.NON_Y_AXIS)
+            .allowFlip(false)
+            .allowExtendedFacing(false)
+            .recipeType(TFGTRecipeTypes.AUTOMOTIVE_WORKSHOP_RECIPES)
+            .recipeModifiers(GTRecipeModifiers.OC_NON_PERFECT_SUBTICK, GTRecipeModifiers.BATCH_MODE)
+            .appearanceBlock(GCYMBlocks.CASING_INDUSTRIAL_STEAM)
+            .modelProperty(GTMachineModelProperties.RECIPE_LOGIC_STATUS, RecipeLogic.Status.IDLE)
+            .workableCasingModel(
+                    GTCEu.id("block/casings/gcym/industrial_steam_casing"),
+                    TFGCore.id("block/machines/automotive_workshop"))
+            .pattern((definition) -> FactoryBlockPattern.start()
+                    .aisle("EBBBBBE", "       ", "       ", "       ", "       ", "       ")
+                    .aisle("ECCDCCE", "       ", "       ", "       ", "       ", "       ")
+                    .aisle("ECCDCCE", "       ", "       ", "       ", "       ", "       ")
+                    .aisle("ECCDCCE", "E     E", "F     E", "H     H", "H     H", "HHHHHHH")
+                    .aisle("ECCDCCE", "       ", "       ", "       ", "       ", "       ")
+                    .aisle("ECCDCCE", "       ", "       ", "       ", "       ", "       ")
+                    .aisle("EBBBBBE", "       ", "       ", "       ", "       ", "       ")
+                    .where(" ", Predicates.any())
+                    .where("B", Predicates.blocks(GTBlocks.CASING_STEEL_SOLID.get()))
+                    .where("C", Predicates.blockTag(TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("rnr", "functional_concrete_roads")))
+                            .or(Predicates.blocks(TFGBlocks_Asphalt.ASPHALT_ROAD.get())))
+                    .where("D", Predicates.blocks(steel_catwalk.get()))
+                    .where("E", Predicates.blocks(GCYMBlocks.CASING_INDUSTRIAL_STEAM.get())
+                            .or(Predicates.autoAbilities(true, false, false))
+                            .or(Predicates.abilities(PartAbility.IMPORT_ITEMS).setMaxGlobalLimited(3))
+                            .or(Predicates.abilities(PartAbility.IMPORT_FLUIDS).setMaxGlobalLimited(3))
+                            .or(Predicates.abilities(PartAbility.EXPORT_ITEMS).setMaxGlobalLimited(1))
+                            .or(Predicates.abilities(PartAbility.INPUT_ENERGY).setMinGlobalLimited(1).setMaxGlobalLimited(2)))
+                    .where("F", Predicates.controller(Predicates.blocks(definition.get())))
+                    .where("H", Predicates.blockTag(TFGTags.Blocks.GIRDER)
+                            .or(Predicates.blockTag(TFGTags.Blocks.TRUSS)))
+                    .build())
+            .shapeInfos(definition -> {
+                List<MultiblockShapeInfo> shapeInfo = new ArrayList<>();
+                var builder = MultiblockShapeInfo.builder()
+                        .aisle("EBBBBBI", "       ", "       ", "       ", "       ", "       ")
+                        .aisle("ECCDCCI", "       ", "       ", "       ", "       ", "       ")
+                        .aisle("OCCDCCI", "       ", "       ", "       ", "       ", "       ")
+                        .aisle("ECCDCCE", "E     E", "o     F", "G     G", "G     G", "THHHHHT")
+                        .aisle("WCCDCCL", "       ", "       ", "       ", "       ", "       ")
+                        .aisle("WCCDCCL", "       ", "       ", "       ", "       ", "       ")
+                        .aisle("EBBBBBL", "       ", "       ", "       ", "       ", "       ")
+                        .where(' ', Blocks.AIR)
+                        .where('B', GTBlocks.CASING_STEEL_SOLID)
+                        .where('C', ForgeRegistries.BLOCKS.getValue(ResourceLocation.fromNamespaceAndPath("rnr", "concrete_road")))
+                        .where('D', ForgeRegistries.BLOCKS.getValue(ResourceLocation.fromNamespaceAndPath("createdeco", "industrial_iron_catwalk")))
+                        .where('E', GCYMBlocks.CASING_INDUSTRIAL_STEAM)
+                        .where('F', definition, Direction.NORTH)
+                        .where('o', GTMachines.MAINTENANCE_HATCH, Direction.NORTH)
+                        .where('I', GTMachines.ITEM_IMPORT_BUS[GTValues.LV], Direction.UP)
+                        .where('O', GTMachines.ITEM_EXPORT_BUS[GTValues.ULV], Direction.UP)
+                        .where('L', GTMachines.FLUID_IMPORT_HATCH[GTValues.ULV], Direction.UP)
+                        .where('W', GTMachines.ENERGY_INPUT_HATCH[GTValues.LV], Direction.UP)
+                        .where('G', TFGBlocks_Girders.BRASS_BEAM.getDefaultState()
+                                .setValue(GirderBlock.AXIS, Direction.Axis.Y)
+                                .setValue(GirderBlock.BOTTOM, true)
+                                .setValue(GirderBlock.TOP, true)
+                                .setValue(GirderBlock.X, false)
+                                .setValue(GirderBlock.Z, false))
+                        .where('T', TFGBlocks_Girders.BRASS_TRUSS.getDefaultState()
+                                .setValue(GirderBlock.AXIS, Direction.Axis.Y)
+                                .setValue(GirderBlock.BOTTOM, true)
+                                .setValue(GirderBlock.TOP, true)
+                                .setValue(GirderBlock.X, true)
+                                .setValue(GirderBlock.Z, false))
+                        .where('H', TFGBlocks_Girders.BRASS_TRUSS.getDefaultState()
+                                .setValue(GirderBlock.AXIS, Direction.Axis.X)
+                                .setValue(GirderBlock.BOTTOM, false)
+                                .setValue(GirderBlock.TOP, false)
+                                .setValue(GirderBlock.X, true)
+                                .setValue(GirderBlock.Z, false));
+                shapeInfo.add(builder.build());
+                return shapeInfo;
+            })
+            .register();
+
+    public static final MultiblockMachineDefinition PYROLYSE_OVEN = REGISTRATE
+            .multiblock("pyrolyse_oven", CoilWorkableElectricMultiblockMachine::new)
+            .rotationState(RotationState.ALL)
+            .recipeType(GTRecipeTypes.PYROLYSE_RECIPES)
+            .recipeModifiers(GTRecipeModifiers::pyrolyseOvenOverclock, GTRecipeModifiers.BATCH_MODE)
+            .appearanceBlock(TFGBlocks_Casings.MALDONITE_CASING)
+            .pattern(definition -> FactoryBlockPattern.start()
+                    .aisle("XXX", "XXX", "XXX")
+                    .aisle("CCC", "C#C", "CCC")
+                    .aisle("CCC", "C#C", "CCC")
+                    .aisle("XXX", "XSX", "XXX")
+                    .where('S', Predicates.controller(blocks(definition.get())))
+                    .where('X',
+                            blocks(TFGBlocks_Casings.MALDONITE_CASING.get()).setMinGlobalLimited(6)
+                                    .or(Predicates.autoAbilities(definition.getRecipeTypes()))
+                                    .or(Predicates.autoAbilities(true, true, false)))
+                    .where('C', Predicates.heatingCoils())
+                    .where('#', Predicates.air())
+                    .build())
+            .shapeInfos(definition -> {
+                List<MultiblockShapeInfo> shapeInfo = new ArrayList<>();
+                var builder = MultiblockShapeInfo.builder()
+                        .aisle("IXO", "XSX", "FMD")
+                        .aisle("CCC", "C#C", "CCC")
+                        .aisle("CCC", "C#C", "CCC")
+                        .aisle("EEX", "XHX", "XXX")
+                        .where('S', definition, Direction.NORTH)
+                        .where('X', TFGBlocks_Casings.MALDONITE_CASING.getDefaultState())
+                        .where('E', GTMachines.ENERGY_INPUT_HATCH[GTValues.LV], Direction.SOUTH)
+                        .where('I', GTMachines.ITEM_IMPORT_BUS[GTValues.LV], Direction.NORTH)
+                        .where('O', GTMachines.ITEM_EXPORT_BUS[GTValues.LV], Direction.NORTH)
+                        .where('F', GTMachines.FLUID_IMPORT_HATCH[GTValues.LV], Direction.NORTH)
+                        .where('D', GTMachines.FLUID_EXPORT_HATCH[GTValues.LV], Direction.NORTH)
+                        .where('H', GTMachines.MUFFLER_HATCH[GTValues.LV], Direction.SOUTH)
+                        .where('M', GTMachines.MAINTENANCE_HATCH, Direction.NORTH)
+                        .where('#', Blocks.AIR.defaultBlockState());
+                    GTCEuAPI.HEATING_COILS.entrySet().stream()
+                        .sorted(Comparator.comparingInt(entry -> entry.getKey().getTier()))
+                        .forEach(
+                                coil -> shapeInfo.add(builder.shallowCopy().where('C', coil.getValue().get()).build()));
+                return shapeInfo;
+            })
+            .workableCasingModel(TFGCore.id("block/casings/machine_casing_maldonite"),
+                    GTCEu.id("block/multiblock/pyrolyse_oven"))
+            .tooltips(Component.translatable("gtceu.machine.pyrolyse_oven.tooltip.1"))
+            .additionalDisplay((controller, components) -> {
+                if (controller instanceof CoilWorkableElectricMultiblockMachine coilMachine && controller.isFormed()) {
+                    components.add(Component.translatable("gtceu.multiblock.pyrolyse_oven.speed",
+                            coilMachine.getCoilTier() == 0 ? 75 : 50 * (coilMachine.getCoilTier() + 1)));
+                }
             })
             .register();
 

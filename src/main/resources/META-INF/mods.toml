@@ -9,11 +9,11 @@ issueTrackerURL = "https://github.com/TerraFirmaGreg-Team/Modpack-Modern/issues"
 
 [[mods]]
 modId = "tfc"
-version = "3.2.25"
+version = "3.2.28"
 displayName = "TerraFirmaCraft"
 credits = "By AlcatrazEscapee, Disastermoo, Dries007, Bunsan, Claycorp, DavidTriphon, EERussianguy, Gaelmare, and many others. Based on the original work by Bioxx, Dunk, and Kitty. Music by Mike \"Menoch\" Pelaez"
 authors = "AlcatrazEscapee"
-description = '''TerraFirmaCraft - The Next Generation'''
+description = '''TerraFirmaCraft fork for TerraFirmaGreg.'''
 
 [[dependencies.tfc]]
 modId = "patchouli"
@@ -135,6 +135,13 @@ ordering = "NONE"
 side = "BOTH"
 
 [[dependencies."${mod_id}"]]
+modId = "ae2wtlib"
+mandatory = true
+versionRange = "[15.4,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies."${mod_id}"]]
 modId = "gtceu"
 mandatory = true
 versionRange = "1.6.4"
@@ -161,3 +168,17 @@ mandatory = true
 versionRange = "3.2.14"
 ordering = "AFTER"
 side = "BOTH"
+
+[[dependencies."${mod_id}"]]
+modId="ad_astra"
+mandatory=true
+versionRange="1.15.21-forge,1.20.1"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies."${mod_id}"]]
+modId="wan_ancient_beasts"
+mandatory=true
+versionRange="8761414"
+ordering="AFTER"
+side="BOTH"

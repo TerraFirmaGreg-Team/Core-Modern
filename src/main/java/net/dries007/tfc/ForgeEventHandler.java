@@ -8,6 +8,7 @@ package net.dries007.tfc;
 
 import com.mojang.logging.LogUtils;
 import earth.terrarium.adastra.api.planets.Planet;
+import net.dries007.tfc.world.Seed;
 import net.dries007.tfc.world.region.Region;
 import net.dries007.tfc.world.region.RegionGenerator;
 import net.dries007.tfc.world.region.Units;
@@ -224,14 +225,17 @@ import net.dries007.tfc.util.tracker.WeatherHelpers;
 import net.dries007.tfc.util.tracker.WorldTracker;
 import net.dries007.tfc.util.tracker.WorldTrackerCapability;
 import net.dries007.tfc.world.ChunkGeneratorExtension;
+import net.dries007.tfc.world.FluidPostProcess;
 import net.dries007.tfc.world.chunkdata.ChunkData;
 import net.dries007.tfc.world.chunkdata.ChunkDataCapability;
-import su.terrafirmagreg.core.common.block.GasBurnerBlock;
-import su.terrafirmagreg.core.common.blockentity.GasBurnerBlockEntity;
+import su.terrafirmagreg.core.common.block.appliances.CeramicPotBlock;
+import su.terrafirmagreg.core.common.block.appliances.FireBoxBlock;
+import su.terrafirmagreg.core.common.block.appliances.GasBurnerBlock;
+import su.terrafirmagreg.core.common.blockentity.appliances.CeramicPotBlockEntity;
+import su.terrafirmagreg.core.common.blockentity.appliances.FireBoxBlockEntity;
+import su.terrafirmagreg.core.common.blockentity.appliances.GasBurnerBlockEntity;
 import su.terrafirmagreg.core.utils.CustomSpawnHelper;
 import su.terrafirmagreg.core.utils.CustomSpawnSaveHandler;
-
-import static net.dries007.tfc.TerraFirmaCraft.LOGGER;
 
 
 public final class ForgeEventHandler
@@ -311,7 +315,7 @@ public final class ForgeEventHandler
 			ChunkPos chunkPos = null;
 			RandomSource random = new XoroshiroRandomSource(level.getSeed());
 
-			RegionGenerator regionGen = new RegionGenerator(extension.settings(), random);
+			RegionGenerator regionGen = new RegionGenerator(extension.settings(), Seed.of(level.getSeed()));
 
 			var condition = CustomSpawnHelper.getFromConfig();
 
@@ -604,7 +608,7 @@ public final class ForgeEventHandler
     public static void onExplosionDetonate(ExplosionEvent event)
     {
         final Level level = event.getLevel();
-        if (!level.isClientSide)
+        if (!level.isClientSide && TFCConfig.SERVER.enableExplosionCollapsing.get() && TFCConfig.SERVER.enableBlockCollapsing.get())
         {
             WorldTracker.get(level).addCollapsePositions(BlockPos.containing(event.getExplosion().getPosition()), event.getExplosion().getToBlow());
         }
@@ -681,6 +685,11 @@ public final class ForgeEventHandler
         {
             event.setResult(Event.Result.DENY); // Waterlogged aqueducts do not count as the source when creating source blocks
         }
+
+		if (!Helpers.isFluid(state.getFluidState(), TFCTags.Fluids.USABLE_IN_SLUICE))
+		{
+			return; // Sluices only output fresh water, so this cannot be a sluice output
+		}
 
         for (Direction direction : Direction.Plane.HORIZONTAL)
         {
@@ -917,6 +926,16 @@ public final class ForgeEventHandler
             burner.extinguish(state);
             event.setCanceled(true);
         }
+        else if (blockEntity instanceof FireBoxBlockEntity fireBox && state.getValue(FireBoxBlock.LIT))
+        {
+            fireBox.extinguish(state);
+            event.setCanceled(true);
+        }
+        else if (blockEntity instanceof CeramicPotBlockEntity ceramicPot && state.getValue(CeramicPotBlock.LIT) && state.getValue(CeramicPotBlock.FIREPIT))
+        {
+            ceramicPot.extinguish(state);
+            event.setCanceled(true);
+        }
         else if (blockEntity instanceof CrucibleBlockEntity crucible)
         {
             final var cap = Helpers.getCapability(crucible, HeatCapability.BLOCK_CAPABILITY);
@@ -1077,6 +1096,12 @@ public final class ForgeEventHandler
         final LivingEntity entity = event.getEntity();
         final LevelAccessor level = event.getLevel();
         final MobSpawnType spawn = event.getSpawnType();
+
+		if (!(event.getLevel().getLevel().getChunkSource().getGenerator() instanceof ChunkGeneratorExtension))
+		{
+			return;
+		}
+
         // we only care about "natural" spawns
         if (spawn == MobSpawnType.NATURAL || spawn == MobSpawnType.CHUNK_GENERATION || spawn == MobSpawnType.REINFORCEMENT)
         {
@@ -1111,6 +1136,12 @@ public final class ForgeEventHandler
                 }
             }
         }
+
+		// For some reason, installing TFC caelum makes slimes spawn on the surface, so here's an extra check
+		if (entity.getType() == EntityType.SLIME && event.getLevel().getRawBrightness(entity.blockPosition(), 0) != 0) {
+			event.setSpawnCancelled(true);
+			event.setCanceled(true);
+		}
     }
 
     /**

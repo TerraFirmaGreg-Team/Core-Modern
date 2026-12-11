@@ -187,10 +187,10 @@ public class SaladContainer extends Container implements ISlotCallback
 
                     Nutrient maxNutrient = null;
                     float maxNutrientValue = 0;
-                    for (Nutrient nutrient : Nutrient.values())
+                    for (Nutrient nutrient : Nutrient.VALUES)
                     {
                         nutrition[nutrient.ordinal()] *= multiplier;
-                        if (nutrition[nutrient.ordinal()] > maxNutrientValue)
+                        if (nutrient.isOriginal() && nutrition[nutrient.ordinal()] > maxNutrientValue)
                         {
                             maxNutrientValue = nutrition[nutrient.ordinal()];
                             maxNutrient = nutrient;

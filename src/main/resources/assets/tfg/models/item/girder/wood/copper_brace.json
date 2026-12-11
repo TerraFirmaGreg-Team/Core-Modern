@@ -1,0 +1,4 @@
+{
+    "parent": "tfg:block/girder/wood/item",
+    "textures": {"0": "tfg:block/girder/pole/copper_brace"}
+}

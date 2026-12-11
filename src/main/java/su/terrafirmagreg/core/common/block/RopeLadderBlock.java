@@ -76,19 +76,23 @@ public class RopeLadderBlock extends Block {
 
         Direction facing = state.getValue(FACING);
         BlockPos nextPos = pos.below();
-        int placed = 0;
+        int placed = 1;
+        ItemStack ladderStack = findMatchingLadderInInventory(player, stack);
+        if (!player.getAbilities().instabuild) {
+            ladderStack.shrink(1);
+        }
         while (placed < MAX_LENGTH && nextPos.getY() >= level.getMinBuildHeight()) {
             BlockState nextState = level.getBlockState(nextPos);
             if (!nextState.canBeReplaced() || !nextState.getFluidState().isEmpty()) {
                 break;
             }
 
-            ItemStack ladderStack = findMatchingLadderInInventory(player, stack);
+            ladderStack = findMatchingLadderInInventory(player, stack);
             if (ladderStack.isEmpty()) {
                 break;
             }
 
-            if (ladderStack == stack && ladderStack.getCount() <= 1) {
+            if (ladderStack.is(asItem()) && ladderStack.getCount() < 1) {
                 break;
             }
 

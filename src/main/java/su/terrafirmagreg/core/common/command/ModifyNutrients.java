@@ -20,8 +20,6 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
-import su.terrafirmagreg.core.common.food.nutrient.INutritionDataExtension;
-import su.terrafirmagreg.core.common.food.nutrient.NutritionDataExtension;
 import su.terrafirmagreg.core.common.food.nutrient.TFGNutrients;
 
 /**
@@ -95,14 +93,13 @@ public class ModifyNutrients {
             boolean doPositive = nutrientName.equalsIgnoreCase("all") || nutrientName.equalsIgnoreCase("allNutrients");
             boolean doNegative = nutrientName.equalsIgnoreCase("all") || nutrientName.equalsIgnoreCase("allContaminants");
             boolean doTransient = nutrientName.equalsIgnoreCase("all") || nutrientName.equalsIgnoreCase("allTransient");
-            INutritionDataExtension ext = INutritionDataExtension.of(nutritionData);
             if (operation.equals("reset")) {
                 // Clear records so TFC recalculates from defaults.
                 if (doPositive) {
                     nutritionData.reset();
                 }
                 if (doNegative || doTransient) {
-                    NutritionDataExtension.reset((NutritionData) nutritionData);
+                    nutritionData.resetExtendedNutrients();
                 }
             } else {
                 // Only handle extended nutrients. Positive nutrients are not supported.
@@ -111,7 +108,7 @@ public class ModifyNutrients {
                         continue;
 
                     if ((doNegative && TFGNutrients.isNegative(nutrient)) || (doTransient && TFGNutrients.isTransient(nutrient))) {
-                        applyToNutrient(nutritionData, ext, nutrient, operation, value);
+                        applyToNutrient(nutritionData, nutrient, operation, value);
                     }
                 }
             }
@@ -148,15 +145,14 @@ public class ModifyNutrients {
 
         float current01 = isOriginalTarget
                 ? nutritionData.getNutrient(target)
-                : NutritionDataExtension.getExtendedNutrient(nutritionData, target);
+                : nutritionData.getExtendedNutrient(target);
         float currentDisplay = current01 * 100f;
 
-        INutritionDataExtension ext = INutritionDataExtension.of(nutritionData);
-        applyToNutrient(nutritionData, ext, target, operation, value);
+        applyToNutrient(nutritionData, target, operation, value);
 
         float result01 = isOriginalTarget
                 ? nutritionData.getNutrient(target)
-                : NutritionDataExtension.getExtendedNutrient(nutritionData, target);
+                : nutritionData.getExtendedNutrient(target);
         float resultDisplay = result01 * 100f;
 
         final Nutrient finalTarget = target;
@@ -167,12 +163,12 @@ public class ModifyNutrients {
         return 1;
     }
 
-    private static void applyToNutrient(NutritionData nutritionData, INutritionDataExtension ext, Nutrient nutrient, String operation, float value) {
+    private static void applyToNutrient(NutritionData nutritionData, Nutrient nutrient, String operation, float value) {
         // Only handle Extended nutrients.
         if (nutrient.ordinal() < TFGNutrients.ORIGINAL_COUNT)
             return;
 
-        float current01 = NutritionDataExtension.getExtendedNutrient(nutritionData, nutrient);
+        float current01 = nutritionData.getExtendedNutrient(nutrient);
 
         float value01 = value / 100f;
         float newValue01 = switch (operation) {
@@ -189,6 +185,6 @@ public class ModifyNutrients {
             newValue01 = Math.min(1f, Math.max(0f, newValue01));
         }
 
-        NutritionDataExtension.setExtendedNutrient(nutritionData, nutrient, newValue01);
+        nutritionData.setExtendedNutrient(nutrient, newValue01);
     }
 }

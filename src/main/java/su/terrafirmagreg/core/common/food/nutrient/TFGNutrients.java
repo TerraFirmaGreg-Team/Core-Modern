@@ -37,15 +37,15 @@ public final class TFGNutrients {
     }
 
     public static boolean isNegative(Nutrient nutrient) {
-        return ((INutrientExtension) (Object) nutrient).tfg$isNegative();
+        return nutrient.isNegative();
     }
 
     public static boolean isTransient(Nutrient nutrient) {
-        return ((INutrientExtension) (Object) nutrient).tfg$isTransient();
+        return nutrient.isTransient();
     }
 
     public static boolean isPositive(Nutrient nutrient) {
-        return ((INutrientExtension) (Object) nutrient).tfg$isPositive();
+        return nutrient.isPositive();
     }
 
     public static boolean isOriginal(Nutrient nutrient) {

@@ -1,22 +1,33 @@
 package su.terrafirmagreg.core.compat.emi;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
+import com.eerussianguy.beneath.common.blocks.BeneathBlocks;
 import com.eerussianguy.firmalife.common.blocks.FLBlocks;
+import com.eerussianguy.firmalife.common.blocks.OvenType;
 import com.eerussianguy.firmalife.common.util.Plantable;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.data.GTBlocks;
 import com.gregtechceu.gtceu.common.data.GTItems;
 
+import net.dries007.tfc.common.TFCTags;
 import net.dries007.tfc.common.items.TFCItems;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraftforge.common.crafting.StrictNBTIngredient;
 
+import dev.emi.emi.api.EmiApi;
 import dev.emi.emi.api.EmiEntrypoint;
 import dev.emi.emi.api.EmiPlugin;
 import dev.emi.emi.api.EmiRegistry;
@@ -24,21 +35,31 @@ import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.render.EmiRenderable;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
-import dev.emi.emi.api.widget.SlotWidget;
-import dev.emi.emi.api.widget.TextureWidget;
-import dev.emi.emi.api.widget.WidgetHolder;
+import dev.emi.emi.api.stack.EmiStackInteraction;
+import dev.emi.emi.api.widget.*;
+import dev.emi.emi.screen.RecipeScreen;
+import electrolyte.greate.compat.jei.category.animations.TieredAnimatedMechanicalPress;
+import electrolyte.greate.registry.MechanicalMixers;
+import electrolyte.greate.registry.MechanicalPresses;
+import vazkii.patchouli.common.item.PatchouliItems;
 
 import su.terrafirmagreg.core.TFGCore;
 import su.terrafirmagreg.core.common.data.TFGRecipeTypes;
 import su.terrafirmagreg.core.common.data.TFGRegistries;
+import su.terrafirmagreg.core.common.data.TFGTags;
 import su.terrafirmagreg.core.common.data.blocks.TFGBlocks;
 import su.terrafirmagreg.core.common.data.blocks.TFGBlocks_Create;
+import su.terrafirmagreg.core.common.data.items.TFGItems;
 import su.terrafirmagreg.core.common.data.tfgt.TFGMultiMachines;
-import su.terrafirmagreg.core.common.recipe.ArtisanRecipe;
-import su.terrafirmagreg.core.common.recipe.GasBurnerFuelRecipe;
+import su.terrafirmagreg.core.common.item.wearable.LiquidFuelJetpack;
+import su.terrafirmagreg.core.common.recipe.*;
+import su.terrafirmagreg.core.common.recipe.UnposterRecipe;
 import su.terrafirmagreg.core.common.recipe.repair.ItemRepairRecipe;
 import su.terrafirmagreg.core.common.tfgt.machine.multiblock.steam.TFGLargeBoilerMachine;
-import su.terrafirmagreg.core.world.new_ow_wg.WorldgenVersionData;
+import su.terrafirmagreg.core.compat.ae2.terminal.OrderTerminalMenu;
+import su.terrafirmagreg.core.compat.ae2.terminal.WOTMenu;
+import su.terrafirmagreg.core.compat.emi.widgets.BasinlessTieredMixer;
+import su.terrafirmagreg.core.compat.emi.widgets.BasinlessVacuumChamber;
 
 @EmiEntrypoint
 public class TFGEmiPlugin implements EmiPlugin {
@@ -68,6 +89,27 @@ public class TFGEmiPlugin implements EmiPlugin {
 
     public static final EmiRecipeCategory GREENHOUSE_PLANTABLE = new EmiRecipeCategory(TFGCore.id("greenhouse_plantable"),
             EmiStack.of(FLBlocks.LARGE_PLANTER.get()));
+
+    public static final EmiRecipeCategory UNPOSTABLE = new EmiRecipeCategory(TFGCore.id("unpostable"),
+            EmiStack.of(BeneathBlocks.UNPOSTER.get()));
+
+    public static final EmiRecipeCategory FIELD_GUIDE = new EmiRecipeCategory(TFGCore.id("field_guide"),
+            EmiStack.of(PatchouliItems.BOOK));
+
+    public static final EmiRecipeCategory COPPER_POT = new EmiRecipeCategory(TFGCore.id("copper_pot"),
+            EmiStack.of(TFGBlocks.COPPER_POT.get()));
+
+    public static final EmiRecipeCategory CERAMIC_POT = new EmiRecipeCategory(TFGCore.id("ceramic_pot"),
+            EmiStack.of(TFGBlocks.CERAMIC_POT.get()));
+
+    public static final EmiRecipeCategory SKILLET = new EmiRecipeCategory(TFGCore.id("skillet"),
+            EmiStack.of(TFGBlocks.SKILLET.get()));
+
+    public static final EmiRecipeCategory MIXING_BOWL = new EmiRecipeCategory(TFGCore.id("mixing_bowl"),
+            EmiStack.of(TFGBlocks.MIXING_BOWL.get()));
+
+    public static final EmiRecipeCategory BAKING_DISH = new EmiRecipeCategory(TFGCore.id("baking_dish"),
+            EmiStack.of(TFGBlocks.BAKING_DISHES.get(DyeColor.RED).get()));
 
     public static EmiRecipeCategory getOreVeinCategory(ResourceLocation dimension) {
         return ORE_VEIN_CATEGORIES.computeIfAbsent(dimension, dim -> {
@@ -153,9 +195,11 @@ public class TFGEmiPlugin implements EmiPlugin {
         emiRegistry.addWorkstation(COMBUSTION_ENGINE, EmiStack.of(TFGBlocks_Create.ALUMINIUM_COMBUSTION_ENGINE.asItem()));
         emiRegistry.addWorkstation(COMBUSTION_ENGINE, EmiStack.of(TFGBlocks_Create.STAINLESS_STEEL_COMBUSTION_ENGINE.asItem()));
         emiRegistry.addWorkstation(COMBUSTION_ENGINE, EmiStack.of(TFGBlocks_Create.TITANIUM_COMBUSTION_ENGINE.asItem()));
+        emiRegistry.addWorkstation(COMBUSTION_ENGINE, EmiStack.of(TFGItems.LIQUID_FUEL_JETPACK));
 
         for (var fuel : Minecraft.getInstance().level.registryAccess().registryOrThrow(TFGRegistries.FUEL_TYPE)) {
             emiRegistry.addRecipe(new CombustionEngineRecipe(fuel));
+            LiquidFuelJetpack.registerFuel(fuel);
         }
 
         //Block Interactions
@@ -188,6 +232,8 @@ public class TFGEmiPlugin implements EmiPlugin {
         emiRegistry.addCategory(ITEM_REPAIR);
         emiRegistry.addWorkstation(ITEM_REPAIR, EmiStack.of(net.minecraft.world.item.Items.CRAFTING_TABLE));
         emiRegistry.addRecipeHandler(MenuType.CRAFTING, new ItemRepairCraftingRecipeHandler());
+        emiRegistry.addRecipeHandler(OrderTerminalMenu.TYPE, new OrderTerminalRecipeHandler());
+        emiRegistry.addRecipeHandler(WOTMenu.TYPE, new OrderTerminalRecipeHandler());
         for (ItemRepairRecipe recipe : emiRegistry.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING).stream()
                 .filter(r -> r instanceof ItemRepairRecipe)
                 .map(r -> (ItemRepairRecipe) r)
@@ -199,12 +245,7 @@ public class TFGEmiPlugin implements EmiPlugin {
         emiRegistry.addCategory(FLUID_VEIN_INFO);
         emiRegistry.addWorkstation(FLUID_VEIN_INFO, EmiStack.of(GTItems.PROSPECTOR_HV));
         emiRegistry.addWorkstation(FLUID_VEIN_INFO, EmiStack.of(GTItems.PROSPECTOR_LuV));
-        GTRegistries.BEDROCK_FLUID_DEFINITIONS.entries().stream().filter(entry -> {
-            boolean legacyVein = LEGACY_FLUID_VEINS.contains(entry.getKey());
-            //Effectively this
-            // return onLegacyWorldgen() ? legacyVein : !legacyVein;
-            return onLegacyWorldgen() == legacyVein;
-        }).forEach(fluidDef -> emiRegistry.addRecipe(new FluidVeinRecipe(fluidDef)));
+        GTRegistries.BEDROCK_FLUID_DEFINITIONS.entries().forEach(fluidDef -> emiRegistry.addRecipe(new FluidVeinRecipe(fluidDef)));
 
         //Greenhouse Plantable
         emiRegistry.addCategory(GREENHOUSE_PLANTABLE);
@@ -212,14 +253,51 @@ public class TFGEmiPlugin implements EmiPlugin {
             emiRegistry.addWorkstation(GREENHOUSE_PLANTABLE, EmiStack.of(GreenhousePlantableEmiRecipe.resolvePlanterBlock(plantable.getPlanterType())));
             emiRegistry.addRecipe(new GreenhousePlantableEmiRecipe(plantable));
         }
-    }
 
-    private static final Set<ResourceLocation> LEGACY_FLUID_VEINS = Set.of(
-            TFGCore.id("old_gen_heavy_oil_deposit"),
-            TFGCore.id("old_gen_light_oil_deposit"),
-            TFGCore.id("old_gen_natural_gas_deposit"),
-            TFGCore.id("old_gen_oil_deposit"),
-            TFGCore.id("old_gen_raw_oil_deposit"));
+        emiRegistry.addCategory(UNPOSTABLE);
+        emiRegistry.addWorkstation(UNPOSTABLE, EmiStack.of(BeneathBlocks.UNPOSTER.get()));
+        for (UnposterRecipe recipe : emiRegistry.getRecipeManager().getAllRecipesFor(TFGRecipeTypes.UNPOSTER.get()).stream().toList()) {
+            emiRegistry.addRecipe(new UnposterEmiRecipe(recipe));
+        }
+
+        emiRegistry.addCategory(FIELD_GUIDE);
+        emiRegistry.addWorkstation(FIELD_GUIDE, EmiStack.of(PatchouliItems.BOOK));
+        emiRegistry.addWorkstation(FIELD_GUIDE, EmiIngredient.of(TFCTags.Items.LECTERNS));
+        FieldGuideInfoLoader.load().forEach(emiRegistry::addRecipe);
+
+        //Cooking Appliances
+        emiRegistry.addCategory(COPPER_POT);
+        emiRegistry.addWorkstation(COPPER_POT, EmiStack.of(TFGBlocks.COPPER_POT.get().asItem()));
+        for (CopperPotRecipe recipe : emiRegistry.getRecipeManager().getAllRecipesFor(TFGRecipeTypes.COPPER_POT.get())) {
+            emiRegistry.addRecipe(new CopperPotEmiRecipe(recipe));
+        }
+
+        emiRegistry.addCategory(CERAMIC_POT);
+        emiRegistry.addWorkstation(CERAMIC_POT, EmiStack.of(TFGBlocks.CERAMIC_POT.get().asItem()));
+        for (CeramicPotRecipe recipe : emiRegistry.getRecipeManager().getAllRecipesFor(TFGRecipeTypes.CERAMIC_POT.get())) {
+            emiRegistry.addRecipe(new CeramicPotEmiRecipe(recipe));
+        }
+
+        emiRegistry.addCategory(SKILLET);
+        emiRegistry.addWorkstation(SKILLET, EmiStack.of(TFGBlocks.SKILLET.get().asItem()));
+        for (SkilletRecipe recipe : emiRegistry.getRecipeManager().getAllRecipesFor(TFGRecipeTypes.SKILLET.get())) {
+            emiRegistry.addRecipe(new SkilletEmiRecipe(recipe));
+        }
+
+        emiRegistry.addCategory(MIXING_BOWL);
+        emiRegistry.addWorkstation(MIXING_BOWL, EmiStack.of(TFGBlocks.MIXING_BOWL.get().asItem()));
+        for (MixingBowlRecipe recipe : emiRegistry.getRecipeManager().getAllRecipesFor(TFGRecipeTypes.MIXING_BOWL.get())) {
+            emiRegistry.addRecipe(new MixingBowlEmiRecipe(recipe));
+        }
+
+        // Baking Dish
+        emiRegistry.addCategory(BAKING_DISH);
+        emiRegistry.addWorkstation(BAKING_DISH, EmiIngredient.of(TFGTags.Items.BAKING_DISHES));
+        emiRegistry.addWorkstation(BAKING_DISH, EmiStack.of(TFGBlocks.FIRE_BOX_TOP_OVEN.get().asItem()));
+        for (BakingDishRecipe recipe : emiRegistry.getRecipeManager().getAllRecipesFor(TFGRecipeTypes.BAKING_DISH.get())) {
+            emiRegistry.addRecipe(new BakingDishEmiRecipe(recipe));
+        }
+    }
 
     private static final ResourceLocation ARROW = ResourceLocation.fromNamespaceAndPath(TFGCore.MOD_ID,
             "textures/gui/emi/arrow.png");
@@ -257,7 +335,161 @@ public class TFGEmiPlugin implements EmiPlugin {
         holder.add(widget);
     }
 
-    private boolean onLegacyWorldgen() {
-        return WorldgenVersionData.OVERWORLD_VERSION != WorldgenVersionData.OVERWORLD_TFC_1_21_BACKPORT;
+    /**
+     * Creates a GT circuit number widget.
+     * I'm sure GT has a public method for this. But it was faster to make one than to look.
+     * @param holder WidgetHolder.
+     * @param circuit Circuit number.
+     * @param offsetX X-position on screen.
+     * @param offsetY Y-position on screen.
+     */
+    public static void createCircuitNumberWidget(WidgetHolder holder, int circuit, int offsetX, int offsetY) {
+        if (circuit < 0 || circuit > 32) {
+            return;
+        }
+
+        ItemStack circuitStack = new ItemStack(GTItems.PROGRAMMED_CIRCUIT.get());
+        circuitStack.getOrCreateTag().putInt("Configuration", circuit);
+        Ingredient configuredCircuit = StrictNBTIngredient.of(circuitStack);
+
+        holder.add(new SlotWidget(EmiIngredient.of(configuredCircuit), offsetX, offsetY));
+    }
+
+    /**
+     * Creates a {@link BasinlessTieredMixer} widget.
+     * @param holder WidgetHolder.
+     * @param stack Item stack.
+     * @param offsetX X-position on screen.
+     * @param offsetY Y-position on screen.
+     * @param tier Mixer tier. [0-9]
+     * @param renderSlot Whether to render the blank slot for viewing the stack tooltip.
+     */
+    public static void createBasinlessMixerWidget(WidgetHolder holder, EmiIngredient stack, int offsetX, int offsetY, int tier, boolean renderSlot) {
+        Widget widget = new Widget() {
+            @Override
+            public Bounds getBounds() {
+                return new Bounds(offsetX, offsetY, 48, 48);
+            }
+
+            @Override
+            public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+                new BasinlessTieredMixer(MechanicalMixers.MECHANICAL_MIXERS[tier].get())
+                        .draw(graphics, offsetX, offsetY);
+            }
+        };
+        holder.add(widget);
+        if (renderSlot) {
+            TFGEmiPlugin.createBlankItemWidget(holder, stack, offsetX, offsetY - 18);
+        }
+    }
+
+    /**
+     * Creates a {@link TieredAnimatedMechanicalPress} widget without a basin.
+     * @param holder WidgetHolder.
+     * @param stack Item stack.
+     * @param offsetX X-position on screen.
+     * @param offsetY Y-position on screen.
+     * @param tier Press tier. [0-9]
+     * @param renderSlot Whether to render the blank slot for viewing the stack tooltip.
+     */
+    public static void createBasinlessPressWidget(WidgetHolder holder, EmiIngredient stack, int offsetX, int offsetY, int tier, boolean renderSlot) {
+        Widget widget = new Widget() {
+            @Override
+            public Bounds getBounds() {
+                return new Bounds(offsetX, offsetY, 48, 48);
+            }
+
+            @Override
+            public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+                new TieredAnimatedMechanicalPress(MechanicalPresses.MECHANICAL_PRESSES[tier].get(), false)
+                        .draw(graphics, offsetX, offsetY);
+            }
+        };
+        holder.add(widget);
+        if (renderSlot) {
+            TFGEmiPlugin.createBlankItemWidget(holder, stack, offsetX, offsetY - 18);
+        }
+    }
+
+    /**
+     * Creates a {@link BasinlessVacuumChamber} widget.
+     * @param holder WidgetHolder.
+     * @param stack Item stack.
+     * @param offsetX X-position on screen.
+     * @param offsetY Y-position on screen.
+     * @param mode `false` for vacuum, `true` for pressure.
+     * @param renderSlot Whether to render the blank slot for viewing the stack tooltip.
+     */
+    public static void createBasinlessVacuumChamberWidget(WidgetHolder holder, EmiIngredient stack, int offsetX, int offsetY, boolean mode, boolean renderSlot) {
+        Widget widget = new Widget() {
+            @Override
+            public Bounds getBounds() {
+                return new Bounds(offsetX, offsetY, 48, 48);
+            }
+
+            @Override
+            public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+                new BasinlessVacuumChamber()
+                        .draw(graphics, offsetX, offsetY, mode);
+            }
+        };
+        holder.add(widget);
+        if (renderSlot) {
+            TFGEmiPlugin.createBlankItemWidget(holder, stack, offsetX, offsetY - 18);
+        }
+    }
+
+    /**
+     * Gets heat sources as an EmiIngredient.
+     * @return EmiIngredient list of heat sources.
+     */
+    public static EmiIngredient heatSources() {
+        List<EmiStack> heatersList = new ArrayList<>();
+        heatersList.add(EmiStack.of(TFGBlocks.GAS_BURNER.get().asItem()));
+        heatersList.add(EmiStack.of(TFGBlocks.FIRE_BOX.get().asItem()));
+        for (OvenType type : OvenType.values()) {
+            heatersList.add(EmiStack.of(FLBlocks.CURED_OVEN_BOTTOM.get(type).get().asItem()));
+            heatersList.add(EmiStack.of(FLBlocks.INSULATED_OVEN_BOTTOM.get(type).get().asItem()));
+        }
+        return EmiIngredient.of(heatersList);
+    }
+
+    /**
+     * Gets the negative x-offset of a component to center the text.
+     * @return Text length divided by 2.
+     */
+    public static int centeredTextOffset(Component component) {
+        int tempTextLength = Minecraft.getInstance().font.width(component.getVisualOrderText());
+        return tempTextLength / 2;
+    }
+
+    /**
+     * Checks if the mouse is hovering over a stack in EMI or an EMI recipe screen.
+     * @param stack The stack to check.
+     * @return True if the mouse is hovering over the stack.
+     */
+    public static boolean isHoveringEmi(ItemStack stack) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.screen == null) {
+            return false;
+        }
+        if (mc.screen instanceof RecipeScreen) {
+            return true;
+        }
+
+        int mouseX = (int) (mc.mouseHandler.xpos() * mc.getWindow().getGuiScaledWidth() / mc.getWindow().getScreenWidth());
+        int mouseY = (int) (mc.mouseHandler.ypos() * mc.getWindow().getGuiScaledHeight() / mc.getWindow().getScreenHeight());
+
+        EmiStackInteraction hovered = EmiApi.getHoveredStack(mouseX, mouseY, false);
+        if (hovered.isEmpty()) {
+            return false;
+        }
+
+        for (EmiStack emiStack : hovered.getStack().getEmiStacks()) {
+            if (ItemStack.isSameItemSameTags(emiStack.getItemStack(), stack)) {
+                return true;
+            }
+        }
+        return false;
     }
 }

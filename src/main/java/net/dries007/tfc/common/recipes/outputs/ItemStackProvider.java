@@ -6,8 +6,11 @@
 
 package net.dries007.tfc.common.recipes.outputs;
 
+import java.util.List;
+import java.util.Map;
 import java.util.function.Supplier;
 
+import com.google.common.collect.MapMaker;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import net.minecraft.network.FriendlyByteBuf;
@@ -22,6 +25,12 @@ public record ItemStackProvider(Supplier<ItemStack> stack, ItemStackModifier[] m
     private static final ItemStackModifier[] NONE = new ItemStackModifier[0];
     private static final ItemStackProvider EMPTY = new ItemStackProvider(ItemStack.EMPTY, NONE);
     private static final ItemStackProvider COPY_INPUT = new ItemStackProvider(ItemStack.EMPTY, new ItemStackModifier[] {CopyInputModifier.INSTANCE});
+    private static final Map<ItemStack, List<ItemStackModifier>> STACK_MODIFIERS = new MapMaker().weakKeys().makeMap();
+
+    public static List<ItemStackModifier> getModifiers(ItemStack stack)
+    {
+        return STACK_MODIFIERS.getOrDefault(stack, List.of());
+    }
 
     public static ItemStackProvider empty()
     {
@@ -124,6 +133,10 @@ public record ItemStackProvider(Supplier<ItemStack> stack, ItemStackModifier[] m
         for (ItemStackModifier modifier : modifiers)
         {
             output = modifier.apply(output, input);
+        }
+        if (!output.isEmpty() && modifiers.length > 0)
+        {
+            STACK_MODIFIERS.put(output, List.of(modifiers));
         }
         return output;
     }

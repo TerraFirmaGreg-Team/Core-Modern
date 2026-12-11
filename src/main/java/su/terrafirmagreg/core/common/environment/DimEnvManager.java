@@ -379,7 +379,7 @@ public class DimEnvManager extends SavedData {
     public DecompressionEvent startDecompression(BlockPos breachPoint, RoomScan oldRoomScan) {
         for (DecompressionEvent existing : activeDecompressions) {
             if (existing.getBreachPoint().equals(breachPoint))
-                return null;
+                return existing;
         }
         DecompressionEvent event = new DecompressionEvent(level, breachPoint, oldRoomScan);
         activeDecompressions.add(event);
@@ -499,6 +499,15 @@ public class DimEnvManager extends SavedData {
     public float getTemperature(BlockPos pos) {
         Optional<Float> bubble = getHeatPumpTemperature(pos);
         return bubble.orElseGet(() -> Climate.getTemperature(level, pos));
+    }
+
+    /**
+     * Gets the average temperature at a position. Used for Ad Astra's temperature checks.
+     * Returns heat pump temperature if present, otherwise the dimension's average temperature.
+     */
+    public float getAverageTemperature(BlockPos pos) {
+        Optional<Float> bubble = getHeatPumpTemperature(pos);
+        return bubble.orElse((float) environment.temperature());
     }
 
     /**
@@ -676,6 +685,10 @@ public class DimEnvManager extends SavedData {
         }
 
         TFGCore.LOGGER.debug("Dispatching state change at {} to {} machines", pos, machines.size());
+        if (newState.getBlock() instanceof SlidingDoorBlock) {
+            dispatchSlidingDoorPositions(newState, pos);
+            return;
+        }
         for (IBlockSensitiveMachine machine : machines) {
             machine.onBlockChangeAt(pos);
         }
@@ -704,7 +717,7 @@ public class DimEnvManager extends SavedData {
     }
 
     /** Dispatches a block change at the given position to all machines listening in that chunk. */
-    private void dispatchToMachines(BlockPos pos) {
+    public void dispatchToMachines(BlockPos pos) {
         Set<IBlockSensitiveMachine> machines = blockChangeListeners.get(pos.getX() >> 4, pos.getZ() >> 4);
         if (machines == null)
             return;

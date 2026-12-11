@@ -1,6 +1,6 @@
 {
     "climate": {
-        "max_temperature": -14,
+        "max_temperature": -5,
         "min_rainfall": 75
     },
     "__comment__": "This file was automatically created by mcresources"

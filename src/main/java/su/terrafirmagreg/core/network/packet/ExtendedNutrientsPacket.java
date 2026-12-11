@@ -10,7 +10,6 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.network.NetworkEvent;
 
-import su.terrafirmagreg.core.common.food.nutrient.NutritionDataExtension;
 import su.terrafirmagreg.core.common.food.nutrient.TFGNutrients;
 
 /**
@@ -53,7 +52,7 @@ public class ExtendedNutrientsPacket {
         Player player = mc.player;
         if (player != null && player.getFoodData() instanceof TFCFoodData tfcFoodData) {
             NutritionData nutritionData = tfcFoodData.getNutrition();
-            NutritionDataExtension.onClientUpdate(nutritionData, packet.extendedNutrients);
+            nutritionData.onClientExtendedUpdate(packet.extendedNutrients);
         }
     }
 }

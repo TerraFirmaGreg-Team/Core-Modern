@@ -1,10 +1,16 @@
 package su.terrafirmagreg.core.common.data.items;
 
+import java.util.Arrays;
+import java.util.Map;
+import java.util.stream.Collectors;
+
 import com.eerussianguy.beneath.common.items.BeneathItemTags;
 import com.gregtechceu.gtceu.api.item.ComponentItem;
 import com.gregtechceu.gtceu.api.item.IComponentItem;
+import com.gregtechceu.gtceu.api.item.armor.ArmorComponentItem;
 import com.gregtechceu.gtceu.api.item.component.IItemComponent;
 import com.gregtechceu.gtceu.common.item.CoverPlaceBehavior;
+import com.gregtechceu.gtceu.common.item.armor.GTArmorMaterials;
 import com.tterrag.registrate.providers.ProviderType;
 import com.tterrag.registrate.util.entry.EntityEntry;
 import com.tterrag.registrate.util.entry.ItemEntry;
@@ -17,26 +23,29 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.food.FoodProperties;
-import net.minecraft.world.item.BucketItem;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.*;
 import net.minecraftforge.common.ForgeSpawnEggItem;
 import net.minecraftforge.common.Tags;
 
 import appeng.api.upgrades.Upgrades;
+import appeng.items.parts.PartItem;
 import de.mennomax.astikorcarts.item.CartItem;
 import earth.terrarium.adastra.common.items.vehicles.RocketItem;
 
 import su.terrafirmagreg.core.TFGCore;
 import su.terrafirmagreg.core.common.data.TFGEntities;
 import su.terrafirmagreg.core.common.data.TFGFluids;
+import su.terrafirmagreg.core.common.data.TFGTags;
 import su.terrafirmagreg.core.common.data.blocks.TFGBlocks;
 import su.terrafirmagreg.core.common.data.tfgt.TFGCovers;
 import su.terrafirmagreg.core.common.item.*;
 import su.terrafirmagreg.core.common.item.wearable.FlippersItem;
+import su.terrafirmagreg.core.common.item.wearable.LiquidFuelJetpack;
 import su.terrafirmagreg.core.common.item.wearable.SnorkelItem;
 import su.terrafirmagreg.core.common.item.wearable.SnowshoesItem;
+import su.terrafirmagreg.core.compat.ae2.provider.StorageProviderPart;
+import su.terrafirmagreg.core.compat.ae2.terminal.OrderTerminalPart;
+import su.terrafirmagreg.core.compat.ae2.terminal.WOTItem;
 import su.terrafirmagreg.core.utils.ModelUtils;
 
 @SuppressWarnings("unused")
@@ -105,6 +114,8 @@ public class TFGItems {
     public static final ItemEntry<ForgeSpawnEggItem> MONGOOSE_SPAWN_EGG = registerSpawnEgg(TFGEntities.MONGOOSE, 0x8C7355, 0x3D2B1A);
     public static final ItemEntry<ForgeSpawnEggItem> BACTRIAN_CAMEL_SPAWN_EGG = registerSpawnEgg(TFGEntities.BACTRIAN_CAMEL, 0x8C7355, 0x3D2B1A);
     public static final ItemEntry<ForgeSpawnEggItem> DROMEDARY_CAMEL_SPAWN_EGG = registerSpawnEgg(TFGEntities.DROMEDARY_CAMEL, 0x8C7355, 0x3D2B1A);
+    public static final ItemEntry<ForgeSpawnEggItem> SILK_MOTH_SPAWN_EGG = registerSpawnEgg(TFGEntities.SILK_MOTH, 0xc68acc, 0xf2dcec);
+    public static final ItemEntry<ForgeSpawnEggItem> DRAGONFLY_SPAWN_EGG = registerSpawnEgg(TFGEntities.DRAGONFLY, 0x202ab0, 0x73e1f9);
 
     @SuppressWarnings("deprecation")
     public static final ItemEntry<BucketItem> MARS_WATER_BUCKET = TFGCore.REGISTRATE.item("semiheavy_ammoniacal_water_bucket",
@@ -183,6 +194,24 @@ public class TFGItems {
                     TFGCore.id("item/wireless_card/wireless_card_layer2")))
             .register();
 
+    public static final ItemEntry<PartItem<StorageProviderPart>> CABLE_STORAGE_PROVIDER = TFGCore.REGISTRATE.item("cable_storage_provider",
+            p -> new PartItem<>(p, StorageProviderPart.class, StorageProviderPart::new))
+            .setData(ProviderType.ITEM_MODEL, NonNullBiConsumer.noop())
+            .setData(ProviderType.LANG, NonNullBiConsumer.noop())
+            .register();
+
+    public static final ItemEntry<PartItem<OrderTerminalPart>> ORDER_TERMINAL = TFGCore.REGISTRATE.item("order_terminal",
+            p -> new PartItem<>(p, OrderTerminalPart.class, OrderTerminalPart::new))
+            .setData(ProviderType.ITEM_MODEL, NonNullBiConsumer.noop())
+            .setData(ProviderType.LANG, NonNullBiConsumer.noop())
+            .register();
+
+    public static final ItemEntry<WOTItem> WIRELESS_ORDER_TERMINAL = TFGCore.REGISTRATE.item("wireless_order_terminal", p -> new WOTItem())
+            .setData(ProviderType.ITEM_MODEL, NonNullBiConsumer.noop())
+            .setData(ProviderType.LANG, NonNullBiConsumer.noop())
+            .onRegister(WOTItem::onRegister)
+            .register();
+
     public static final ItemEntry<CartItem> RNR_PLOW = TFGCore.REGISTRATE.item("rnr_plow", CartItem::new)
             .defaultModel()
             .properties(p -> p.stacksTo(1))
@@ -232,6 +261,13 @@ public class TFGItems {
             .defaultModel()
             .register();
 
+    public static final ItemEntry<ArmorComponentItem> LIQUID_FUEL_JETPACK = TFGCore.REGISTRATE.item("liquid_fuel_jetpack",
+            (p) -> new ArmorComponentItem(GTArmorMaterials.JETPACK, ArmorItem.Type.CHESTPLATE, p)
+                    .setArmorLogic(new LiquidFuelJetpack()))
+            .tag(Tags.Items.ARMORS_CHESTPLATES)
+            .setData(ProviderType.ITEM_MODEL, NonNullBiConsumer.noop())
+            .register();
+
     public static <T extends IComponentItem> NonNullConsumer<T> attach(IItemComponent components) {
         return item -> item.attachComponents(components);
     }
@@ -253,4 +289,18 @@ public class TFGItems {
             .model((ctx, prov) -> prov.generated(ctx, ResourceLocation.withDefaultNamespace("block/red_mushroom")))
             .tag(Tags.Items.MUSHROOMS, TFCTags.Items.FOODS, BeneathItemTags.UNPOSTABLE)
             .register();
+
+    public static final ItemEntry<Item> BAKING_DISH_UNFIRED = TFGCore.REGISTRATE.item("baking_dish_unfired", Item::new)
+            .properties(p -> p.stacksTo(1))
+            .model((ctx, prov) -> prov.withExistingParent(ctx.getName(), TFGCore.id("block/cooking_appliances/" + ctx.getName())))
+            .tag(TFCTags.Items.UNFIRED_POTTERY, TFCTags.Items.CLAY_RECYCLE_5, TFGTags.Items.UNFIRED_BAKING_DISHES)
+            .register();
+
+    public static final Map<DyeColor, ItemEntry<Item>> BAKING_DISHES_UNFIRED = Arrays.stream(DyeColor.values())
+            .collect(Collectors.toMap(color -> color, color -> TFGCore.REGISTRATE
+                    .item("baking_dish_" + color.getSerializedName() + "_unfired", Item::new)
+                    .properties(p -> p.stacksTo(1))
+                    .model((ctx, prov) -> prov.withExistingParent(ctx.getName(), TFGCore.id("block/cooking_appliances/" + ctx.getName())))
+                    .tag(TFCTags.Items.UNFIRED_POTTERY, TFCTags.Items.CLAY_RECYCLE_5, TFGTags.Items.UNFIRED_BAKING_DISHES)
+                    .register()));
 }
