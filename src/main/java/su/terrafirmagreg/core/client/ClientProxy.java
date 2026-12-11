@@ -36,6 +36,7 @@ import su.terrafirmagreg.core.common.data.blocks.*;
 import su.terrafirmagreg.core.common.data.items.TFGItems;
 import su.terrafirmagreg.core.common.particle.*;
 import su.terrafirmagreg.core.common.tfgt.machine.render.BouleRender;
+import su.terrafirmagreg.core.common.tfgt.machine.render.DynamicTankFluidRender;
 import su.terrafirmagreg.core.world.dimension_effects.BeneathEffects;
 import su.terrafirmagreg.core.world.dimension_effects.MercuryEffects;
 import su.terrafirmagreg.core.world.dimension_effects.VenusEffects;
@@ -179,6 +180,7 @@ public class ClientProxy extends CommonProxy {
 
     public void initializeDynamicRenders() {
         DynamicRenderManager.register(TFGCore.id("boule"), BouleRender.TYPE);
+        DynamicRenderManager.register(TFGCore.id("dynamic_tank_fluid"), DynamicTankFluidRender.TYPE);
     }
 
     @SubscribeEvent

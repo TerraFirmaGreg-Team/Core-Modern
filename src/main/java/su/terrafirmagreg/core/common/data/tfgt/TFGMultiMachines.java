@@ -10,6 +10,7 @@ import static su.terrafirmagreg.core.TFGCore.REGISTRATE;
 import java.util.*;
 import java.util.function.Supplier;
 
+import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
 import com.eerussianguy.firmalife.common.FLTags;
@@ -23,6 +24,7 @@ import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
 import com.gregtechceu.gtceu.api.data.RotationState;
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
+import com.gregtechceu.gtceu.api.fluids.PropertyFluidFilter;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.CoilWorkableElectricMultiblockMachine;
@@ -31,6 +33,7 @@ import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMa
 import com.gregtechceu.gtceu.api.machine.property.GTMachineModelProperties;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
+import com.gregtechceu.gtceu.api.multiblock.Predicates;
 import com.gregtechceu.gtceu.api.multiblock.pattern.MultiblockPatternBuilder;
 import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
 import com.gregtechceu.gtceu.api.recipe.OverclockingLogic;
@@ -42,6 +45,7 @@ import com.gregtechceu.gtceu.client.util.TooltipHelper;
 import com.gregtechceu.gtceu.common.block.BoilerFireboxType;
 import com.gregtechceu.gtceu.common.data.*;
 import com.gregtechceu.gtceu.common.data.machines.GTAEMachines;
+import com.gregtechceu.gtceu.common.data.machines.GTMultiMachines;
 import com.gregtechceu.gtceu.common.data.models.GTMachineModels;
 import com.gregtechceu.gtceu.common.machine.multiblock.electric.ActiveTransformerMachine;
 import com.gregtechceu.gtceu.common.machine.multiblock.electric.DistillationTowerMachine;
@@ -90,6 +94,7 @@ import su.terrafirmagreg.core.common.tfgt.machine.multiblock.electric.*;
 import su.terrafirmagreg.core.common.tfgt.machine.multiblock.steam.GasWellMachine;
 import su.terrafirmagreg.core.common.tfgt.machine.multiblock.steam.TFGLargeBoilerMachine;
 import su.terrafirmagreg.core.common.tfgt.machine.render.BouleRender;
+import su.terrafirmagreg.core.common.tfgt.machine.render.DynamicTankFluidRender;
 import su.terrafirmagreg.core.common.tfgt.machine.trait.GasWellTrait;
 import su.terrafirmagreg.core.common.tfgt.machine.trait.ISPOutputRecipeLogic;
 import su.terrafirmagreg.core.common.tfgt.recipe.modifier.AnimalProductModifier;
@@ -1989,6 +1994,34 @@ public class TFGMultiMachines {
 					.where(' ', any())
 					.build())
 			.register();
+
+    private static MultiblockMachineDefinition registerDynamicTank(String name, String displayName, int capacityPerBlock,
+                                                                   Supplier<? extends Block> casing, Supplier<? extends Block> glass, Supplier<? extends Block> valve,
+                                                                   @Nullable PropertyFluidFilter filter, ResourceLocation casingTexture) {
+        return REGISTRATE
+                .multiblock(name, info -> new DynamicTankMachine(info, capacityPerBlock, filter))
+                .langValue(displayName)
+                .tooltips(
+                        Component.translatable("gtceu.machine.multiblock.tank.tooltip"),
+                        Component.translatable("tfg.tooltip.machine.dynamic_tank", capacityPerBlock, DynamicTankMachine.MAX_INTERIOR),
+                        (filter != null) ? Component.translatable("gtceu.fluid_pipe.max_temperature",
+                                FormattingUtil.formatTemperature(filter.getMaxFluidTemperature())) : null)
+                .rotationState(RotationState.ALL)
+                .allowFlip(false)
+                .recipeType(GTRecipeTypes.DUMMY_RECIPES)
+                .appearanceBlock(casing)
+                .pattern(definition -> DynamicTankMachine.createPattern(definition, casing.get(), glass.get(), valve.get()))
+                .hasBER(true)
+                .modelProperty(GTMachineModelProperties.RECIPE_LOGIC_STATUS, RecipeLogic.Status.IDLE)
+                .model(GTMachineModels.createWorkableCasingMachineModel(casingTexture, GTCEu.id("block/multiblock/multiblock_tank"))
+                        .andThen(b -> b.addDynamicRenderer(DynamicTankFluidRender::makeRender))
+                )
+                .register();
+    }
+
+    public static final MultiblockMachineDefinition STEEL_DYNAMIC_TANK = registerDynamicTank("steel_dynamic_tank", "Steel Dynamic Tank",
+            64 * 10000, GTBlocks.CASING_STEEL_SOLID, GTBlocks.CLEANROOM_GLASS, GTMultiMachines.STEEL_TANK_VALVE::getBlock,
+            null, GTCEu.id("block/casings/solid/machine_casing_solid_steel"));
 
     // spotless:on
 }
