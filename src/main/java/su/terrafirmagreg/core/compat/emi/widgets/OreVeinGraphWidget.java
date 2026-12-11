@@ -3,13 +3,14 @@ package su.terrafirmagreg.core.compat.emi.widgets;
 import java.util.ArrayList;
 import java.util.List;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.Style;
-import net.minecraft.network.chat.TextColor;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
 import dev.emi.emi.api.widget.Bounds;
@@ -20,14 +21,18 @@ public class OreVeinGraphWidget extends Widget {
 
     @Getter
     public enum VeinShape {
-        CLUSTER("Cluster Vein"),
-        DISC("Disc Vein"),
-        PIPE("Pipe Vein");
+        CLUSTER("tfg.emi.ore_veins.shape.cluster"),
+        DISC("tfg.emi.ore_veins.shape.disc"),
+        PIPE("tfg.emi.ore_veins.shape.pipe");
 
-        private final String displayName;
+        private final String translationKey;
 
-        VeinShape(String displayName) {
-            this.displayName = displayName;
+        VeinShape(String translationKey) {
+            this.translationKey = translationKey;
+        }
+
+        public Component getDisplayName() {
+            return Component.translatable(translationKey);
         }
 
         public static VeinShape from(int size, int height, int radius) {
@@ -42,13 +47,23 @@ public class OreVeinGraphWidget extends Widget {
     }
 
     private static final int SURFACE_Y = 70;
+    private static final ResourceLocation OVERWORLD_DIMENSION = ResourceLocation.withDefaultNamespace("overworld");
 
-    private static final int MAIN_COLOR = 0xFFEA097B;
-    private static final int BG_COLOR = 0xFF1A0318;
-    private static final int SURFACE_COLOR = 0xFFF28730;
-    private static final int GRID_COLOR = 0xFF360431;
-    private static final int SECONDARY_COLOR = 0xFFFD6C7F;
-    private static final int TERTIARY_COLOR = 0xFF970378;
+    private static final int BG_SKY_COLOR = 0xFF26303D;
+    private static final int BG_STONE_COLOR = 0xFF262628;
+    private static final int BORDER_DARK = 0xFF373737;
+    private static final int BORDER_LIGHT = 0xFFC6C6C6;
+    private static final int GRID_COLOR = 0xFF343438;
+    private static final int ZERO_LINE_COLOR = 0xFF52525C;
+    private static final int AXIS_COLOR = 0xFFA8A8A8;
+    private static final int SURFACE_COLOR = 0xFF55AA55;
+    private static final int VEIN_BASE_COLOR = 0xFFE8A338;
+    private static final int VEIN_SPECKLE_COLOR = 0xFFFFD275;
+    private static final int LAVA_COLOR = 0xFFCF4A1F;
+    private static final int INDICATOR_COLOR = 0xFF55FFFF;
+    private static final int CROSSHAIR_COLOR = 0x60FFFFFF;
+
+    private static final int AXIS_GUTTER_WIDTH = 22;
 
     private final Bounds bounds;
     private final VeinShape shape;
@@ -61,7 +76,9 @@ public class OreVeinGraphWidget extends Widget {
     private final int radius;
     private final double density;
     private final boolean project;
+    private final boolean nearLava;
     private final int indicatorDepth;
+    private final boolean isOverworld;
 
     private final int graphMinY;
     private final int graphMaxY;
@@ -73,15 +90,29 @@ public class OreVeinGraphWidget extends Widget {
             int indicatorDepth) {
         this(x, y, width, height,
                 VeinShape.from(size, heightVal, radius),
+                OVERWORLD_DIMENSION,
                 minY, maxY, size, heightVal, radius,
-                density, project, indicatorDepth);
+                density, project, false, indicatorDepth);
     }
 
     public OreVeinGraphWidget(int x, int y, int width, int height,
-            VeinShape shape, int minY, int maxY,
-            int size, int heightVal, int radius,
+            ResourceLocation dimension,
+            int minY, int maxY, int size,
+            int heightVal, int radius,
             double density, boolean project,
-            int indicatorDepth) {
+            boolean nearLava, int indicatorDepth) {
+        this(x, y, width, height,
+                VeinShape.from(size, heightVal, radius),
+                dimension,
+                minY, maxY, size, heightVal, radius,
+                density, project, nearLava, indicatorDepth);
+    }
+
+    public OreVeinGraphWidget(int x, int y, int width, int height,
+            VeinShape shape, ResourceLocation dimension,
+            int minY, int maxY, int size, int heightVal, int radius,
+            double density, boolean project,
+            boolean nearLava, int indicatorDepth) {
         this.bounds = new Bounds(x, y, width, height);
         this.shape = shape;
         this.minY = minY;
@@ -91,7 +122,9 @@ public class OreVeinGraphWidget extends Widget {
         this.radius = radius;
         this.density = density;
         this.project = project;
+        this.nearLava = nearLava;
         this.indicatorDepth = indicatorDepth;
+        this.isOverworld = OVERWORLD_DIMENSION.equals(dimension);
 
         int effMin = project ? (SURFACE_Y + minY) : minY;
         int effMax = project ? (SURFACE_Y + maxY) : maxY;
@@ -103,8 +136,11 @@ public class OreVeinGraphWidget extends Widget {
         int targetMin = this.effectiveMinY - margin;
         int targetMax = this.effectiveMaxY + margin;
 
-        if (project || (this.effectiveMinY <= 75 && this.effectiveMaxY >= 40)) {
-            targetMax = Math.max(targetMax, SURFACE_Y + 8);
+        if (project) {
+            targetMax = Math.max(targetMax, SURFACE_Y + 14);
+            targetMin = Math.min(targetMin, SURFACE_Y - 16);
+        } else if (isOverworld && this.effectiveMaxY >= 35 && this.effectiveMinY <= 90) {
+            targetMax = Math.max(targetMax, SURFACE_Y + 10);
             targetMin = Math.min(targetMin, SURFACE_Y - 16);
         }
 
@@ -132,11 +168,19 @@ public class OreVeinGraphWidget extends Widget {
         return (int) Math.round(this.graphMinY + ratio * (this.graphMaxY - this.graphMinY));
     }
 
+    private int surfaceProfileOffset(int x, int plotLeft, int plotRight) {
+        if (!this.project) {
+            return 0;
+        }
+        int plotWidth = Math.max(1, plotRight - plotLeft);
+        double t = (double) (x - plotLeft) / plotWidth;
+        double wave = Math.sin(t * Math.PI * 2.0 - 0.5) * 3.5;
+        return (int) Math.round(wave);
+    }
+
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-
         var font = Minecraft.getInstance().font;
-        int fontHeight = font.lineHeight;
 
         int left = this.bounds.x();
         int top = this.bounds.y();
@@ -145,187 +189,235 @@ public class OreVeinGraphWidget extends Widget {
         int right = left + width;
         int bottom = top + height;
 
-        int plotLeft = left + 1;
-        int plotRight = right - 1;
+        int plotLeft = left + AXIS_GUTTER_WIDTH;
+        int plotRight = right - 2;
         int plotTop = top + 2;
         int plotBottom = bottom - 2;
 
-        // Background.
-        guiGraphics.fill(left, top, right, bottom, BG_COLOR);
+        // Strata background
+        guiGraphics.fill(left + 1, top + 1, right - 1, bottom - 1, BG_STONE_COLOR);
+        if ((this.project || this.isOverworld) && SURFACE_Y >= this.graphMinY) {
+            int surfY = Mth.clamp(worldToScreenY(SURFACE_Y, plotTop, plotBottom), plotTop, plotBottom);
+            if (surfY > plotTop) {
+                guiGraphics.fill(plotLeft, plotTop, plotRight, surfY, BG_SKY_COLOR);
+            }
+        }
 
         // Grid lines.
-        for (int yLevel = this.graphMinY; yLevel <= this.graphMaxY; yLevel += 5) {
+        for (int yLevel = this.graphMinY; yLevel <= this.graphMaxY; yLevel += 16) {
             int sy = worldToScreenY(yLevel, plotTop, plotBottom);
             if (sy >= plotTop && sy <= plotBottom) {
-                guiGraphics.fill(plotLeft, sy, plotRight, sy + 1, GRID_COLOR);
+                int lineColor = (yLevel == 0) ? ZERO_LINE_COLOR : GRID_COLOR;
+                guiGraphics.fill(plotLeft, sy, plotRight, sy + 1, lineColor);
             }
         }
 
-        // Axis Line.
-        int axisLineX = left + 10;
-        guiGraphics.fill(axisLineX, plotTop - 1, axisLineX + 1, plotBottom + 1, MAIN_COLOR);
-        String yAxisLabel = "Y";
-        guiGraphics.drawString(font, yAxisLabel, left + 3, top + 3, MAIN_COLOR, false);
-        for (int yLevel = this.graphMinY; yLevel <= this.graphMaxY; yLevel += 10) {
-            int sy = worldToScreenY(yLevel, plotTop, plotBottom);
-            if (sy >= plotTop && sy <= plotBottom) {
-                guiGraphics.fill(axisLineX - 2, sy, axisLineX, sy + 1, MAIN_COLOR);
-            }
+        // Near-lava bottom color.
+        if (this.nearLava) {
+            guiGraphics.fill(plotLeft, plotBottom - 2, plotRight, plotBottom, LAVA_COLOR);
         }
 
-        // Center vertical axis line.
-        int centerX = left + (width / 2);
-        //        guiGraphics.fill(centerX, plotTop, centerX + 1, plotBottom, GRID_COLOR);
+        // Y-axis line and ticks.
+        int axisX = plotLeft - 1;
+        guiGraphics.fill(axisX, plotTop, axisX + 1, plotBottom, AXIS_COLOR);
 
-        // Min Y and Max Y marker lines.
+        // Vein Y bounds.
         int veinBottomY = worldToScreenY(this.effectiveMinY, plotTop, plotBottom);
         int veinTopY = worldToScreenY(this.effectiveMaxY, plotTop, plotBottom);
-
         if (veinTopY > veinBottomY) {
             int tmp = veinTopY;
             veinTopY = veinBottomY;
             veinBottomY = tmp;
         }
 
-        // Guide lines for vein bounds.
-        int guideLineColor = (100 << 24) | (MAIN_COLOR & 0x00FFFFFF);
-        drawDashedHLine(guiGraphics, plotLeft, plotRight, veinTopY, guideLineColor);
-        drawDashedHLine(guiGraphics, plotLeft, plotRight, veinBottomY, guideLineColor);
-
-        // Surface reference line.
-        if (SURFACE_Y >= this.graphMinY && SURFACE_Y <= this.graphMaxY) {
-            int surfaceScreenY = worldToScreenY(SURFACE_Y, plotTop, plotBottom);
-            if (surfaceScreenY >= plotTop && surfaceScreenY <= plotBottom) {
-                drawDashedHLine(guiGraphics, plotLeft, plotRight, surfaceScreenY, SURFACE_COLOR);
-            }
-            if (this.project) {
-                guiGraphics.drawString(font, "Surface", axisLineX + 3, surfaceScreenY - fontHeight - 1, SURFACE_COLOR, false);
-            }
+        // Guide lines for vein bounds (only when fixed Y, since projected veins curve with surface).
+        int guideColor = (90 << 24) | (VEIN_BASE_COLOR & 0x00FFFFFF);
+        if (!this.project) {
+            drawDashedHLine(guiGraphics, plotLeft, plotRight, veinTopY, guideColor);
+            drawDashedHLine(guiGraphics, plotLeft, plotRight, veinBottomY, guideColor);
         }
 
-        // Vein Shape.
+        // Vein shape.
+        int centerX = plotLeft + (plotRight - plotLeft) / 2;
         int veinH = Math.max(4, veinBottomY - veinTopY);
         int centerY = (veinTopY + veinBottomY) / 2;
+        int alpha = (int) Mth.clamp(this.density * 135 + 45, 45, 180);
+        int fillColor = (alpha << 24) | (VEIN_BASE_COLOR & 0x00FFFFFF);
 
-        // Opacity scaled with vein density.
-        int alpha = (int) Mth.clamp(this.density * 180 + 35, 30, 215);
-        int baseRgb = MAIN_COLOR;
-        int fillColor = (alpha << 24) | (baseRgb & 0x00FFFFFF);
+        renderVeinShape(guiGraphics, centerX, centerY, veinTopY, veinBottomY, veinH,
+                plotLeft, plotRight, plotTop, plotBottom, fillColor, VEIN_BASE_COLOR);
 
-        renderVeinShape(guiGraphics, centerX, centerY, veinTopY, veinBottomY, veinH, plotLeft, plotRight, fillColor, baseRgb);
-
-        // Border.
-        int borderColor = MAIN_COLOR;
-        guiGraphics.fill(left, top, right, top + 1, borderColor);
-        guiGraphics.fill(left, bottom - 1, right, bottom, borderColor);
-        guiGraphics.fill(left, top, left + 1, bottom, borderColor);
-        guiGraphics.fill(right - 1, top, right, bottom, borderColor);
-
-        // Labels for Min Y & Max Y.
-        String maxText = String.valueOf(this.effectiveMaxY);
-        String minText = String.valueOf(this.effectiveMinY);
-
-        int maxTextY = Math.max(top + 2, Math.min(bottom - 18, veinTopY - 8));
-        int minTextY = Math.min(bottom - 10, Math.max(top + 10, veinBottomY + 1));
-
-        if (!this.project) {
-            guiGraphics.drawString(font, maxText, axisLineX + 3, maxTextY, MAIN_COLOR, false);
-            guiGraphics.drawString(font, minText, axisLineX + 3, minTextY, MAIN_COLOR, false);
+        // Surface reference line.
+        if ((this.project || this.isOverworld) && SURFACE_Y >= this.graphMinY && SURFACE_Y <= this.graphMaxY) {
+            int surfaceScreenY = worldToScreenY(SURFACE_Y, plotTop, plotBottom);
+            if (surfaceScreenY >= plotTop && surfaceScreenY <= plotBottom) {
+                if (this.project) {
+                    for (int x = plotLeft; x < plotRight; x++) {
+                        int sy = Mth.clamp(surfaceScreenY + surfaceProfileOffset(x, plotLeft, plotRight), plotTop, plotBottom);
+                        guiGraphics.fill(x, sy, x + 1, sy + 1, SURFACE_COLOR);
+                    }
+                } else {
+                    drawDashedHLine(guiGraphics, plotLeft, plotRight, surfaceScreenY, SURFACE_COLOR);
+                }
+                if (this.indicatorDepth > 0) {
+                    int indY = Mth.clamp(surfaceScreenY + surfaceProfileOffset(centerX, plotLeft, plotRight), plotTop + 1, plotBottom - 1);
+                    guiGraphics.fill(centerX - 1, indY - 2, centerX + 2, indY + 1, INDICATOR_COLOR);
+                }
+            }
         }
 
-        // Shape type indicator.
-        String shapeLabel = this.shape.getDisplayName();
-        guiGraphics.drawString(font, shapeLabel, right - font.width(shapeLabel) - 2, top + 2, SECONDARY_COLOR, false);
+        // Y-axis labels inside left gutter.
+        drawAxisLabels(guiGraphics, font, left + 2, axisX - 2, plotTop, plotBottom, veinTopY, veinBottomY);
 
-        // Hover effect.
-        if (this.bounds.contains(mouseX, mouseY)) {
-            guiGraphics.fill(plotLeft, mouseY, plotRight, mouseY + 1, guideLineColor);
-            guiGraphics.fill(mouseX, plotTop, mouseX + 1, plotBottom, guideLineColor);
+        // inset border.
+        guiGraphics.fill(left, top, right, top + 1, BORDER_DARK);
+        guiGraphics.fill(left, top, left + 1, bottom, BORDER_DARK);
+        guiGraphics.fill(left, bottom - 1, right, bottom, BORDER_LIGHT);
+        guiGraphics.fill(right - 1, top, right, bottom, BORDER_LIGHT);
+
+        // Hover crosshair.
+        if (this.bounds.contains(mouseX, mouseY) && mouseX >= plotLeft && mouseX < plotRight) {
+            guiGraphics.fill(plotLeft, mouseY, plotRight, mouseY + 1, CROSSHAIR_COLOR);
+            guiGraphics.fill(mouseX, plotTop, mouseX + 1, plotBottom, CROSSHAIR_COLOR);
+        }
+    }
+
+    private void drawAxisLabels(GuiGraphics guiGraphics, Font font,
+            int minX, int labelRightX, int plotTop, int plotBottom, int veinTopY, int veinBottomY) {
+        int lineH = font.lineHeight;
+        if (this.project) {
+            int surfY = worldToScreenY(SURFACE_Y, plotTop, plotBottom);
+            int surfLabelY = Mth.clamp(surfY - lineH / 2, plotTop, plotBottom - lineH);
+            String surfLabel = "0";
+            guiGraphics.drawString(font, surfLabel, Math.max(minX, labelRightX - font.width(surfLabel)), surfLabelY, SURFACE_COLOR, false);
+
+            String minLabel = formatSignedOffset(this.minY);
+            int minLabelY = Mth.clamp(veinBottomY - lineH / 2, surfLabelY + lineH + 1, plotBottom - lineH);
+            if (minLabelY <= plotBottom - lineH) {
+                guiGraphics.drawString(font, minLabel, Math.max(minX, labelRightX - font.width(minLabel)), minLabelY, VEIN_SPECKLE_COLOR, false);
+            }
+        } else {
+            String maxLabel = String.valueOf(this.effectiveMaxY);
+            String minLabel = String.valueOf(this.effectiveMinY);
+
+            int maxLabelY = Mth.clamp(veinTopY - lineH / 2, plotTop, plotBottom - lineH * 2 - 2);
+            int minLabelY = Mth.clamp(veinBottomY - lineH / 2, maxLabelY + lineH + 2, plotBottom - lineH);
+
+            guiGraphics.drawString(font, maxLabel, Math.max(minX, labelRightX - font.width(maxLabel)), maxLabelY, VEIN_SPECKLE_COLOR, false);
+            guiGraphics.drawString(font, minLabel, Math.max(minX, labelRightX - font.width(minLabel)), minLabelY, VEIN_SPECKLE_COLOR, false);
+
+            // Show tick label if it doesn't collide with min/max labels.
+            if (this.graphMinY < 0 && this.graphMaxY > 0) {
+                int zeroY = worldToScreenY(0, plotTop, plotBottom) - lineH / 2;
+                if (zeroY >= plotTop && zeroY <= plotBottom - lineH
+                        && Math.abs(zeroY - maxLabelY) >= lineH + 1
+                        && Math.abs(zeroY - minLabelY) >= lineH + 1) {
+                    String zeroLabel = "0";
+                    guiGraphics.drawString(font, zeroLabel, Math.max(minX, labelRightX - font.width(zeroLabel)), zeroY, AXIS_COLOR, false);
+                }
+            }
         }
     }
 
     private void renderVeinShape(GuiGraphics guiGraphics, int centerX, int centerY,
             int topY, int bottomY, int veinH,
-            int plotLeft, int plotRight,
+            int plotLeft, int plotRight, int plotTop, int plotBottom,
             int fillColor, int outlineColor) {
-        int maxRadiusX = Math.max(6, (plotRight - plotLeft) / 2 - 4);
+        int plotW = plotRight - plotLeft;
+        int maxRadiusX = Math.max(6, plotW / 2 - 4);
 
         switch (this.shape) {
             case CLUSTER -> {
-                int rx = Math.min(maxRadiusX, Math.max(8, (int) (veinH * 0.65)));
-                int ry = Math.max(2, veinH / 2);
-                drawFilledEllipse(guiGraphics, centerX, centerY, rx, ry, fillColor);
-                drawEllipseOutline(guiGraphics, centerX, centerY, rx, ry, outlineColor);
+                int scaledSize = this.size > 0 ? Mth.clamp((int) Math.round(this.size * 0.55), 8, maxRadiusX) : 14;
+                int rx = Math.min(maxRadiusX, scaledSize);
+                int ry = Math.max(3, veinH / 2);
+                drawClusterShape(guiGraphics, centerX, centerY, rx, ry, plotLeft, plotRight, plotTop, plotBottom, fillColor, outlineColor);
             }
             case DISC -> {
-                int rx = Math.min(maxRadiusX, Math.max(12, (int) (maxRadiusX * 0.85)));
-                int halfH = Math.max(2, veinH / 2);
+                int scaledSize = this.size > 0 ? Mth.clamp((int) Math.round(this.size * 0.75), 14, maxRadiusX) : maxRadiusX - 2;
+                int rx = Math.min(maxRadiusX, scaledSize);
+                int halfH = Math.max(3, veinH / 2);
                 int discTop = centerY - halfH;
                 int discBottom = centerY + halfH;
-                guiGraphics.fill(centerX - rx, discTop, centerX + rx + 1, discBottom + 1, fillColor);
-                drawRectOutline(guiGraphics, centerX - rx, discTop, centerX + rx + 1, discBottom + 1, outlineColor);
-                drawRectOutline(guiGraphics, centerX - rx + 4, discTop, centerX + rx - 3, discBottom + 1, (200 << 24) | (outlineColor & 0x00FFFFFF));
-                drawRectOutline(guiGraphics, centerX - rx + 16, discTop, centerX + rx - 15, discBottom + 1, (100 << 24) | (outlineColor & 0x00FFFFFF));
-                drawRectOutline(guiGraphics, centerX - rx + 32, discTop, centerX + rx - 31, discBottom + 1, (50 << 24) | (outlineColor & 0x00FFFFFF));
+                drawSlabShape(guiGraphics, centerX, rx, discTop, discBottom, plotLeft, plotRight, plotTop, plotBottom, fillColor, outlineColor);
             }
             case PIPE -> {
-                int rx = Math.min(maxRadiusX, Math.max(4, Math.min(12, this.radius > 0 ? this.radius * 2 : 6)));
-                guiGraphics.fill(centerX - rx, topY, centerX + rx + 1, bottomY + 1, fillColor);
-                drawRectOutline(guiGraphics, centerX - rx, topY, centerX + rx + 1, bottomY + 1, outlineColor);
+                int rx = Math.min(maxRadiusX, Mth.clamp(this.radius > 0 ? this.radius : 6, 4, 16));
+                drawSlabShape(guiGraphics, centerX, rx, topY, bottomY, plotLeft, plotRight, plotTop, plotBottom, fillColor, outlineColor);
             }
         }
     }
 
-    private void drawFilledEllipse(GuiGraphics graphics, int cx, int cy, int rx, int ry, int fillColor) {
-        if (rx <= 0 || ry <= 0)
+    private void drawClusterShape(GuiGraphics graphics, int cx, int cy, int rx, int ry,
+            int plotLeft, int plotRight, int plotTop, int plotBottom,
+            int fillColor, int outlineColor) {
+        if (rx <= 0 || ry <= 0) {
             return;
-        for (int y = cy - ry; y <= cy + ry; y++) {
-            int dy = y - cy;
-            double ratio = (double) (dy * dy) / (ry * ry);
-            if (ratio <= 1.0) {
-                int dx = (int) Math.round(rx * Math.sqrt(1.0 - ratio));
-                graphics.fill(cx - dx, y, cx + dx + 1, y + 1, fillColor);
-            }
         }
-    }
-
-    private void drawEllipseOutline(GuiGraphics graphics, int cx, int cy, int rx, int ry, int outlineColor) {
-        if (rx <= 0 || ry <= 0)
-            return;
-        int prevDx = -1;
-        for (int y = cy - ry; y <= cy + ry; y++) {
-            int dy = y - cy;
-            double ratio = (double) (dy * dy) / (ry * ry);
+        int xStart = Math.max(plotLeft, cx - rx);
+        int xEnd = Math.min(plotRight - 1, cx + rx);
+        for (int x = xStart; x <= xEnd; x++) {
+            int dx = x - cx;
+            double ratio = (double) (dx * dx) / (rx * rx);
             if (ratio <= 1.0) {
-                int dx = (int) Math.round(rx * Math.sqrt(1.0 - ratio));
-                graphics.fill(cx - dx, y, cx - dx + 1, y + 1, outlineColor);
-                graphics.fill(cx + dx, y, cx + dx + 1, y + 1, outlineColor);
-
-                if (dy == -ry || dy == ry) {
-                    graphics.fill(cx - dx, y, cx + dx + 1, y + 1, outlineColor);
-                } else if (prevDx != -1 && Math.abs(dx - prevDx) > 1) {
-                    int minX = Math.min(dx, prevDx);
-                    int maxX = Math.max(dx, prevDx);
-                    graphics.fill(cx - maxX, y, cx - minX + 1, y + 1, outlineColor);
-                    graphics.fill(cx + minX, y, cx + maxX + 1, y + 1, outlineColor);
+                int halfH = (int) Math.round(ry * Math.sqrt(1.0 - ratio));
+                int surfShift = surfaceProfileOffset(x, plotLeft, plotRight);
+                int colTop = Mth.clamp(cy - halfH + surfShift, plotTop, plotBottom);
+                int colBottom = Mth.clamp(cy + halfH + surfShift, plotTop, plotBottom);
+                if (colBottom >= colTop) {
+                    graphics.fill(x, colTop, x + 1, colBottom + 1, fillColor);
+                    graphics.fill(x, colTop, x + 1, colTop + 1, outlineColor);
+                    graphics.fill(x, colBottom, x + 1, colBottom + 1, outlineColor);
+                    drawOreSpecklesColumn(graphics, x, colTop + 1, colBottom - 1);
                 }
-                prevDx = dx;
             }
         }
     }
 
-    private void drawRectOutline(GuiGraphics graphics, int x1, int y1, int x2, int y2, int color) {
-        graphics.fill(x1, y1, x2, y1 + 1, color);
-        graphics.fill(x1, y2 - 1, x2, y2, color);
-        graphics.fill(x1, y1, x1 + 1, y2, color);
-        graphics.fill(x2 - 1, y1, x2, y2, color);
+    private void drawSlabShape(GuiGraphics graphics, int cx, int rx, int yTop, int yBottom,
+            int plotLeft, int plotRight, int plotTop, int plotBottom,
+            int fillColor, int outlineColor) {
+        int xStart = Math.max(plotLeft, cx - rx);
+        int xEnd = Math.min(plotRight - 1, cx + rx);
+        for (int x = xStart; x <= xEnd; x++) {
+            int surfShift = surfaceProfileOffset(x, plotLeft, plotRight);
+            int colTop = Mth.clamp(yTop + surfShift, plotTop, plotBottom);
+            int colBottom = Mth.clamp(yBottom + surfShift, plotTop, plotBottom);
+            if (colBottom >= colTop) {
+                graphics.fill(x, colTop, x + 1, colBottom + 1, fillColor);
+                if (x == xStart || x == xEnd) {
+                    graphics.fill(x, colTop, x + 1, colBottom + 1, outlineColor);
+                } else {
+                    graphics.fill(x, colTop, x + 1, colTop + 1, outlineColor);
+                    graphics.fill(x, colBottom, x + 1, colBottom + 1, outlineColor);
+                    drawOreSpecklesColumn(graphics, x, colTop + 1, colBottom - 1);
+                }
+            }
+        }
+    }
+
+    private void drawOreSpecklesColumn(GuiGraphics graphics, int x, int yStart, int yEnd) {
+        if (yEnd < yStart) {
+            return;
+        }
+        int threshold = (int) Mth.clamp(this.density * 45.0, 4.0, 45.0);
+        for (int y = yStart; y <= yEnd; y += 2) {
+            int hash = Math.abs((x * 73856093) ^ (y * 19349663)) % 100;
+            if (hash < threshold) {
+                graphics.fill(x, y, x + 1, y + 1, VEIN_SPECKLE_COLOR);
+            }
+        }
     }
 
     private void drawDashedHLine(GuiGraphics graphics, int x1, int x2, int y, int color) {
-        for (int x = x1; x <= x2; x += 4) {
+        for (int x = x1; x < x2; x += 4) {
             int endX = Math.min(x + 2, x2);
             graphics.fill(x, y, endX, y + 1, color);
         }
+    }
+
+    private static String formatSignedOffset(int val) {
+        return val > 0 ? "+" + val : String.valueOf(val);
     }
 
     @Override
@@ -333,53 +425,59 @@ public class OreVeinGraphWidget extends Widget {
         List<ClientTooltipComponent> tooltips = new ArrayList<>();
 
         if (this.bounds.contains(mouseX, mouseY)) {
-            tooltips.add(ClientTooltipComponent.create(Component.literal(this.shape.getDisplayName()).setStyle(Style.EMPTY.withColor(TextColor.fromRgb(TERTIARY_COLOR))).getVisualOrderText()));
+            tooltips.add(ClientTooltipComponent.create(
+                    this.shape.getDisplayName().copy().withStyle(ChatFormatting.GOLD).getVisualOrderText()));
 
-            MutableComponent rangeStr = Component.literal("§7Y Range: ");
+            MutableComponent rangeStr = Component.translatable("tfg.emi.ore_veins.graph.y_range")
+                    .withStyle(ChatFormatting.GRAY);
             if (this.project) {
-                rangeStr.append("Surface Height §f").setStyle(Style.EMPTY.withColor(TextColor.fromRgb(SURFACE_COLOR)))
-                        .append((this.minY > 0 ? "§f+" + this.minY : "§f" + this.minY) + "§7 → §f" + (this.maxY > 0 ? "§f+" + this.maxY : "§f" + this.maxY));
+                rangeStr.append(Component.translatable("tfg.emi.ore_veins.graph.surface_offset",
+                        formatSignedOffset(this.minY), formatSignedOffset(this.maxY))
+                        .withStyle(ChatFormatting.GREEN));
             } else {
-                rangeStr.append("§f" + this.effectiveMinY + "§7 → §f" + this.effectiveMaxY);
+                rangeStr.append(Component.literal(this.effectiveMinY + " -> " + this.effectiveMaxY)
+                        .withStyle(ChatFormatting.WHITE));
             }
             tooltips.add(ClientTooltipComponent.create(rangeStr.getVisualOrderText()));
 
             tooltips.add(ClientTooltipComponent.create(
-                    Component.literal(String.format("§7Density: §f%.0f%%", this.density * 100)).getVisualOrderText()));
+                    Component.translatable("tfg.emi.ore_veins.graph.density", Math.round(this.density * 100))
+                            .withStyle(ChatFormatting.GRAY).getVisualOrderText()));
 
             switch (this.shape) {
                 case CLUSTER -> {
                     if (this.size > 0) {
-                        tooltips.add(ClientTooltipComponent.create(Component.literal("§7Cluster Size: §f" + this.size).getVisualOrderText()));
+                        tooltips.add(ClientTooltipComponent.create(
+                                Component.translatable("tfg.emi.ore_veins.graph.cluster_size", this.size)
+                                        .withStyle(ChatFormatting.GRAY).getVisualOrderText()));
                     }
                 }
-                case DISC -> {
-                    tooltips.add(ClientTooltipComponent.create(
-                            Component.literal("§7Radius: §f" + this.size + (this.height > 0 ? " §7| Height: §f" + this.height : "")).getVisualOrderText()));
-                }
-                case PIPE -> {
-                    tooltips.add(ClientTooltipComponent.create(
-                            Component.literal("§7Radius: §f" + this.radius + (this.height > 0 ? " §7| Height: §f" + this.height : "")).getVisualOrderText()));
-                }
+                case DISC -> tooltips.add(ClientTooltipComponent.create(
+                        Component.translatable("tfg.emi.ore_veins.graph.disc_size", this.size, this.height)
+                                .withStyle(ChatFormatting.GRAY).getVisualOrderText()));
+                case PIPE -> tooltips.add(ClientTooltipComponent.create(
+                        Component.translatable("tfg.emi.ore_veins.graph.pipe_size", this.radius, this.height)
+                                .withStyle(ChatFormatting.GRAY).getVisualOrderText()));
+            }
+
+            if (this.indicatorDepth > 0) {
+                tooltips.add(ClientTooltipComponent.create(
+                        Component.translatable("tfg.emi.ore_veins.graph.indicator_depth", this.indicatorDepth)
+                                .withStyle(ChatFormatting.AQUA).getVisualOrderText()));
             }
 
             int plotTop = this.bounds.y() + 2;
             int plotBottom = this.bounds.y() + this.bounds.height() - 2;
-            int hoverY;
-            MutableComponent hoverYTxt;
-
             if (this.project) {
-                hoverY = screenToWorldY(mouseY, plotTop, plotBottom) - SURFACE_Y;
-                hoverYTxt = Component.literal("Surface Distance§f: ").setStyle(Style.EMPTY.withColor(TextColor.fromRgb(SURFACE_COLOR)));
+                int hoverOffset = screenToWorldY(mouseY, plotTop, plotBottom) - SURFACE_Y;
+                tooltips.add(ClientTooltipComponent.create(
+                        Component.translatable("tfg.emi.ore_veins.graph.hover_surface", formatSignedOffset(hoverOffset))
+                                .withStyle(ChatFormatting.GREEN).getVisualOrderText()));
             } else {
-                hoverY = screenToWorldY(mouseY, plotTop, plotBottom);
-                hoverYTxt = Component.literal("§eY§f: ");
-            }
-            tooltips.add(ClientTooltipComponent.create(hoverYTxt.append("§f" + hoverY).getVisualOrderText()));
-
-            if (this.indicatorDepth > 0) {
-                tooltips.add(ClientTooltipComponent.create(Component.literal("Indicator Depth§f: ").setStyle(Style.EMPTY.withColor(TextColor.fromRgb(SECONDARY_COLOR)))
-                        .append("§f" + this.indicatorDepth + " blocks").getVisualOrderText()));
+                int hoverY = screenToWorldY(mouseY, plotTop, plotBottom);
+                tooltips.add(ClientTooltipComponent.create(
+                        Component.translatable("tfg.emi.ore_veins.graph.hover_y", hoverY)
+                                .withStyle(ChatFormatting.YELLOW).getVisualOrderText()));
             }
         }
 

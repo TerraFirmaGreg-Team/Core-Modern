@@ -2,7 +2,10 @@ package su.terrafirmagreg.core.compat.emi;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import com.eerussianguy.beneath.common.blocks.BeneathBlocks;
 import com.eerussianguy.firmalife.common.blocks.FLBlocks;
@@ -111,11 +114,25 @@ public class TFGEmiPlugin implements EmiPlugin {
     public static final EmiRecipeCategory BAKING_DISH = new EmiRecipeCategory(TFGCore.id("baking_dish"),
             EmiStack.of(TFGBlocks.BAKING_DISHES.get(DyeColor.RED).get()));
 
+    private static final List<ResourceLocation> DIMENSION_TAB_ORDER = List.of(
+            ResourceLocation.withDefaultNamespace("overworld"),
+            ResourceLocation.withDefaultNamespace("the_nether"),
+            ResourceLocation.fromNamespaceAndPath("ad_astra", "moon"),
+            ResourceLocation.fromNamespaceAndPath("ad_astra", "mars"),
+            ResourceLocation.fromNamespaceAndPath("ad_astra", "venus"),
+            ResourceLocation.fromNamespaceAndPath("ad_astra", "mercury"),
+            ResourceLocation.fromNamespaceAndPath("ad_astra", "glacio"));
+
     public static EmiRecipeCategory getOreVeinCategory(ResourceLocation dimension) {
         return ORE_VEIN_CATEGORIES.computeIfAbsent(dimension, dim -> {
             ResourceLocation categoryId = TFGCore.id("ore_vein_info/" + dim.getNamespace() + "/" + dim.getPath());
             EmiRenderable icon = createDimensionCategoryIcon(dim);
-            return new EmiRecipeCategory(categoryId, icon);
+            return new EmiRecipeCategory(categoryId, icon) {
+                @Override
+                public Component getName() {
+                    return Component.translatable("tfg.emi.ore_veins.category." + dim.getNamespace() + "." + dim.getPath());
+                }
+            };
         });
     }
 
@@ -129,10 +146,13 @@ public class TFGEmiPlugin implements EmiPlugin {
         return (raw, x, y, delta) -> {
             prospector.render(raw, x, y, delta);
             raw.pose().pushPose();
-            raw.pose().translate(x + 3, y + 6, 100);
-            raw.pose().scale(0.9f, 0.9f, 1.0f);
-            dimensionStack.render(raw, 0, 0, delta);
-            raw.pose().popPose();
+            try {
+                raw.pose().translate(x + 3, y + 6, 100);
+                raw.pose().scale(0.9f, 0.9f, 1.0f);
+                dimensionStack.render(raw, 0, 0, delta);
+            } finally {
+                raw.pose().popPose();
+            }
         };
     }
 
@@ -175,17 +195,25 @@ public class TFGEmiPlugin implements EmiPlugin {
                 null, null, 50, null,
                 null));
 
-        Set<ResourceLocation> registeredDimensions = new HashSet<>();
+        List<ResourceLocation> orderedDimensions = oreVeinRecipes.stream()
+                .map(OreVeinInfoRecipe::getDimension)
+                .distinct()
+                .sorted(Comparator.comparingInt((ResourceLocation dim) -> {
+                    int idx = DIMENSION_TAB_ORDER.indexOf(dim);
+                    return idx >= 0 ? idx : Integer.MAX_VALUE;
+                }).thenComparing(ResourceLocation::toString))
+                .toList();
+
+        for (ResourceLocation dim : orderedDimensions) {
+            EmiRecipeCategory category = getOreVeinCategory(dim);
+            emiRegistry.addCategory(category);
+            emiRegistry.addWorkstation(category, EmiStack.of(GTItems.PROSPECTOR_LV));
+            emiRegistry.addWorkstation(category, EmiStack.of(GTItems.PROSPECTOR_HV));
+            emiRegistry.addWorkstation(category, EmiStack.of(GTItems.PROSPECTOR_LuV));
+            emiRegistry.addWorkstation(category, EmiIngredient.of(ItemTags.create(ResourceLocation.fromNamespaceAndPath("tfc", "propicks"))));
+        }
+
         for (OreVeinInfoRecipe recipe : oreVeinRecipes) {
-            ResourceLocation dim = recipe.getDimension();
-            if (registeredDimensions.add(dim)) {
-                EmiRecipeCategory category = getOreVeinCategory(dim);
-                emiRegistry.addCategory(category);
-                emiRegistry.addWorkstation(category, EmiStack.of(GTItems.PROSPECTOR_LV));
-                emiRegistry.addWorkstation(category, EmiStack.of(GTItems.PROSPECTOR_HV));
-                emiRegistry.addWorkstation(category, EmiStack.of(GTItems.PROSPECTOR_LuV));
-                emiRegistry.addWorkstation(category, EmiIngredient.of(ItemTags.create(ResourceLocation.fromNamespaceAndPath("tfc", "propicks"))));
-            }
             emiRegistry.addRecipe(recipe);
         }
 
