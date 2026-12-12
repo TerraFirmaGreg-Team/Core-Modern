@@ -353,6 +353,54 @@ public class TFGMachines {
 
     }
 
+    public static final MachineDefinition[] STEAM_FLUID_IMPORT_HATCH = registerSteamFluidHatch(
+            "steam_fluid_import_hatch",
+            "Steam Import Hatch",
+            IO.IN,
+            new int[] { GTValues.HV, GTValues.EV, GTValues.IV, GTValues.LuV, GTValues.ZPM, GTValues.UV },
+            TFGPartAbility.STEAM_FLUID_INPUT);
+
+    public static final MachineDefinition[] STEAM_FLUID_EXPORT_HATCH = registerSteamFluidHatch(
+            "steam_fluid_export_hatch",
+            "Steam Export Hatch",
+            IO.OUT,
+            new int[] { GTValues.HV, GTValues.EV, GTValues.IV, GTValues.LuV, GTValues.ZPM, GTValues.UV },
+            TFGPartAbility.STEAM_FLUID_OUTPUT);
+
+    private static MachineDefinition[] registerSteamFluidHatch(
+            String name,
+            String displayName,
+            IO io,
+            int[] tiers,
+            PartAbility... abilities) {
+        boolean isOutput = io == IO.OUT;
+        return GTMachineUtils.registerTieredMachines(
+                REGISTRATE,
+                name,
+                (info, tier) -> new SteamFluidHatchPartMachine(info, tier, io),
+                (tier, builder) -> builder
+                        .langValue(GTValues.VNF[tier] + " " + displayName)
+                        .rotationState(RotationState.ALL)
+                        .abilities(abilities)
+                        .modelProperty(GTMachineModelProperties.IS_FORMED, false)
+                        .colorOverlayTieredHullModel(
+                                GTCEu.id(isOutput ? "block/overlay/machine/overlay_pipe_out_emissive"
+                                        : "block/overlay/machine/overlay_pipe_in_emissive"),
+                                null,
+                                GTCEu.id("block/overlay/machine/"
+                                        + (isOutput ? OVERLAY_FLUID_HATCH_OUTPUT : OVERLAY_FLUID_HATCH_INPUT)))
+                        .tooltips(
+                                Component.translatable(isOutput ? "gtceu.machine.fluid_hatch.export.tooltip"
+                                        : "gtceu.machine.fluid_hatch.import.tooltip"),
+                                Component.translatable("tfg.tooltip.machine.steam_fluid_hatch"),
+                                Component.translatable(
+                                        "gtceu.universal.tooltip.fluid_storage_capacity",
+                                        FormattingUtil.formatNumbers(SteamFluidHatchPartMachine.getCapacityForTier(tier))))
+                        .allowCoverOnFront(true)
+                        .register(),
+                tiers);
+    }
+
     public static final MachineDefinition ME_ASSEMBLER_REDSTONE_PORT = REGISTRATE
             .machine("me_assembler_redstone_port", MEAssemblerRedstonePort::new)
             .rotationState(RotationState.ALL)

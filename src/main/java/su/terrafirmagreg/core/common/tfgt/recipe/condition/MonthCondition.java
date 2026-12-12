@@ -112,8 +112,7 @@ public class MonthCondition extends RecipeCondition<MonthCondition> {
                 calendar.getCalendarTicks(),
                 calendar.getCalendarDaysInMonth());
 
-        boolean passes = matches(current);
-        return isReverse != passes;
+        return matches(current);
     }
 
     /**

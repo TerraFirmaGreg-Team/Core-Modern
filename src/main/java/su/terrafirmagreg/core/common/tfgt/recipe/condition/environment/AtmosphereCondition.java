@@ -10,6 +10,7 @@ import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.RecipeCondition;
 import com.gregtechceu.gtceu.api.recipe.condition.RecipeConditionType;
+import com.gregtechceu.gtceu.api.recipe.gui.RecipeUIModifier;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
@@ -21,6 +22,15 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.registries.ForgeRegistries;
+
+import brachy.modularui.api.drawable.Text;
+import brachy.modularui.drawable.GuiTextures;
+import brachy.modularui.integration.recipeviewer.RecipeSlotRole;
+import brachy.modularui.integration.recipeviewer.RecipeViewerSlotWidget;
+import brachy.modularui.integration.recipeviewer.entry.fluid.FluidEntryList;
+import brachy.modularui.integration.recipeviewer.entry.fluid.FluidStackList;
+import brachy.modularui.integration.recipeviewer.entry.fluid.FluidTagList;
+import brachy.modularui.widgets.layout.Flow;
 
 import su.terrafirmagreg.core.common.data.TFGTags;
 import su.terrafirmagreg.core.common.data.tfgt.TFGRecipeConditions;
@@ -141,6 +151,42 @@ public class AtmosphereCondition extends RecipeCondition<AtmosphereCondition> {
         if (fluid != null)
             return atmosphere == fluid;
         return atmosphere == null;
+    }
+
+    /**
+     * like DimensionCondition. The slot is a catalyst so the gas shows these recipes as use.
+     */
+
+    @Override
+    public RecipeUIModifier modifyUI() {
+        FluidEntryList entries = displayEntries();
+        if (entries == null)
+            return super.modifyUI(); // vacuum: text only
+
+        return (recipe, widget) -> {
+            Flow row = Flow.row().coverChildrenHeight().widthRel(1f);
+            row.child(Text.lang("tfg.tooltip.recipe_condition.atmosphere", "").asWidget());
+            row.child(RecipeViewerSlotWidget.create(FluidStack.class)
+                    .value(entries)
+                    .marginLeft(2)
+                    .recipeSlotRole(RecipeSlotRole.CATALYST)
+                    .background(GuiTextures.SLOT_FLUID));
+            widget.textComponents.child(row);
+        };
+    }
+
+    private @Nullable FluidEntryList displayEntries() {
+        if (fluidTag != null) {
+            FluidTagList tags = new FluidTagList();
+            tags.add(fluidTag, 1000, null);
+            return tags;
+        }
+        if (fluid != null) {
+            FluidStackList fluids = new FluidStackList();
+            fluids.add(new FluidStack(fluid, 1000));
+            return fluids;
+        }
+        return null;
     }
 
     @Override
