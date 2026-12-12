@@ -114,8 +114,7 @@ public class SeasonCondition extends RecipeCondition<SeasonCondition> {
                 calendar.getCalendarDaysInMonth());
         Season current = fromMonth(currentMonth);
 
-        boolean passes = matches(current);
-        return isReverse != passes;
+        return matches(current);
     }
 
     /**

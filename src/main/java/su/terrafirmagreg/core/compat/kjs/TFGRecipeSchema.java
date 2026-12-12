@@ -124,6 +124,23 @@ public interface TFGRecipeSchema {
             return this.addCondition(AverageRainfallCondition.lessThan(value));
         }
 
+        // Light Conditions
+        public GTRecipeSchema.GTRecipeJS lightLevel(int minLight) {
+            return this.addCondition(new LightLevelCondition(false, minLight));
+        }
+
+        public GTRecipeSchema.GTRecipeJS lightLevel(int minLight, boolean reverse) {
+            return this.addCondition(new LightLevelCondition(reverse, minLight));
+        }
+
+        public GTRecipeSchema.GTRecipeJS skyAccess() {
+            return this.addCondition(new SkyAccessCondition(false));
+        }
+
+        public GTRecipeSchema.GTRecipeJS skyAccess(boolean reverse) {
+            return this.addCondition(new SkyAccessCondition(reverse));
+        }
+
     }
 
     RecipeSchema SCHEMA = new RecipeSchema(
