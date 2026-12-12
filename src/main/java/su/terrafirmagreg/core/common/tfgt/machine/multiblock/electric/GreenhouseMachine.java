@@ -21,6 +21,7 @@ import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
 import com.gregtechceu.gtceu.api.recipe.content.Content;
 import com.gregtechceu.gtceu.api.recipe.ingredient.SizedIngredient;
+import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 
 import net.dries007.tfc.common.capabilities.food.FoodCapability;
 import net.minecraft.ChatFormatting;
@@ -45,6 +46,34 @@ public class GreenhouseMachine extends WorkableElectricMultiblockMachine {
             if (output instanceof ItemStack stack)
                 FoodCapability.updateFoodDecayOnCreate(stack);
         };
+
+        @SyncToClient
+        private int clientProgress = 0;
+
+        @Override
+        public void setupRecipe(GTRecipe recipe) {
+            clientProgress = 0;
+            syncDataHolder.markClientSyncFieldDirty("clientProgress");
+            super.setupRecipe(recipe);
+        }
+
+        @Override
+        public void handleRecipeWorking() {
+            super.handleRecipeWorking();
+            // Simply refresh less often as every ticks isn't needed
+            if (clientProgress != progress && (progress % 20 == 0 || progress >= getDuration())) {
+                clientProgress = progress;
+                syncDataHolder.markClientSyncFieldDirty("clientProgress");
+            }
+        }
+
+        @Override
+        public double getProgressPercent() {
+            if (!isRemote())
+                return super.getProgressPercent();
+            GTRecipe recipe = getLastUnrolledRecipe();
+            return recipe == null || recipe.duration <= 0 ? 0.0 : Math.min(1.0, clientProgress / (double) recipe.duration);
+        }
 
         public GreenhouseRecipeLogic() {
             super();

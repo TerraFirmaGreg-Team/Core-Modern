@@ -951,12 +951,13 @@ public class TFGMultiMachines {
                     .build())
             .register();
     public static final MultiblockMachineDefinition PRECISION_FABRICATOR = REGISTRATE
-            .multiblock("high_temp_precision_fabricator", CoilWorkableElectricMultiblockMachine::new)
+            .multiblock("high_temp_precision_fabricator", PrecisionFabricatorMachine::new)
             .rotationState(RotationState.NON_Y_AXIS)
             .allowExtendedFacing(false)
 			.tooltips(
 					Component.translatable("tfg.tooltip.machine.high_temp_precision_fabricator_1"),
-					Component.translatable("tfg.tooltip.machine.high_temp_precision_fabricator_2"),
+                    Component.translatable("tfg.tooltip.machine.high_temp_precision_fabricator_2"),
+                    Component.translatable("tfg.tooltip.machine.high_temp_precision_fabricator_3"),
 					Component.translatable("gtceu.machine.electric_blast_furnace.tooltip.0"),
 					Component.translatable("gtceu.machine.electric_blast_furnace.tooltip.1"),
 					Component.translatable("gtceu.machine.electric_blast_furnace.tooltip.2"),
@@ -975,7 +976,7 @@ public class TFGMultiMachines {
                             .and(abilities(PartAbility.INPUT_ENERGY).setMinGlobalLimited(1).setMaxGlobalLimited(2)))
                     .where('B', blocks(GTBlocks.CASING_STEEL_SOLID.get()))
                     .where('C', heatingCoils())
-                    .where('D', blocks(TFGBlocks.QUARTZ_CRUCIBLE.get()))
+                    .where('D', blocks(PrecisionFabricatorMachine.getCrucibleBlocks()))
                     .where('E', blocks(GTBlocks.CASING_TEMPERED_GLASS.get()))
                     .where('F', blocks(GTBlocks.CASING_STEEL_GEARBOX.get()))
                     .where('#', air())
@@ -987,7 +988,7 @@ public class TFGMultiMachines {
                     .andThen(b -> b.addDynamicRenderer(BouleRender::makeRender))
             )
             .additionalDisplay((controller, syncManager) -> {
-                if (!(controller instanceof CoilWorkableElectricMultiblockMachine coilMachine))
+                if (!(controller instanceof PrecisionFabricatorMachine coilMachine))
                     return Collections.emptyList();
                 BooleanSyncValue isFormed = syncManager.getOrCreateSyncHandler("isFormed", BooleanSyncValue.class,
                         () -> new BooleanSyncValue(controller::isFormed));
@@ -995,14 +996,20 @@ public class TFGMultiMachines {
                         () -> new IntSyncValue(() -> coilMachine.getCoilType().getCoilTemperature()));
                 IntSyncValue machineTier = syncManager.getOrCreateSyncHandler("machineTier", IntSyncValue.class,
                         () -> new IntSyncValue(coilMachine::getTier));
+                IntSyncValue crucibleTier = syncManager.getOrCreateSyncHandler("crucibleTier", IntSyncValue.class, // ← 2 : nouvelle ligne
+                        () -> new IntSyncValue(coilMachine::getCrucibleTier));
 
-                return Collections.singletonList(Text
-                        .dynamic(() -> Component.translatable("gtceu.multiblock.blast_furnace.max_temperature",
-                                Component.literal(
-                                                FormattingUtil.formatNumbers(coilTemperature.getIntValue() +
-                                                        100L * Math.max(0, machineTier.getIntValue() - GTValues.MV)) + "K")
-                                        .setStyle(Style.EMPTY.withColor(ChatFormatting.RED))))
-                        .asWidget().setEnabledIf(w -> isFormed.getBoolValue()));
+                return List.of(Text
+                                .dynamic(() -> Component.translatable("gtceu.multiblock.blast_furnace.max_temperature",
+                                        Component.literal(
+                                                        FormattingUtil.formatNumbers(coilTemperature.getIntValue() +
+                                                                100L * Math.max(0, machineTier.getIntValue() - GTValues.MV)) + "K")
+                                                .setStyle(Style.EMPTY.withColor(ChatFormatting.RED))))
+                                .asWidget().setEnabledIf(w -> isFormed.getBoolValue()),
+                        Text.dynamic(() -> Component.translatable("tfg.multiblock.precision_fabricator.crucible",
+                                        PrecisionFabricatorMachine.getCrucibleName(crucibleTier.getIntValue()).copy()
+                                                .setStyle(Style.EMPTY.withColor(ChatFormatting.AQUA))))
+                                .asWidget().setEnabledIf(w -> isFormed.getBoolValue()));
             })
             .register();
 
