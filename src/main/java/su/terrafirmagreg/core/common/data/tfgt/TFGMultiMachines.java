@@ -86,10 +86,12 @@ import su.terrafirmagreg.core.common.data.blocks.TFGBlocks_Casings;
 import su.terrafirmagreg.core.common.data.blocks.TFGBlocks_Girders;
 import su.terrafirmagreg.core.common.tfgt.interdim_logistics.machine.InterplanetaryItemLauncherMachine;
 import su.terrafirmagreg.core.common.tfgt.interdim_logistics.machine.InterplanetaryItemReceiverMachine;
+import su.terrafirmagreg.core.common.tfgt.machine.TFGMachineInstanceFactories;
 import su.terrafirmagreg.core.common.tfgt.machine.multiblock.electric.*;
 import su.terrafirmagreg.core.common.tfgt.machine.multiblock.steam.GasWellMachine;
 import su.terrafirmagreg.core.common.tfgt.machine.multiblock.steam.TFGLargeBoilerMachine;
 import su.terrafirmagreg.core.common.tfgt.machine.render.BouleRender;
+import su.terrafirmagreg.core.common.tfgt.machine.trait.ContinuousOperationTrait;
 import su.terrafirmagreg.core.common.tfgt.machine.trait.GasWellTrait;
 import su.terrafirmagreg.core.common.tfgt.machine.trait.ISPOutputRecipeLogic;
 import su.terrafirmagreg.core.common.tfgt.recipe.modifier.AnimalProductModifier;
@@ -389,11 +391,10 @@ public class TFGMultiMachines {
 
 
     public static final MultiblockMachineDefinition COOLING_TOWER = REGISTRATE
-            .multiblock("cooling_tower", WorkableElectricMultiblockMachine::new)
+            .multiblock("cooling_tower", TFGMachineInstanceFactories.COOLING_TOWER)
             .rotationState(RotationState.NON_Y_AXIS)
             .allowExtendedFacing(false)
             .recipeType(TFGTRecipeTypes.COOLING_TOWER)
-            .recipeModifier(GTRecipeModifiers.OC_PERFECT_SUBTICK)
             .appearanceBlock(TFGBlocks_Casings.OSTRUM_CARBON_CASING)
 			.tooltips(
 					Component.translatable("tfg.tooltip.machine.cooling_tower_1"),
@@ -402,6 +403,8 @@ public class TFGMultiMachines {
 					Component.translatable("tfg.tooltip.machine.subtick"),
 					Component.translatable("tfg.tooltip.machine.one_energy_hatch"))
             .workableCasingModel(TFGCore.id("block/casings/machine_casing_ostrum_carbon"), GTCEu.id("block/multiblock/gcym/large_mixer"))
+            .additionalDisplay((controller, syncManager) -> controller.getTraitOrThrow(ContinuousOperationTrait.class)
+                    .createDisplayWidgets(syncManager))
             .pattern(definition -> MultiblockPatternBuilder.start(RelativeDirection.FRONT, RelativeDirection.UP, RelativeDirection.LEFT)
                     .slice("********A  A  A********", "********A  A  A********", "********BBBBBBB********", "*********DDDDD*********", "***********D***********", "***********************", "***********************", "***********************", "***********************", "***********************", "***********************", "***********************", "***********************", "***********************", "***********************", "***********************", "***********************", "***********************", "***********************", "***********************", "***********************", "***********************", "***********************", "***********************", "***********************", "***********************", "***********************", "***********************")
                     .slice("******A         A******", "******A         A******", "******BBEEEEEEEBB******", "******DDD     DDD******", "*******DDDD DDDD*******", "********DDDDDDD********", "**********DDD**********", "***********************", "***********************", "***********************", "***********************", "***********************", "***********************", "***********************", "***********************", "***********************", "***********************", "***********************", "***********************", "***********************", "***********************", "***********************", "***********************", "***********************", "***********************", "***********************", "***********************", "***********************")
@@ -430,9 +433,13 @@ public class TFGMultiMachines {
                     .where(' ', air())
                     .where('A', frames(GTMaterials.TungstenSteel))
                     .where('B', blocks(TFGBlocks_Casings.OSTRUM_CARBON_CASING.get())
-                            .and(autoAbilities(definition.getRecipeTypes()))
-                            .and(abilities(PartAbility.INPUT_ENERGY).setMinGlobalLimited(1).setMaxGlobalLimited(2))
-                            .and(autoAbilities(true, false, false)))
+                            .and(autoAbilities(true, false, false))
+                            .and(abilities(PartAbility.IMPORT_FLUIDS_1X, PartAbility.IMPORT_FLUIDS_4X, PartAbility.IMPORT_FLUIDS_9X)
+                                    .or(abilities(TFGPartAbility.STEAM_FLUID_INPUT))
+                                    .setMaxGlobalLimited(4, 1))
+                            .and(abilities(PartAbility.EXPORT_FLUIDS_1X, PartAbility.EXPORT_FLUIDS_4X, PartAbility.EXPORT_FLUIDS_9X)
+                                    .or(abilities(TFGPartAbility.STEAM_FLUID_OUTPUT))
+                                    .setMaxGlobalLimited(4, 1)))
                     .where('C', controller(definition))
                     .where('D', blocks(titanium_concrete.get())
                             .and(blockTag(TFGTags.Blocks.TitaniumConcrete)))
@@ -865,11 +872,10 @@ public class TFGMultiMachines {
             .register();
 
     public static final MultiblockMachineDefinition HEAT_EXCHANGER = REGISTRATE
-            .multiblock("heat_exchanger", WorkableElectricMultiblockMachine::new)
+            .multiblock("heat_exchanger", TFGMachineInstanceFactories.HEAT_EXCHANGER)
             .rotationState(RotationState.ALL)
             .appearanceBlock(GCYMBlocks.CASING_HIGH_TEMPERATURE_SMELTING)
             .recipeType(TFGTRecipeTypes.HEAT_EXCHANGER)
-            .recipeModifiers(GTRecipeModifiers.OC_PERFECT_SUBTICK, GTRecipeModifiers.BATCH_MODE)
 			.tooltips(
 					Component.translatable("tfg.tooltip.machine.heat_exchanger_1"),
 					Component.translatable("tfg.tooltip.machine.heat_exchanger_2"),
@@ -884,17 +890,18 @@ public class TFGMultiMachines {
                     .slice("       ","BBBXBBB","BCCCCCB","BBBMBBB","       ")
                     .where('X', controller(definition))
                     .where('A', blocks(GCYMBlocks.CASING_ATOMIC.get()))
-                    .where('B', blocks(GCYMBlocks.CASING_HIGH_TEMPERATURE_SMELTING.get())
-                            .and(abilities(PartAbility.INPUT_ENERGY).setExactLimit(1)))
+                    .where('B', blocks(GCYMBlocks.CASING_HIGH_TEMPERATURE_SMELTING.get()))
                     .where('C', blocks(GTBlocks.CASING_LAMINATED_GLASS.get()))
                     .where('D', blocks(GTBlocks.FIREBOX_TITANIUM.get()))
                     .where('E', blocks(GTBlocks.CASING_TITANIUM_PIPE.get()))
                     .where('F', blocks(GTBlocks.CASING_ENGINE_INTAKE.get()))
                     .where('L', blocks(GCYMBlocks.CASING_HIGH_TEMPERATURE_SMELTING.get())
                             .and(abilities(PartAbility.IMPORT_FLUIDS_1X, PartAbility.IMPORT_FLUIDS_4X, PartAbility.IMPORT_FLUIDS_9X)
-                                    .setMaxGlobalLimited(4).setPreviewCount(1))
+                                    .or(abilities(TFGPartAbility.STEAM_FLUID_INPUT))
+                                    .setMaxGlobalLimited(4, 1))
                             .and(abilities(PartAbility.EXPORT_FLUIDS_1X, PartAbility.EXPORT_FLUIDS_4X, PartAbility.EXPORT_FLUIDS_9X)
-                                    .setMaxGlobalLimited(4).setPreviewCount(1)))
+                                    .or(abilities(TFGPartAbility.STEAM_FLUID_OUTPUT))
+                                    .setMaxGlobalLimited(4, 1)))
                     .where('M', abilities(PartAbility.MAINTENANCE).setExactLimit(1)
                             .and(blocks(GCYMBlocks.CASING_HIGH_TEMPERATURE_SMELTING.get())))
                     .where('#', air())
@@ -903,6 +910,8 @@ public class TFGMultiMachines {
             .workableCasingModel(
                     GTCEu.id("gtceu:block/casings/gcym/high_temperature_smelting_casing"),
                     GTCEu.id("gtceu:block/machines/fluid_heater"))
+            .additionalDisplay((controller, syncManager) -> controller.getTraitOrThrow(ContinuousOperationTrait.class)
+                    .createDisplayWidgets(syncManager))
             .register();
 
     public static final MultiblockMachineDefinition HEAT_BATTERY_MK_1 = REGISTRATE
@@ -1073,7 +1082,10 @@ public class TFGMultiMachines {
                             .setExactLimit(1)
                             .and(abilities(PartAbility.OUTPUT_ENERGY).setExactLimit(1)))
                     .where('H', blocks(GTBlocks.CASING_STEEL_TURBINE.get())
-                            .and(autoAbilities(definition.getRecipeTypes(), false, false, true, true, true, true))
+                            .and(abilities(PartAbility.IMPORT_FLUIDS)
+                                    .or(abilities(TFGPartAbility.STEAM_FLUID_INPUT)))
+                            .and(abilities(PartAbility.EXPORT_FLUIDS)
+                                    .or(abilities(TFGPartAbility.STEAM_FLUID_OUTPUT)))
                             .and(autoAbilities(true, false, false))) // needsMuffler = false
                     .build())
             .recoveryItems(
