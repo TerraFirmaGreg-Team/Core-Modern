@@ -8,8 +8,10 @@ import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.item.tool.GTToolType;
 
+import su.terrafirmagreg.core.TFGCore;
 import su.terrafirmagreg.core.common.tfgt.material.TFGMaterialFlags;
 import su.terrafirmagreg.core.common.tfgt.material.TFGMaterialIconType;
+import su.terrafirmagreg.core.common.tfgt.microbe.MicrobeItem;
 
 public final class TFGTagPrefix {
 
@@ -60,6 +62,8 @@ public final class TFGTagPrefix {
     public static final TagPrefix blockPlated;
     public static final TagPrefix stairPlated;
     public static final TagPrefix slabPlated;
+
+    public static final TagPrefix microbeCulture;
 
     static {
         /* Tool Heads */
@@ -350,6 +354,15 @@ public final class TFGTagPrefix {
         slabPlated = new TagPrefix("plated_slab")
                 .materialAmount(GTValues.M / 2)
                 .unificationEnabled(true);
+
+        /* Microbes */
+        microbeCulture = new TagPrefix(TFGCore.id("microbe_culture"))
+                .idPattern("%s_culture")
+                .materialIconType(TFGMaterialIconType.microbeCulture)
+                .unificationEnabled(false)
+                .generateItem(true)
+                .itemConstructor(MicrobeItem::new)
+                .generationCondition(mat -> mat.hasProperty(TFGPropertyKeys.MICROBE));
 
         // Modify existing GT ones
         TagPrefix.toolHeadScrewdriver.generationCondition(mat -> mat.hasFlag(TFGMaterialFlags.GENERATE_SCREWDRIVER_HEAD));
