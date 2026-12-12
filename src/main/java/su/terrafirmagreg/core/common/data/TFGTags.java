@@ -197,6 +197,7 @@ public final class TFGTags {
         public static final TagKey<Fluid> CoolingDrinks = createFluidTag("cooling_drinks");
         public static final TagKey<Fluid> WATER_BOILER = createFluidTag("water_boiler");
         public static final TagKey<Fluid> WATER_BOILER_T2 = createFluidTag("water_boiler_t2");
+        public static final TagKey<Fluid> STEAM_HATCH_FLUIDS = createFluidTag("steam_hatch_fluids");
         public static final TagKey<Fluid> SMR_FLUIDS = createFluidTag("smr_fluids");
         public static final TagKey<Fluid> GT_OILS = createFluidTag("oils");
         public static final TagKey<Fluid> OreProcGas = createFluidTag("ore_proc_gas");

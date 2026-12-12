@@ -8,6 +8,7 @@ import com.gregtechceu.gtceu.common.machine.multiblock.part.ItemBusPartMachine;
 import com.gregtechceu.gtceu.common.machine.trait.EnvironmentalExplosionTrait;
 
 import su.terrafirmagreg.core.common.data.items.TFGItems;
+import su.terrafirmagreg.core.common.tfgt.machine.trait.ContinuousOperationTrait;
 import su.terrafirmagreg.core.common.tfgt.machine.trait.ISPOutputRecipeLogic;
 
 public interface TFGMachineInstanceFactories {
@@ -27,6 +28,20 @@ public interface TFGMachineInstanceFactories {
 
     MachineInstanceFactory.Tiered<SimpleTieredMachine> SIMPLE_FOOD_PROCESSOR = (info, tier) -> {
         return new SimpleTieredMachine(info, tier, new ISPOutputRecipeLogic(), GTMachineUtils.defaultTankSizeFunction);
+    };
+
+    MachineInstanceFactory<PassiveMultiblockMachine> HEAT_EXCHANGER = (info) -> {
+        var machine = new PassiveMultiblockMachine(info);
+        machine.attachPersistentTrait("continuous_operation",
+                new ContinuousOperationTrait(1024, 20 * 240, 20 * 30, 20, 0));
+        return machine;
+    };
+
+    MachineInstanceFactory<PassiveMultiblockMachine> COOLING_TOWER = (info) -> {
+        var machine = new PassiveMultiblockMachine(info);
+        machine.attachPersistentTrait("continuous_operation",
+                new ContinuousOperationTrait(1024, 20 * 60, 20 * 10, 20 * 5, 0.01));
+        return machine;
     };
 
 }
