@@ -298,9 +298,9 @@ public class TFGMultiMachines {
                     .where('X', controller(definition))
                     .where('G', blocks(TFGBlocks_Casings.BIOCULTURE_GLASS_CASING.get()))
                     .where('A', blocks(TFGBlocks_Casings.BIOCULTURE_CASING.get())
-                            .and(Predicates.autoAbilities(definition.getRecipeTypes()))
-                            .and(Predicates.autoAbilities(true, false, false)))
-                    .where(' ', Predicates.air())
+                            .and(autoAbilities(definition.getRecipeTypes()))
+                            .and(autoAbilities(true, false, false)))
+                    .where(' ', air())
                     .build())
             .register();
 
