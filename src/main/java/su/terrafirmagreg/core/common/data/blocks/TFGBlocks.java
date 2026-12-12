@@ -263,6 +263,22 @@ public final class TFGBlocks {
             .blockstate((ctx, prov) -> ModelUtils.cardinalBlock(prov.getVariantBuilder(ctx.getEntry()), prov.models().getExistingFile(TFGCore.id("block/piglin_disguise_block"))))
             .register();
 
+    public static final BlockEntry<VolatileBlock> VOLATILE_BLOCK = TFGCore.REGISTRATE.block("volatile_block", VolatileBlock::new)
+            .properties(p -> p.strength(1.5f, 10).sound(SoundType.STONE).requiresCorrectToolForDrops())
+            .setData(ProviderType.LANG, NonNullBiConsumer.noop())
+            .blockstate((ctx, prov) -> prov.simpleBlock(ctx.getEntry(), prov.models().cubeAll(ctx.getName(), ResourceLocation.withDefaultNamespace("block/magma"))))
+            .tag(BlockTags.MINEABLE_WITH_PICKAXE)
+            .item(BlockItem::new).build()
+            .register();
+
+    public static final BlockEntry<LandmineBlock> LANDMINE = TFGCore.REGISTRATE.block("landmine", LandmineBlock::new)
+            .properties(p -> p.strength(0.5f).sound(SoundType.METAL).requiresCorrectToolForDrops())
+            .setData(ProviderType.LANG, NonNullBiConsumer.noop())
+            .blockstate((ctx, prov) -> prov.simpleBlock(ctx.getEntry(), prov.models().cubeAll(ctx.getName(), ResourceLocation.withDefaultNamespace("block/target_top"))))
+            .tag(BlockTags.MINEABLE_WITH_PICKAXE)
+            .item(BlockItem::new).build()
+            .register();
+
     public static final BlockEntry<DryIceBlock> DRY_ICE = TFGCore.REGISTRATE.block("dry_ice", DryIceBlock::new)
             .initialProperties(() -> Blocks.ICE)
             .properties(p -> p.sound(SoundType.BONE_BLOCK))
