@@ -7,6 +7,7 @@ import com.gregtechceu.gtceu.api.data.chemical.material.event.PostMaterialEvent;
 import com.gregtechceu.gtceu.api.data.medicalcondition.MedicalCondition;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
+import com.gregtechceu.gtceu.api.recipe.category.GTRecipeCategory;
 import com.gregtechceu.gtceu.api.recipe.condition.RecipeConditionType;
 import com.gregtechceu.gtceu.api.sound.SoundEntry;
 import com.gregtechceu.gtceu.common.data.machines.GTMultiMachines;
@@ -32,15 +33,13 @@ import su.terrafirmagreg.core.common.data.blocks.TFGBlocks_FirmaCiv;
 import su.terrafirmagreg.core.common.data.blocks.TFGBlocks_PalmTrees;
 import su.terrafirmagreg.core.common.data.fuel_type.FuelType;
 import su.terrafirmagreg.core.common.data.items.TFGItems;
-import su.terrafirmagreg.core.common.data.tfgt.TFGMachines;
-import su.terrafirmagreg.core.common.data.tfgt.TFGMedicalConditions;
-import su.terrafirmagreg.core.common.data.tfgt.TFGMultiMachines;
-import su.terrafirmagreg.core.common.data.tfgt.TFGRecipeConditions;
-import su.terrafirmagreg.core.common.data.tfgt.TFGTRecipeTypes;
+import su.terrafirmagreg.core.common.data.tfgt.*;
 import su.terrafirmagreg.core.common.entity.ai.TFGBrain;
 import su.terrafirmagreg.core.common.environment.EnvironmentSystem;
 import su.terrafirmagreg.core.common.tfgt.TFGToolTypes;
 import su.terrafirmagreg.core.common.tfgt.material.TFGMaterialHandler;
+import su.terrafirmagreg.core.common.tfgt.microbe.MicrobeIngredient;
+import su.terrafirmagreg.core.common.tfgt.microbe.MicrobeRecipeInfo;
 import su.terrafirmagreg.core.compat.ad_astra.AdAstraCompat;
 import su.terrafirmagreg.core.compat.ae2.AE2Compat;
 import su.terrafirmagreg.core.compat.create.display_source.TFGDisplaySources;
@@ -97,6 +96,7 @@ public class CommonProxy {
         bus.addGenericListener(GTRecipeType.class, this::registerRecipeTypes);
         bus.addGenericListener(RecipeConditionType.class, this::registerRecipeConditions);
         bus.addGenericListener(MedicalCondition.class, this::registerMedicalConditions);
+        bus.addGenericListener(GTRecipeCategory.class, this::registerRecipeCategories);
 
         TFGDisplaySources.init(bus);
         AdAstraCompat.RegisterEvents();
@@ -132,6 +132,8 @@ public class CommonProxy {
             TFGFluids.registerFluidInteractions();
             registerFlowerPots();
             TFGTrades.init();
+            MicrobeIngredient.register();
+            MicrobeRecipeInfo.register();
 
             for (MachineDefinition def : GTMultiMachines.LARGE_MINER) {
                 if (def == null)
@@ -182,5 +184,9 @@ public class CommonProxy {
 
     public void registerMedicalConditions(GTCEuAPI.RegisterEvent<ResourceLocation, MedicalCondition> event) {
         TFGMedicalConditions.init();
+    }
+
+    public void registerRecipeCategories(GTCEuAPI.RegisterEvent<ResourceLocation, GTRecipeCategory> event) {
+        TFGRecipeCategories.init();
     }
 }

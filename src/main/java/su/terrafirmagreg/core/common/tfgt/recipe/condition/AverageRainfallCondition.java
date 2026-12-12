@@ -155,7 +155,7 @@ public class AverageRainfallCondition extends RecipeCondition<AverageRainfallCon
             }
             default -> passes = false;
         }
-        return isReverse != passes;
+        return passes;
     }
 
     @Override
