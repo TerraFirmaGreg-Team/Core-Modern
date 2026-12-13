@@ -59,7 +59,7 @@ public class XenoscorpionSurfaceEntityMixin extends Monster {
                 .add(Attributes.MAX_HEALTH, 200.0F)
                 .add(Attributes.MOVEMENT_SPEED, 0.35)
                 .add(Attributes.FLYING_SPEED, 0.65)
-                .add(Attributes.ATTACK_DAMAGE, 20.0F)
+                .add(Attributes.ATTACK_DAMAGE, 24.0F)
                 .add(Attributes.ATTACK_KNOCKBACK, 0.4F)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 0.5F)
                 .add(Attributes.FOLLOW_RANGE, 48.0F)
