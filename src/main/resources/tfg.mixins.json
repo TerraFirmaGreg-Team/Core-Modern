@@ -24,6 +24,7 @@
         "common.ad_astra.SlidingDoorBlockMixin",
         "common.ad_astra.SpaceSuitItemMixin",
         "common.ad_astra.TemperatureApiImplMixin",
+        "common.additional_placements.IForgeAdditionalPlacementBlockMixin",
         "common.advanced_peripherals.APCreativeTabMixin",
         "common.ae2.CableBusContainerFacadeMixin",
         "common.ae2.ConfigMenuInventoryMixin",
