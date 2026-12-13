@@ -35,13 +35,13 @@ import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.stack.EmiStackInteraction;
 import dev.emi.emi.api.widget.*;
+import dev.emi.emi.api.widget.SlotWidget;
+import dev.emi.emi.api.widget.TextureWidget;
+import dev.emi.emi.api.widget.WidgetHolder;
 import dev.emi.emi.screen.RecipeScreen;
 import electrolyte.greate.compat.jei.category.animations.TieredAnimatedMechanicalPress;
 import electrolyte.greate.registry.MechanicalMixers;
 import electrolyte.greate.registry.MechanicalPresses;
-import dev.emi.emi.api.widget.SlotWidget;
-import dev.emi.emi.api.widget.TextureWidget;
-import dev.emi.emi.api.widget.WidgetHolder;
 import vazkii.patchouli.common.item.PatchouliItems;
 
 import su.terrafirmagreg.core.TFGCore;
