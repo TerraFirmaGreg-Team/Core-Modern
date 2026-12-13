@@ -1,6 +1,5 @@
 package su.terrafirmagreg.core.compat.emi;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.jetbrains.annotations.Nullable;
@@ -14,6 +13,7 @@ import com.simibubi.create.foundation.gui.AllGuiTextures;
 
 import net.dries007.tfc.common.blocks.TFCBlockStateProperties;
 import net.dries007.tfc.common.blocks.plant.*;
+import net.dries007.tfc.util.calendar.Calendars;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -31,8 +31,6 @@ import dev.emi.emi.api.recipe.EmiRecipe;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
-import dev.emi.emi.api.widget.Bounds;
-import dev.emi.emi.api.widget.Widget;
 import dev.emi.emi.api.widget.WidgetHolder;
 
 import su.terrafirmagreg.core.TFGCore;
@@ -40,7 +38,6 @@ import su.terrafirmagreg.core.common.block.DecorativePlantBlock;
 import su.terrafirmagreg.core.common.data.blocks.TFGBlocks_Earth;
 import su.terrafirmagreg.core.common.data.items.TFGItems;
 import su.terrafirmagreg.core.common.recipe.UnposterRecipe;
-import su.terrafirmagreg.core.compat.emi.widgets.CyclingWidget;
 import su.terrafirmagreg.core.compat.emi.widgets.EmiBlockWidget;
 
 public class UnposterEmiRecipe implements EmiRecipe {
@@ -120,6 +117,9 @@ public class UnposterEmiRecipe implements EmiRecipe {
         IntegerProperty stageProp = null;
         if (block instanceof PlantBlock plant) {
             stageProp = plant.getPlant().getStageProperty();
+            if (stageProp != null) {
+                bs = bs.setValue(stageProp, plant.getPlant().stageFor(Calendars.SERVER.getCalendarMonthOfYear()));
+            }
             // There's not a way to tell if a given plant actually uses the age property or not (most don't),
             // so just set it to a constant
             bs = bs.setValue(TFCBlockStateProperties.AGE_3, 3);
@@ -138,25 +138,14 @@ public class UnposterEmiRecipe implements EmiRecipe {
         }
 
         // Normal blocks
-        if (stageProp == null) {
-            renderPlantWidgets(bs, widgets, 0);
+        renderPlantWidgets(bs, widgets, 0);
 
-            if (block instanceof TFCTallGrassBlock) {
-                bs = bs.setValue(TFCBlockStateProperties.TALL_PLANT_PART, ITallPlant.Part.UPPER);
-                renderPlantWidgets(bs, widgets, -14);
-            } else if (block instanceof DoublePlantBlock) {
-                bs = bs.setValue(DoublePlantBlock.HALF, DoubleBlockHalf.UPPER);
-                renderPlantWidgets(bs, widgets, -14);
-            }
-        }
-        // Plant blocks
-        else {
-            renderPlantWidgets(bs, widgets, stageProp, 0);
-
-            if (block instanceof TFCTallGrassBlock) {
-                bs = bs.setValue(TFCBlockStateProperties.TALL_PLANT_PART, ITallPlant.Part.UPPER);
-                renderPlantWidgets(bs, widgets, stageProp, -14);
-            }
+        if (block instanceof TFCTallGrassBlock) {
+            bs = bs.setValue(TFCBlockStateProperties.TALL_PLANT_PART, ITallPlant.Part.UPPER);
+            renderPlantWidgets(bs, widgets, -14);
+        } else if (block instanceof DoublePlantBlock) {
+            bs = bs.setValue(DoublePlantBlock.HALF, DoubleBlockHalf.UPPER);
+            renderPlantWidgets(bs, widgets, -14);
         }
     }
 
@@ -169,32 +158,5 @@ public class UnposterEmiRecipe implements EmiRecipe {
         widgets.add(new EmiBlockWidget(bs, 114, 38 + offset, 100, 16, -25f, 15f, LightTexture.FULL_BLOCK, true));
         widgets.add(new EmiBlockWidget(bs, 85, 42 + offset, 200, 16, -25f, 15f, LightTexture.FULL_BLOCK, true));
         widgets.add(new EmiBlockWidget(bs, 104, 46 + offset, 200, 16, -25f, 15f, LightTexture.FULL_BLOCK, true));
-    }
-
-    private void renderPlantWidgets(BlockState bs, WidgetHolder widgets, IntegerProperty stageProp, int offset) {
-        var inputWidgets = new ArrayList<Widget>();
-        var outputWidgets1 = new ArrayList<Widget>();
-        var outputWidgets2 = new ArrayList<Widget>();
-        var outputWidgets3 = new ArrayList<Widget>();
-        var outputWidgets4 = new ArrayList<Widget>();
-
-        for (int i : stageProp.getPossibleValues()) {
-            bs = bs.setValue(stageProp, i);
-
-            // Input
-            inputWidgets.add(new EmiBlockWidget(bs, 15, 42 + offset, 200, 16, -25f, 15f, LightTexture.FULL_BLOCK, true));
-
-            // Outputs
-            outputWidgets1.add(new EmiBlockWidget(bs, 96, 33 + offset, 100, 16, -25f, 15f, LightTexture.FULL_BLOCK, true));
-            outputWidgets2.add(new EmiBlockWidget(bs, 114, 38 + offset, 100, 16, -25f, 15f, LightTexture.FULL_BLOCK, true));
-            outputWidgets3.add(new EmiBlockWidget(bs, 85, 42 + offset, 200, 16, -25f, 15f, LightTexture.FULL_BLOCK, true));
-            outputWidgets4.add(new EmiBlockWidget(bs, 104, 46 + offset, 200, 16, -25f, 15f, LightTexture.FULL_BLOCK, true));
-        }
-
-        widgets.add(new CyclingWidget(new Bounds(15, 42 + offset, 140, 60), inputWidgets));
-        widgets.add(new CyclingWidget(new Bounds(96, 33 + offset, 140, 60), outputWidgets1));
-        widgets.add(new CyclingWidget(new Bounds(114, 38 + offset, 140, 60), outputWidgets2));
-        widgets.add(new CyclingWidget(new Bounds(85, 42 + offset, 140, 60), outputWidgets3));
-        widgets.add(new CyclingWidget(new Bounds(104, 46 + offset, 140, 60), outputWidgets4));
     }
 }
