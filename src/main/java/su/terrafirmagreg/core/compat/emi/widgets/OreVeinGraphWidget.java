@@ -17,6 +17,7 @@ import dev.emi.emi.api.widget.Bounds;
 import dev.emi.emi.api.widget.Widget;
 import lombok.Getter;
 
+@SuppressWarnings({ "NoTranslation", "SameParameterValue" })
 public class OreVeinGraphWidget extends Widget {
 
     @Getter
@@ -35,7 +36,7 @@ public class OreVeinGraphWidget extends Widget {
             return Component.translatable(translationKey);
         }
 
-        public static VeinShape from(int size, int height, int radius) {
+        public static VeinShape from(int height, int radius) {
             if (radius > 0) {
                 return PIPE;
             } else if (height > 0) {
@@ -46,18 +47,23 @@ public class OreVeinGraphWidget extends Widget {
         }
     }
 
+    /**
+     * Ore speckle color and its relative weight in the vein composition.
+     */
+    public record WeightedColor(int color, int weight) {
+    }
+
     private static final int SURFACE_Y = 70;
     private static final ResourceLocation OVERWORLD_DIMENSION = ResourceLocation.withDefaultNamespace("overworld");
 
     private static final int BG_SKY_COLOR = 0xFF26303D;
-    private static final int BG_STONE_COLOR = 0xFF262628;
-    private static final int BORDER_DARK = 0xFF373737;
-    private static final int BORDER_LIGHT = 0xFFC6C6C6;
+    private static final int BG_BASE_COLOR = 0xFF262628;
     private static final int GRID_COLOR = 0xFF343438;
     private static final int ZERO_LINE_COLOR = 0xFF52525C;
     private static final int AXIS_COLOR = 0xFFA8A8A8;
     private static final int SURFACE_COLOR = 0xFF55AA55;
     private static final int VEIN_BASE_COLOR = 0xFFE8A338;
+    private static final int VEIN_FILL_BASE_COLOR = 0xFF4A3D2E;
     private static final int VEIN_SPECKLE_COLOR = 0xFFFFD275;
     private static final int LAVA_COLOR = 0xFFCF4A1F;
     private static final int INDICATOR_COLOR = 0xFF55FFFF;
@@ -79,6 +85,8 @@ public class OreVeinGraphWidget extends Widget {
     private final boolean nearLava;
     private final int indicatorDepth;
     private final boolean isOverworld;
+    private final List<WeightedColor> speckleColors;
+    private final int totalSpeckleWeight;
 
     private final int graphMinY;
     private final int graphMaxY;
@@ -89,10 +97,10 @@ public class OreVeinGraphWidget extends Widget {
             double density, boolean project,
             int indicatorDepth) {
         this(x, y, width, height,
-                VeinShape.from(size, heightVal, radius),
+                VeinShape.from(heightVal, radius),
                 OVERWORLD_DIMENSION,
                 minY, maxY, size, heightVal, radius,
-                density, project, false, indicatorDepth);
+                density, project, false, indicatorDepth, List.of());
     }
 
     public OreVeinGraphWidget(int x, int y, int width, int height,
@@ -102,10 +110,24 @@ public class OreVeinGraphWidget extends Widget {
             double density, boolean project,
             boolean nearLava, int indicatorDepth) {
         this(x, y, width, height,
-                VeinShape.from(size, heightVal, radius),
+                VeinShape.from(heightVal, radius),
                 dimension,
                 minY, maxY, size, heightVal, radius,
-                density, project, nearLava, indicatorDepth);
+                density, project, nearLava, indicatorDepth, List.of());
+    }
+
+    public OreVeinGraphWidget(int x, int y, int width, int height,
+            ResourceLocation dimension,
+            int minY, int maxY, int size,
+            int heightVal, int radius,
+            double density, boolean project,
+            boolean nearLava, int indicatorDepth,
+            List<WeightedColor> speckleColors) {
+        this(x, y, width, height,
+                VeinShape.from(heightVal, radius),
+                dimension,
+                minY, maxY, size, heightVal, radius,
+                density, project, nearLava, indicatorDepth, speckleColors);
     }
 
     public OreVeinGraphWidget(int x, int y, int width, int height,
@@ -113,6 +135,16 @@ public class OreVeinGraphWidget extends Widget {
             int minY, int maxY, int size, int heightVal, int radius,
             double density, boolean project,
             boolean nearLava, int indicatorDepth) {
+        this(x, y, width, height, shape, dimension, minY, maxY, size, heightVal, radius,
+                density, project, nearLava, indicatorDepth, List.of());
+    }
+
+    public OreVeinGraphWidget(int x, int y, int width, int height,
+            VeinShape shape, ResourceLocation dimension,
+            int minY, int maxY, int size, int heightVal, int radius,
+            double density, boolean project,
+            boolean nearLava, int indicatorDepth,
+            List<WeightedColor> speckleColors) {
         this.bounds = new Bounds(x, y, width, height);
         this.shape = shape;
         this.minY = minY;
@@ -125,6 +157,12 @@ public class OreVeinGraphWidget extends Widget {
         this.nearLava = nearLava;
         this.indicatorDepth = indicatorDepth;
         this.isOverworld = OVERWORLD_DIMENSION.equals(dimension);
+        this.speckleColors = speckleColors != null ? List.copyOf(speckleColors) : List.of();
+        int weightSum = 0;
+        for (WeightedColor wc : this.speckleColors) {
+            weightSum += Math.max(1, wc.weight());
+        }
+        this.totalSpeckleWeight = weightSum;
 
         int effMin = project ? (SURFACE_Y + minY) : minY;
         int effMax = project ? (SURFACE_Y + maxY) : maxY;
@@ -195,7 +233,7 @@ public class OreVeinGraphWidget extends Widget {
         int plotBottom = bottom - 2;
 
         // Strata background
-        guiGraphics.fill(left + 1, top + 1, right - 1, bottom - 1, BG_STONE_COLOR);
+        guiGraphics.fill(left, top, right, bottom, BG_BASE_COLOR);
         if ((this.project || this.isOverworld) && SURFACE_Y >= this.graphMinY) {
             int surfY = Mth.clamp(worldToScreenY(SURFACE_Y, plotTop, plotBottom), plotTop, plotBottom);
             if (surfY > plotTop) {
@@ -241,8 +279,8 @@ public class OreVeinGraphWidget extends Widget {
         int centerX = plotLeft + (plotRight - plotLeft) / 2;
         int veinH = Math.max(4, veinBottomY - veinTopY);
         int centerY = (veinTopY + veinBottomY) / 2;
-        int alpha = (int) Mth.clamp(this.density * 135 + 45, 45, 180);
-        int fillColor = (alpha << 24) | (VEIN_BASE_COLOR & 0x00FFFFFF);
+        int alpha = (int) Mth.clamp(this.density * 135 + 55, 55, 190);
+        int fillColor = (alpha << 24) | (VEIN_FILL_BASE_COLOR & 0x00FFFFFF);
 
         renderVeinShape(guiGraphics, centerX, centerY, veinTopY, veinBottomY, veinH,
                 plotLeft, plotRight, plotTop, plotBottom, fillColor, VEIN_BASE_COLOR);
@@ -268,12 +306,6 @@ public class OreVeinGraphWidget extends Widget {
 
         // Y-axis labels inside left gutter.
         drawAxisLabels(guiGraphics, font, left + 2, axisX - 2, plotTop, plotBottom, veinTopY, veinBottomY);
-
-        // inset border.
-        guiGraphics.fill(left, top, right, top + 1, BORDER_DARK);
-        guiGraphics.fill(left, top, left + 1, bottom, BORDER_DARK);
-        guiGraphics.fill(left, bottom - 1, right, bottom, BORDER_LIGHT);
-        guiGraphics.fill(right - 1, top, right, bottom, BORDER_LIGHT);
 
         // Hover crosshair.
         if (this.bounds.contains(mouseX, mouseY) && mouseX >= plotLeft && mouseX < plotRight) {
@@ -368,7 +400,7 @@ public class OreVeinGraphWidget extends Widget {
                     graphics.fill(x, colTop, x + 1, colBottom + 1, fillColor);
                     graphics.fill(x, colTop, x + 1, colTop + 1, outlineColor);
                     graphics.fill(x, colBottom, x + 1, colBottom + 1, outlineColor);
-                    drawOreSpecklesColumn(graphics, x, colTop + 1, colBottom - 1);
+                    drawOreSpecklesColumn(graphics, x, colTop + 1, colBottom - 1, plotLeft, plotTop);
                 }
             }
         }
@@ -390,23 +422,46 @@ public class OreVeinGraphWidget extends Widget {
                 } else {
                     graphics.fill(x, colTop, x + 1, colTop + 1, outlineColor);
                     graphics.fill(x, colBottom, x + 1, colBottom + 1, outlineColor);
-                    drawOreSpecklesColumn(graphics, x, colTop + 1, colBottom - 1);
+                    drawOreSpecklesColumn(graphics, x, colTop + 1, colBottom - 1, plotLeft, plotTop);
                 }
             }
         }
     }
 
-    private void drawOreSpecklesColumn(GuiGraphics graphics, int x, int yStart, int yEnd) {
+    private void drawOreSpecklesColumn(GuiGraphics graphics, int x, int yStart, int yEnd, int plotLeft, int plotTop) {
         if (yEnd < yStart) {
             return;
         }
-        int threshold = (int) Mth.clamp(this.density * 45.0, 4.0, 45.0);
+        int threshold = (int) Mth.clamp(this.density * 48.0, 6.0, 50.0);
+        int relX = x - plotLeft;
         for (int y = yStart; y <= yEnd; y += 2) {
-            int hash = Math.abs((x * 73856093) ^ (y * 19349663)) % 100;
+            int relY = y - plotTop;
+            int hash = Math.floorMod((relX * 73856093) ^ (relY * 19349663), 100);
             if (hash < threshold) {
-                graphics.fill(x, y, x + 1, y + 1, VEIN_SPECKLE_COLOR);
+                int speckleColor = pickSpeckleColor(relX, relY);
+                graphics.fill(x, y, x + 1, y + 1, speckleColor);
             }
         }
+    }
+
+    private int pickSpeckleColor(int relX, int relY) {
+        if (this.speckleColors.isEmpty() || this.totalSpeckleWeight <= 0) {
+            return VEIN_SPECKLE_COLOR;
+        }
+        if (this.speckleColors.size() == 1) {
+            return this.speckleColors.get(0).color();
+        }
+        int mixed = (relX * 0x9E3779B9) ^ (relY * 0x85EBCA77);
+        mixed ^= (mixed >>> 16);
+        int roll = Math.floorMod(mixed, this.totalSpeckleWeight);
+        int cumulative = 0;
+        for (WeightedColor entry : this.speckleColors) {
+            cumulative += Math.max(1, entry.weight());
+            if (roll < cumulative) {
+                return entry.color();
+            }
+        }
+        return this.speckleColors.get(this.speckleColors.size() - 1).color();
     }
 
     private void drawDashedHLine(GuiGraphics graphics, int x1, int x2, int y, int color) {
