@@ -34,7 +34,7 @@ public abstract class StriderMixin extends Animal {
 
     // Stop zombified piglin jockeys
 
-    @Inject(method = "finalizeSpawn", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "finalizeSpawn", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/monster/Strider;spawnJockey(Lnet/minecraft/world/level/ServerLevelAccessor;Lnet/minecraft/world/DifficultyInstance;Lnet/minecraft/world/entity/Mob;Lnet/minecraft/world/entity/SpawnGroupData;)Lnet/minecraft/world/entity/SpawnGroupData;"), cancellable = true)
     public void tfg$finalizeSpawn(ServerLevelAccessor pLevel, DifficultyInstance pDifficulty, MobSpawnType pReason, SpawnGroupData pSpawnData, CompoundTag pDataTag,
             CallbackInfoReturnable<SpawnGroupData> cir) {
         cir.setReturnValue(super.finalizeSpawn(pLevel, pDifficulty, pReason, pSpawnData, pDataTag));

@@ -25,10 +25,10 @@ public class RhinobugEntityMixin extends Monster {
     @Inject(method = "createAttributes", at = @At("HEAD"), remap = false, cancellable = true)
     private static void tfg$createAttributes(CallbackInfoReturnable<AttributeSupplier.Builder> cir) {
         cir.setReturnValue(Mob.createMobAttributes()
-                .add(Attributes.MOVEMENT_SPEED, 0.3)
-                .add(Attributes.MAX_HEALTH, 250.0F)
-                .add(Attributes.ARMOR, 12F)
-                .add(Attributes.ATTACK_DAMAGE, 26.0F)
+                .add(Attributes.MOVEMENT_SPEED, 0.4)
+                .add(Attributes.MAX_HEALTH, 300.0F)
+                .add(Attributes.ARMOR, 14F)
+                .add(Attributes.ATTACK_DAMAGE, 30.0F)
                 .add(Attributes.FOLLOW_RANGE, 48.0F)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 0.5F));
     }
