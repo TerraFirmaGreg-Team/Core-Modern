@@ -126,7 +126,7 @@ public class TFGEmiPlugin implements EmiPlugin {
     public static EmiRecipeCategory getOreVeinCategory(ResourceLocation dimension) {
         return ORE_VEIN_CATEGORIES.computeIfAbsent(dimension, dim -> {
             ResourceLocation categoryId = TFGCore.id("ore_vein_info/" + dim.getNamespace() + "/" + dim.getPath());
-            EmiRenderable icon = createDimensionCategoryIcon(dim);
+            EmiRenderable icon = createDimensionCategoryIcon(EmiStack.of(GTItems.PROSPECTOR_LV), dim);
             return new EmiRecipeCategory(categoryId, icon) {
                 @Override
                 public Component getName() {
@@ -136,15 +136,14 @@ public class TFGEmiPlugin implements EmiPlugin {
         });
     }
 
-    private static EmiRenderable createDimensionCategoryIcon(ResourceLocation dimension) {
-        EmiStack prospector = EmiStack.of(GTItems.PROSPECTOR_LV);
+    private static EmiRenderable createDimensionCategoryIcon(EmiStack baseIcon, ResourceLocation dimension) {
         var marker = GTRegistries.DIMENSION_MARKERS.get(dimension);
         if (marker == null || marker.getIcon().isEmpty()) {
-            return prospector;
+            return baseIcon;
         }
         EmiStack dimensionStack = EmiStack.of(marker.getIcon());
         return (raw, x, y, delta) -> {
-            prospector.render(raw, x, y, delta);
+            baseIcon.render(raw, x, y, delta);
             raw.pose().pushPose();
             try {
                 raw.pose().translate(x + 3, y + 6, 100);
