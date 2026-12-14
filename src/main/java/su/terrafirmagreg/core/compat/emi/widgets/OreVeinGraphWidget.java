@@ -341,9 +341,8 @@ public class OreVeinGraphWidget extends Widget {
         switch (this.shape) {
             case CLUSTER -> {
                 int scaledSize = this.size > 0 ? Mth.clamp((int) Math.round(this.size * 0.55), 8, maxRadiusX) : 14;
-                int rx = Math.min(maxRadiusX, scaledSize);
-                int ry = Math.max(3, veinH / 2);
-                drawClusterShape(guiGraphics, centerX, centerY, rx, ry, plotLeft, plotRight, plotTop, plotBottom, fillColor, outlineColor);
+                int radius = Math.min(maxRadiusX, Math.min(scaledSize, Math.max(4, veinH / 2)));
+                drawClusterShape(guiGraphics, centerX, centerY, radius, radius, plotLeft, plotRight, plotTop, plotBottom, fillColor, outlineColor);
             }
             case DISC -> {
                 int scaledSize = this.size > 0 ? Mth.clamp((int) Math.round(this.size * 0.75), 14, maxRadiusX) : maxRadiusX - 2;
