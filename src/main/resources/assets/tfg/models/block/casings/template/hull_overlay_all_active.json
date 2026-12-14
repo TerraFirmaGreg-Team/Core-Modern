@@ -1,0 +1,161 @@
+{
+    "parent": "block/block",
+    "textures": {"particle": "#side"},
+    "elements": [
+        {
+            "from": [
+                0,
+                0,
+                0
+            ],
+            "to": [
+                16,
+                16,
+                16
+            ],
+            "faces": {
+                "east": {
+                    "cullface": "east",
+                    "texture": "#side"
+                },
+                "south": {
+                    "cullface": "south",
+                    "texture": "#side"
+                },
+                "north": {
+                    "cullface": "north",
+                    "texture": "#side"
+                },
+                "west": {
+                    "cullface": "west",
+                    "texture": "#side"
+                },
+                "up": {
+                    "cullface": "up",
+                    "texture": "#top"
+                },
+                "down": {
+                    "cullface": "down",
+                    "texture": "#bottom"
+                }
+            }
+        },
+        {
+            "from": [
+                -0.01,
+                -0.01,
+                -0.01
+            ],
+            "to": [
+                16.01,
+                16.01,
+                16.01
+            ],
+            "faces": {
+                "east": {
+                    "uv": [
+                        0,
+                        0,
+                        16,
+                        16
+                    ],
+                    "cullface": "east",
+                    "texture": "#overlay"
+                },
+                "south": {
+                    "uv": [
+                        0,
+                        0,
+                        16,
+                        16
+                    ],
+                    "cullface": "south",
+                    "texture": "#overlay"
+                },
+                "north": {
+                    "uv": [
+                        0,
+                        0,
+                        16,
+                        16
+                    ],
+                    "cullface": "north",
+                    "texture": "#overlay"
+                },
+                "west": {
+                    "uv": [
+                        0,
+                        0,
+                        16,
+                        16
+                    ],
+                    "cullface": "west",
+                    "texture": "#overlay"
+                }
+            }
+        },
+        {
+            "forge_data": {
+                "sky_light": 15,
+                "block_light": 15
+            },
+            "shade": false,
+            "from": [
+                -0.02,
+                -0.02,
+                -0.02
+            ],
+            "to": [
+                16.02,
+                16.02,
+                16.02
+            ],
+            "faces": {
+                "east": {
+                    "uv": [
+                        0,
+                        0,
+                        16,
+                        16
+                    ],
+                    "cullface": "east",
+                    "texture": "#overlay_emissive",
+                    "tintindex": -101
+                },
+                "south": {
+                    "uv": [
+                        0,
+                        0,
+                        16,
+                        16
+                    ],
+                    "cullface": "south",
+                    "texture": "#overlay_emissive",
+                    "tintindex": -101
+                },
+                "north": {
+                    "uv": [
+                        0,
+                        0,
+                        16,
+                        16
+                    ],
+                    "cullface": "north",
+                    "texture": "#overlay_emissive",
+                    "tintindex": -101
+                },
+                "west": {
+                    "uv": [
+                        0,
+                        0,
+                        16,
+                        16
+                    ],
+                    "cullface": "west",
+                    "texture": "#overlay_emissive",
+                    "tintindex": -101
+                }
+            }
+        }
+    ]
+}

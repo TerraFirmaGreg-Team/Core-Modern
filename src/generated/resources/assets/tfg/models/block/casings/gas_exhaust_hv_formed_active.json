@@ -1,0 +1,10 @@
+{
+  "parent": "tfg:block/casings/template/hull_overlay_active",
+  "textures": {
+    "bottom": "tfg:block/casings/machine_casing_black_steel",
+    "overlay": "tfg:block/casings/gas_exhaust/overlay_active",
+    "overlay_emissive": "tfg:block/casings/gas_exhaust/overlay_active_emissive",
+    "side": "tfg:block/casings/machine_casing_black_steel",
+    "top": "tfg:block/casings/machine_casing_black_steel"
+  }
+}

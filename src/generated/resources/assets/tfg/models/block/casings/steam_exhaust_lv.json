@@ -1,6 +1,9 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "tfg:block/casings/template/hull_overlay",
   "textures": {
-    "all": "tfg:block/casings/steam_exhaust/lv"
+    "bottom": "gtceu:block/casings/voltage/lv/bottom",
+    "overlay": "tfg:block/casings/steam_exhaust/overlay",
+    "side": "gtceu:block/casings/voltage/lv/side",
+    "top": "gtceu:block/casings/voltage/lv/top"
   }
 }
