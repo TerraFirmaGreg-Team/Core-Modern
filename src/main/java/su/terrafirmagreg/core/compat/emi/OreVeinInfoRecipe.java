@@ -120,7 +120,7 @@ public class OreVeinInfoRecipe implements EmiRecipe {
     // ========================= Colors =============================
 
     private static final int COMP_BAR_DIVIDER_COLOR = 0x6017171A;
-    private static final int TEXT_LIGHT = 0xFFEAEAEA;
+    private static final int TEXT_COLOR = 0xFFF7F7F7;
 
     private static final int[] ORE_COLORS = {
             0xFFE6A12E,
@@ -774,6 +774,37 @@ public class OreVeinInfoRecipe implements EmiRecipe {
 
     // ========================= Rock Types ============================
 
+    private record RockDisplaySlot(EmiIngredient ingredient, String category) {
+    }
+
+    private static final ResourceLocation OVERWORLD_DIMENSION = ResourceLocation.withDefaultNamespace("overworld");
+
+    // Compact rock types into stacks for earth.
+    private List<RockDisplaySlot> buildRockDisplaySlots() {
+        if (rockEntries.isEmpty()) {
+            return List.of();
+        }
+        if (!OVERWORLD_DIMENSION.equals(dimension)) {
+            List<RockDisplaySlot> individual = new ArrayList<>(rockEntries.size());
+            for (RockEntry entry : rockEntries) {
+                individual.add(new RockDisplaySlot(EmiStack.of(entry.item()), entry.category()));
+            }
+            return individual;
+        }
+
+        Map<String, List<EmiStack>> grouped = new LinkedHashMap<>();
+        for (RockEntry entry : rockEntries) {
+            grouped.computeIfAbsent(entry.category(), k -> new ArrayList<>())
+                    .add(EmiStack.of(entry.item()));
+        }
+
+        List<RockDisplaySlot> compacted = new ArrayList<>(grouped.size());
+        for (var group : grouped.entrySet()) {
+            compacted.add(new RockDisplaySlot(EmiIngredient.of(group.getValue()), group.getKey()));
+        }
+        return compacted;
+    }
+
     private int createRockTypesWidget(@Nullable WidgetHolder holder, int offsetY) {
         populateRockCategoryDetails();
         Font font = Minecraft.getInstance().font;
@@ -801,7 +832,7 @@ public class OreVeinInfoRecipe implements EmiRecipe {
 
             if (holder != null) {
                 int labelY = inlineFits ? (offsetY + (ROCK_CHIP_HEIGHT - font.lineHeight) / 2 + 1) : (offsetY + 1);
-                holder.addText(headerLabel, PADDING_X, labelY, TEXT_LIGHT, true);
+                holder.addText(headerLabel, PADDING_X, labelY, TEXT_COLOR, true);
             }
 
             for (var entry : rockCategoryDetails.entrySet()) {
@@ -853,11 +884,12 @@ public class OreVeinInfoRecipe implements EmiRecipe {
             offsetY = rowY + ROCK_CHIP_HEIGHT + 3;
         }
 
-        if (rockEntries.isEmpty()) {
+        List<RockDisplaySlot> displaySlots = buildRockDisplaySlots();
+        if (displaySlots.isEmpty()) {
             return offsetY;
         }
 
-        int totalRocks = rockEntries.size();
+        int totalRocks = displaySlots.size();
         int rows = (int) Math.ceil((double) totalRocks / ROCKS_PER_ROW);
         int maxCols = Math.min(ROCKS_PER_ROW, totalRocks);
         int trayW = maxCols * ROCK_CARD_WIDTH + 3;
@@ -883,7 +915,7 @@ public class OreVeinInfoRecipe implements EmiRecipe {
                         int rowStartX = trayX + (trayW - (colsInRow * ROCK_CARD_WIDTH - (ROCK_CARD_WIDTH - SLOT_SIZE))) / 2;
                         int sx = rowStartX + c * ROCK_CARD_WIDTH;
                         int sy = trayY + 2 + r * ROCK_CARD_HEIGHT;
-                        int catColor = rockCategoryAccentColor(rockEntries.get(idx).category());
+                        int catColor = rockCategoryAccentColor(displaySlots.get(idx).category());
                         int barH = Math.max(1, ROCK_CARD_HEIGHT - SLOT_SIZE - 1);
                         graphics.fill(sx, sy + SLOT_SIZE, sx + SLOT_SIZE, sy + SLOT_SIZE + barH, catColor);
                     }
@@ -898,7 +930,7 @@ public class OreVeinInfoRecipe implements EmiRecipe {
                 int sx = rowStartX + c * ROCK_CARD_WIDTH;
                 int sy = trayY + 2 + r * ROCK_CARD_HEIGHT;
 
-                var widget = new SlotWidget(EmiIngredient.of(Ingredient.of(rockEntries.get(idx).item()), 1), sx, sy);
+                var widget = new SlotWidget(displaySlots.get(idx).ingredient(), sx, sy);
                 widget.large(false);
                 widget.drawBack(true);
                 widget.recipeContext(this);
@@ -1074,7 +1106,7 @@ public class OreVeinInfoRecipe implements EmiRecipe {
                 try {
                     graphics.pose().translate(x + w - rWidth - 3, y + (h - font.lineHeight * rScale) / 2.0f + 0.5f, 0);
                     graphics.pose().scale(rScale, rScale, 1.0f);
-                    graphics.drawString(font, rightBadge, 0, 0, TEXT_LIGHT, true);
+                    graphics.drawString(font, rightBadge, 0, 0, TEXT_COLOR, true);
                 } finally {
                     graphics.pose().popPose();
                 }
@@ -1089,7 +1121,7 @@ public class OreVeinInfoRecipe implements EmiRecipe {
                 try {
                     graphics.pose().translate(x + PARAM_COLOR_WIDTH + 3, textY, 0);
                     graphics.pose().scale(scale, scale, 1.0f);
-                    graphics.drawString(font, label, 0, 0, TEXT_LIGHT, true);
+                    graphics.drawString(font, label, 0, 0, TEXT_COLOR, true);
                 } finally {
                     graphics.pose().popPose();
                 }
