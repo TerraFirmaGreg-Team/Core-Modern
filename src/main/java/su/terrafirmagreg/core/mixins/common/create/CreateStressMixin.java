@@ -9,7 +9,6 @@ import com.eerussianguy.firmalife.common.blocks.CompostTumblerBlock;
 import com.simibubi.create.api.stress.BlockStressValues;
 
 import net.dries007.tfc.common.blocks.devices.BellowsBlock;
-import net.dries007.tfc.common.blocks.devices.PowerLoomBlock;
 import net.dries007.tfc.common.blocks.devices.QuernBlock;
 import net.minecraft.world.level.block.Block;
 
@@ -29,7 +28,5 @@ public abstract class CreateStressMixin {
             cir.setReturnValue(TFGConfig.SERVER.COMPOSTER_STRESS_IMPACT.get());
         if (block instanceof BellowsBlock)
             cir.setReturnValue(TFGConfig.SERVER.BELLOWS_STRESS_IMPACT.get());
-        if (block instanceof PowerLoomBlock)
-            cir.setReturnValue(TFGConfig.SERVER.POWER_LOOM_STRESS_IMPACT.get());
     }
 }

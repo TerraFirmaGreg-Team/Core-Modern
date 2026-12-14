@@ -9,7 +9,9 @@ import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.api.recipe.condition.RecipeConditionType;
 import com.gregtechceu.gtceu.api.sound.SoundEntry;
+import com.simibubi.create.api.stress.BlockStressValues;
 
+import net.dries007.tfc.common.blocks.TFCBlocks;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Blocks;
@@ -133,6 +135,7 @@ public class CommonProxy {
             TFGBlockEntities.finaliseBEModification();
             TFGFluids.registerFluidInteractions();
             registerFlowerPots();
+            BlockStressValues.IMPACTS.register(TFCBlocks.POWER_LOOM.get(), TFGConfig.SERVER.POWER_LOOM_STRESS_IMPACT::get);
             TFGTrades.init();
         });
     }
