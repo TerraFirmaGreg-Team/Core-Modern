@@ -1,5 +1,7 @@
 {
-    "parent": "item/generated",
-    "textures": {"layer0": "tfc:item/ceramic/unfired_pot"},
-    "__comment__": "This file was automatically created by mcresources"
+    "parent": "tfg:block/cooking_appliances/ceramic_pot",
+    "textures": {
+        "0": "minecraft:block/clay",
+        "1": "#0"
+    }
 }

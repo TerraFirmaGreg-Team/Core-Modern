@@ -1,5 +1,13 @@
 package su.terrafirmagreg.core.common.data;
 
+import java.util.HashMap;
+import java.util.Map;
+
+import com.alekiponi.alekiships.util.AlekiShipsTags;
+import com.alekiponi.firmaciv.common.entity.vehicle.CanoeEntity;
+import com.alekiponi.firmaciv.common.entity.vehicle.FirmacivRowboatEntity;
+import com.alekiponi.firmaciv.common.entity.vehicle.FirmacivSloopEntity;
+import com.alekiponi.firmaciv.common.entity.vehicle.FirmacivSloopUnderConstructionEntity;
 import com.tterrag.registrate.util.entry.EntityEntry;
 
 import net.dries007.tfc.client.model.entity.TFCWolfModel;
@@ -7,9 +15,13 @@ import net.minecraft.client.model.CamelModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacements;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraftforge.client.event.EntityRenderersEvent;
@@ -42,6 +54,9 @@ import su.terrafirmagreg.core.common.entity.astikorcarts.RNRPlowRenderer;
 import su.terrafirmagreg.core.common.entity.camels.TFCBactrianCamel;
 import su.terrafirmagreg.core.common.entity.camels.TFCBactrianCamelModel;
 import su.terrafirmagreg.core.common.entity.camels.TFCDromedaryCamel;
+import su.terrafirmagreg.core.common.entity.dragonfly.Dragonfly;
+import su.terrafirmagreg.core.common.entity.dragonfly.DragonflyModel;
+import su.terrafirmagreg.core.common.entity.dragonfly.DragonflyRenderer;
 import su.terrafirmagreg.core.common.entity.fox.TFGFox;
 import su.terrafirmagreg.core.common.entity.fox.TFGFoxCollarLayer;
 import su.terrafirmagreg.core.common.entity.fox.TFGFoxModel;
@@ -52,6 +67,9 @@ import su.terrafirmagreg.core.common.entity.glacianram.TFCGlacianRamRenderer;
 import su.terrafirmagreg.core.common.entity.moonrabbit.MoonRabbit;
 import su.terrafirmagreg.core.common.entity.moonrabbit.MoonRabbitRenderer;
 import su.terrafirmagreg.core.common.entity.rocket.RocketHelper;
+import su.terrafirmagreg.core.common.entity.silk_moth.SilkMoth;
+import su.terrafirmagreg.core.common.entity.silk_moth.SilkMothModel;
+import su.terrafirmagreg.core.common.entity.silk_moth.SilkMothRenderer;
 import su.terrafirmagreg.core.common.entity.sniffer.TFCSniffer;
 import su.terrafirmagreg.core.common.entity.sniffer.TFCSnifferRenderer;
 import su.terrafirmagreg.core.common.entity.surfer.TFCSurfer;
@@ -61,9 +79,6 @@ import su.terrafirmagreg.core.common.entity.wraptor.TFCWraptorRenderer;
 @Mod.EventBusSubscriber(modid = TFGCore.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
 @SuppressWarnings("unused")
 public class TFGEntities {
-    public static void init() {
-    }
-
     public static final EntityEntry<TFCDromedaryCamel> DROMEDARY_CAMEL = TFGCore.REGISTRATE.entity("dromedary_camel", TFCDromedaryCamel::new, MobCategory.CREATURE)
             .properties(p -> p.sized(1.7F, 2.375F).clientTrackingRange(10))
             .loot((prov, ctx) -> prov.add(ctx, new LootTable.Builder()))
@@ -165,6 +180,22 @@ public class TFGEntities {
             .spawnPlacement(SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, TFCMongoose::spawnRules)
             .register();
 
+    public static final EntityEntry<SilkMoth> SILK_MOTH = TFGCore.REGISTRATE.entity("silk_moth", SilkMoth::new, MobCategory.AMBIENT)
+            .properties(p -> p.sized(0.6f, 0.6f).clientTrackingRange(8))
+            .loot((prov, ctx) -> prov.add(ctx, new LootTable.Builder()))
+            .attributes(SilkMoth::createMobAttributes)
+            .renderer(() -> SilkMothRenderer::new)
+            .spawnPlacement(SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, SilkMoth::spawnRules)
+            .register();
+
+    public static final EntityEntry<Dragonfly> DRAGONFLY = TFGCore.REGISTRATE.entity("dragonfly", Dragonfly::new, MobCategory.AMBIENT)
+            .properties(p -> p.sized(0.6f, 0.5f).clientTrackingRange(8))
+            .loot((prov, ctx) -> prov.add(ctx, new LootTable.Builder()))
+            .attributes(Dragonfly::createMobAttributes)
+            .renderer(() -> DragonflyRenderer::new)
+            .spawnPlacement(SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Dragonfly::spawnRules)
+            .register();
+
     public static final EntityEntry<Rocket> TIER_1_DOUBLE_ROCKET = TFGCore.REGISTRATE.entity("tier_1_double_rocket", RocketHelper::makeRocket, MobCategory.MISC)
             .properties(p -> p.sized(1.1f, 4.6f).clientTrackingRange(10).fireImmune())
             .renderer(() -> RocketHelper::makeRocketRendererT1)
@@ -190,6 +221,63 @@ public class TFGEntities {
             .renderer(() -> RNRPlowRenderer::new)
             .register();
 
+    public static final Map<TFGWatercraftMaterial, EntityEntry<CanoeEntity>> CANOES = new HashMap<>();
+    public static final Map<TFGWatercraftMaterial, EntityEntry<FirmacivRowboatEntity>> ROWBOATS = new HashMap<>();
+    public static final Map<TFGWatercraftMaterial, EntityEntry<FirmacivSloopEntity>> SLOOPS = new HashMap<>();
+    public static final Map<TFGWatercraftMaterial, EntityEntry<FirmacivSloopUnderConstructionEntity>> SLOOPS_UNDER_CONSTRUCTION = new HashMap<>();
+
+    public static void init() {
+        for (var watercraftMaterial : TFGWatercraftMaterial.values()) {
+            if (watercraftMaterial.tfgWood.woodKind == TFGWood.WoodKind.SOFT) {
+                putCanoeEntity(watercraftMaterial);
+            } else if (watercraftMaterial.tfgWood.woodKind == TFGWood.WoodKind.HARD) {
+                putRowboatEntity(watercraftMaterial);
+                putSloopEntity(watercraftMaterial);
+                putSloopUnderConstructionEntity(watercraftMaterial);
+            }
+        }
+    }
+
+    private static void putCanoeEntity(TFGWatercraftMaterial watercraftMaterial) {
+        String name = "dugout_canoe/" + watercraftMaterial.getSerializedName();
+        var entry = TFGCore.REGISTRATE.entity(name, (EntityType<CanoeEntity> entityType, Level level) -> new CanoeEntity(entityType, level, watercraftMaterial), MobCategory.MISC)
+                .properties(p -> p.sized(1.125f, 0.625f))
+                .register();
+        CANOES.put(watercraftMaterial, entry);
+    }
+
+    private static void putRowboatEntity(TFGWatercraftMaterial watercraftMaterial) {
+        String name = "rowboat/" + watercraftMaterial.getSerializedName();
+        var entry = TFGCore.REGISTRATE.entity(name, (EntityType<FirmacivRowboatEntity> entityType, Level level) -> new FirmacivRowboatEntity(entityType, level, watercraftMaterial), MobCategory.MISC)
+                .properties(p -> p.sized(1.875f, 0.625f))
+                .tag(AlekiShipsTags.Entities.ROWBOATS)
+                .register();
+
+        ROWBOATS.put(watercraftMaterial, entry);
+    }
+
+    private static void putSloopEntity(TFGWatercraftMaterial watercraftMaterial) {
+        String name = "sloop/" + watercraftMaterial.getSerializedName();
+        var entry = TFGCore.REGISTRATE.entity(name, (EntityType<FirmacivSloopEntity> entityType, Level level) -> new FirmacivSloopEntity(entityType, level, watercraftMaterial), MobCategory.MISC)
+                .properties(p -> p.sized(3f, 0.75f).setTrackingRange(20).fireImmune())
+                .tag(AlekiShipsTags.Entities.SLOOPS)
+                .tag(TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("carryon", "entity_blacklist")))
+                .register();
+
+        SLOOPS.put(watercraftMaterial, entry);
+    }
+
+    private static void putSloopUnderConstructionEntity(TFGWatercraftMaterial watercraftMaterial) {
+        String name = "sloop_construction/" + watercraftMaterial.getSerializedName();
+        var entry = TFGCore.REGISTRATE
+                .entity(name, (EntityType<FirmacivSloopUnderConstructionEntity> entityType, Level level) -> new FirmacivSloopUnderConstructionEntity(entityType, level, watercraftMaterial),
+                        MobCategory.MISC)
+                .properties(p -> p.sized(4f, 0.75f).setTrackingRange(20).fireImmune().noSummon())
+                .register();
+
+        SLOOPS_UNDER_CONSTRUCTION.put(watercraftMaterial, entry);
+    }
+
     @SubscribeEvent
     public static void onEntityLayerRegister(EntityRenderersEvent.RegisterLayerDefinitions event) {
         //RocketHelper.register(event);
@@ -205,5 +293,7 @@ public class TFGEntities {
         event.registerLayerDefinition(TFGFoxCollarLayer.LAYER_LOCATION, () -> LayerDefinition.create(TFGFoxModel.createBodyMesh(new CubeDeformation(0.01f)), 48, 32));
         event.registerLayerDefinition(new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath("tfc", "dromedary_camel"), "main"), CamelModel::createBodyLayer);
         event.registerLayerDefinition(TFCBactrianCamelModel.LAYER_LOCATION, TFCBactrianCamelModel::createBodyLayer);
+        event.registerLayerDefinition(SilkMothModel.LAYER_LOCATION, SilkMothModel::getTexturedModelData);
+        event.registerLayerDefinition(DragonflyModel.LAYER_LOCATION, DragonflyModel::getTexturedModelData);
     }
 }

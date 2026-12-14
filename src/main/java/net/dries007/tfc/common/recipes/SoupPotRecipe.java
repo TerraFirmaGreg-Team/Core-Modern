@@ -90,7 +90,7 @@ public class SoupPotRecipe extends PotRecipe
             {
                 final int idx = nutrient.ordinal();
                 nutrition[idx] *= multiplier;
-                if (nutrition[idx] > maxNutrientValue)
+                if (nutrient.isOriginal() && nutrition[idx] > maxNutrientValue)
                 {
                     maxNutrientValue = nutrition[idx];
                     maxNutrient = nutrient;

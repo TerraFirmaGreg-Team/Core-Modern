@@ -11,7 +11,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 
 import su.terrafirmagreg.core.common.data.TFGEffects;
-import su.terrafirmagreg.core.common.food.nutrient.NutritionDataExtension;
 import su.terrafirmagreg.core.common.food.nutrient.TFGNutrients;
 
 /**
@@ -40,10 +39,10 @@ public class ContaminantReductionEffect extends MobEffect {
             targetNutrient = TFGNutrients.getByName("TOXINS");
 
         if (targetNutrient != null) {
-            float currentValue = NutritionDataExtension.getExtendedNutrient(nutritionData, targetNutrient);
+            float currentValue = nutritionData.getExtendedNutrient(targetNutrient);
             if (currentValue > 0) {
                 float newValue = Math.max(0, currentValue - reductionAmount);
-                NutritionDataExtension.setExtendedNutrient(nutritionData, targetNutrient, newValue);
+                nutritionData.setExtendedNutrient(targetNutrient, newValue);
             }
         }
     }

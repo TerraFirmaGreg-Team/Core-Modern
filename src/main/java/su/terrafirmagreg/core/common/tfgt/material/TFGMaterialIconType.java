@@ -20,4 +20,6 @@ public final class TFGMaterialIconType {
     public static final MaterialIconType dustyRawOre = new MaterialIconType("dustyRawOre");
     public static final MaterialIconType repairKit = new MaterialIconType("repairKit");
     public static final MaterialIconType unfiredRepairKit = new MaterialIconType("unfiredRepairKit");
+
+    public static final MaterialIconType microbeCulture = new MaterialIconType("microbeCulture");
 }

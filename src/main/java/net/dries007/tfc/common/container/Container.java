@@ -50,18 +50,23 @@ public class Container extends AbstractContainerMenu
      * @return The current container, casted down as required.
      */
     @SuppressWarnings("unchecked")
-    public <C extends Container> C init(Inventory playerInventory, int yOffset)
+    public <C extends Container> C init(Inventory playerInventory, int yOffset, int xOffset)
     {
         addContainerSlots();
         containerSlots = slots.size();
-        addPlayerInventorySlots(playerInventory, yOffset);
+        addPlayerInventorySlots(playerInventory, yOffset, xOffset);
         player = playerInventory.player;
         return (C) this;
     }
 
+    public <C extends Container> C init(Inventory playerInventory, int yOffset)
+    {
+        return init(playerInventory, yOffset, 0);
+    }
+
     public <C extends Container> C init(Inventory playerInventory)
     {
-        return init(playerInventory, 0);
+        return init(playerInventory, 0, 0);
     }
 
     @Override
@@ -147,19 +152,27 @@ public class Container extends AbstractContainerMenu
      */
     protected final void addPlayerInventorySlots(Inventory playerInv, int yOffset)
     {
+        addPlayerInventorySlots(playerInv, yOffset, 0);
+    }
+
+    /**
+     * Adds the player inventory slots to the container.
+     */
+    protected final void addPlayerInventorySlots(Inventory playerInv, int yOffset, int xOffset)
+    {
         // Main Inventory. Indexes [0, 27)
         for (int i = 0; i < 3; i++)
         {
             for (int j = 0; j < 9; j++)
             {
-                addSlot(new Slot(playerInv, j + i * 9 + 9, 8 + j * 18, 84 + i * 18 + yOffset));
+                addSlot(new Slot(playerInv, j + i * 9 + 9, 8 + j * 18 + xOffset, 84 + i * 18 + yOffset));
             }
         }
 
         // Hotbar. Indexes [27, 36)
         for (int k = 0; k < 9; k++)
         {
-            addSlot(new Slot(playerInv, k, 8 + k * 18, 142 + yOffset));
+            addSlot(new Slot(playerInv, k, 8 + k * 18 + xOffset, 142 + yOffset));
         }
     }
 

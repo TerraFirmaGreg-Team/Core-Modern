@@ -30,7 +30,7 @@ public class CyclingWidget extends Widget {
         return this.bounds;
     }
 
-    private Widget getActiveWidget() {
+    public Widget getActiveWidget() {
         if (widgets.isEmpty()) {
             return null;
         }

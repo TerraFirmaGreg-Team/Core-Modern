@@ -1,12 +1,16 @@
 package su.terrafirmagreg.core.common.data.items;
 
+import java.util.Arrays;
+import java.util.Map;
+import java.util.stream.Collectors;
+
 import com.eerussianguy.beneath.common.items.BeneathItemTags;
 import com.gregtechceu.gtceu.api.item.ComponentItem;
 import com.gregtechceu.gtceu.api.item.IComponentItem;
 import com.gregtechceu.gtceu.api.item.armor.ArmorComponentItem;
 import com.gregtechceu.gtceu.api.item.component.IItemComponent;
-import com.gregtechceu.gtceu.common.item.CoverPlaceBehavior;
 import com.gregtechceu.gtceu.common.item.armor.GTArmorMaterials;
+import com.gregtechceu.gtceu.common.item.behavior.CoverPlaceBehavior;
 import com.tterrag.registrate.providers.ProviderType;
 import com.tterrag.registrate.util.entry.EntityEntry;
 import com.tterrag.registrate.util.entry.ItemEntry;
@@ -31,6 +35,7 @@ import earth.terrarium.adastra.common.items.vehicles.RocketItem;
 import su.terrafirmagreg.core.TFGCore;
 import su.terrafirmagreg.core.common.data.TFGEntities;
 import su.terrafirmagreg.core.common.data.TFGFluids;
+import su.terrafirmagreg.core.common.data.TFGTags;
 import su.terrafirmagreg.core.common.data.blocks.TFGBlocks;
 import su.terrafirmagreg.core.common.data.tfgt.TFGCovers;
 import su.terrafirmagreg.core.common.item.*;
@@ -109,6 +114,8 @@ public class TFGItems {
     public static final ItemEntry<ForgeSpawnEggItem> MONGOOSE_SPAWN_EGG = registerSpawnEgg(TFGEntities.MONGOOSE, 0x8C7355, 0x3D2B1A);
     public static final ItemEntry<ForgeSpawnEggItem> BACTRIAN_CAMEL_SPAWN_EGG = registerSpawnEgg(TFGEntities.BACTRIAN_CAMEL, 0x8C7355, 0x3D2B1A);
     public static final ItemEntry<ForgeSpawnEggItem> DROMEDARY_CAMEL_SPAWN_EGG = registerSpawnEgg(TFGEntities.DROMEDARY_CAMEL, 0x8C7355, 0x3D2B1A);
+    public static final ItemEntry<ForgeSpawnEggItem> SILK_MOTH_SPAWN_EGG = registerSpawnEgg(TFGEntities.SILK_MOTH, 0xc68acc, 0xf2dcec);
+    public static final ItemEntry<ForgeSpawnEggItem> DRAGONFLY_SPAWN_EGG = registerSpawnEgg(TFGEntities.DRAGONFLY, 0x202ab0, 0x73e1f9);
 
     @SuppressWarnings("deprecation")
     public static final ItemEntry<BucketItem> MARS_WATER_BUCKET = TFGCore.REGISTRATE.item("semiheavy_ammoniacal_water_bucket",
@@ -282,4 +289,18 @@ public class TFGItems {
             .model((ctx, prov) -> prov.generated(ctx, ResourceLocation.withDefaultNamespace("block/red_mushroom")))
             .tag(Tags.Items.MUSHROOMS, TFCTags.Items.FOODS, BeneathItemTags.UNPOSTABLE)
             .register();
+
+    public static final ItemEntry<Item> BAKING_DISH_UNFIRED = TFGCore.REGISTRATE.item("baking_dish_unfired", Item::new)
+            .properties(p -> p.stacksTo(1))
+            .model((ctx, prov) -> prov.withExistingParent(ctx.getName(), TFGCore.id("block/cooking_appliances/" + ctx.getName())))
+            .tag(TFCTags.Items.UNFIRED_POTTERY, TFCTags.Items.CLAY_RECYCLE_5, TFGTags.Items.UNFIRED_BAKING_DISHES)
+            .register();
+
+    public static final Map<DyeColor, ItemEntry<Item>> BAKING_DISHES_UNFIRED = Arrays.stream(DyeColor.values())
+            .collect(Collectors.toMap(color -> color, color -> TFGCore.REGISTRATE
+                    .item("baking_dish_" + color.getSerializedName() + "_unfired", Item::new)
+                    .properties(p -> p.stacksTo(1))
+                    .model((ctx, prov) -> prov.withExistingParent(ctx.getName(), TFGCore.id("block/cooking_appliances/" + ctx.getName())))
+                    .tag(TFCTags.Items.UNFIRED_POTTERY, TFCTags.Items.CLAY_RECYCLE_5, TFGTags.Items.UNFIRED_BAKING_DISHES)
+                    .register()));
 }
