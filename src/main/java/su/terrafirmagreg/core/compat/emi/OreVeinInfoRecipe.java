@@ -36,10 +36,11 @@ import dev.emi.emi.api.widget.WidgetHolder;
 import lombok.Getter;
 
 import su.terrafirmagreg.core.TFGCore;
+import su.terrafirmagreg.core.client.TFGClientHelpers;
 import su.terrafirmagreg.core.common.data.TFGTags;
 import su.terrafirmagreg.core.compat.emi.widgets.OreVeinGraphWidget;
 
-@SuppressWarnings("NoTranslation")
+@SuppressWarnings({ "NoTranslation", "unused" })
 public class OreVeinInfoRecipe implements EmiRecipe {
     public record WeightedBlock(String ore, int weightPercent) {
     }
@@ -97,7 +98,7 @@ public class OreVeinInfoRecipe implements EmiRecipe {
             ORE_CARD_WIDTH, ORE_CARD_HEIGHT,
             256, 256);
 
-    private static final int PARAM_HEIGHT = 13;
+    private static final int PARAM_HEIGHT = 14;
     private static final int PARAM_COLOR_WIDTH = 4;
     private static final int PARAM_COLOR_U = ORE_CARD_U + ORE_CARD_WIDTH;
     private static final int PARAM_COLOR_V = GRAPH_V + GRAPH_BLIT_HEIGHT;
@@ -107,13 +108,18 @@ public class OreVeinInfoRecipe implements EmiRecipe {
 
     private static final int ROCK_CHIP_HEIGHT = 12;
     private static final int ROCK_CHIP_GAP = 1;
+    private static final int ROCK_CHIP_U = 3;
+    private static final int ROCK_CHIP_V = ORE_CARD_V + ORE_CARD_HEIGHT;
+    private static final int ROCK_CHIP_TEX_W = 3;
+    private static final int ROCK_CHIP_TEX_H = 3;
+    private static final int ROCK_CHIP_SLICE = 1;
     private static final int ROCK_CARD_WIDTH = 19;
     private static final int ROCK_CARD_HEIGHT = SLOT_SIZE + 3;
     private static final int ROCKS_PER_ROW = Math.max(1, (INNER_WIDTH - 3) / ROCK_CARD_WIDTH);
 
     // ========================= Colors =============================
 
-    private static final int PANEL_BORDER_DARK = 0xFF17171A;
+    private static final int COMP_BAR_DIVIDER_COLOR = 0x6017171A;
     private static final int TEXT_LIGHT = 0xFFEAEAEA;
 
     private static final int[] ORE_COLORS = {
@@ -135,20 +141,11 @@ public class OreVeinInfoRecipe implements EmiRecipe {
     private static int rockCategoryAccentColor(String category) {
         return switch (category) {
             case "sedimentary" -> 0xFFD4A359;
-            case "igneous" -> 0xFFE07048;
+            case "igneous_extrusive" -> 0xFFE07048;
+            case "igneous_intrusive" -> 0xFFAB316E;
             case "metamorphic" -> 0xFFA478D8;
             case "sand" -> 0xFFE2C86B;
             default -> 0xFF7A7A84;
-        };
-    }
-
-    private static int rockCategoryBgColor(String category) {
-        return switch (category) {
-            case "sedimentary" -> 0xFF362B1C;
-            case "igneous" -> 0xFF382018;
-            case "metamorphic" -> 0xFF2B2036;
-            case "sand" -> 0xFF36311A;
-            default -> 0xFF26262B;
         };
     }
 
@@ -163,8 +160,12 @@ public class OreVeinInfoRecipe implements EmiRecipe {
             return 0xFFCC3B3B;
     }
 
-    private static final List<String> ROCK_CATEGORY_ORDER = List.of("sedimentary", "igneous", "metamorphic", "sand");
-    private static final String IGNORED_EMI_INFO_KEY = "tfg.emi.ore_veins.projected.emi.1";
+    private static final List<String> ROCK_CATEGORY_ORDER = List.of(
+            "sedimentary",
+            "igneous_extrusive",
+            "igneous_intrusive",
+            "metamorphic",
+            "sand");
 
     private final String ID;
     @Nullable
@@ -270,9 +271,14 @@ public class OreVeinInfoRecipe implements EmiRecipe {
             }
             var rocksMap = ExportedOreVeinInfo.ROCKS;
             var rockInfo = rocksMap.get(rockBlock);
-            String category = (rockInfo != null && !rockInfo.rockType().isEmpty()) ? rockInfo.rockType() : "";
+            String rawType = (rockInfo != null && !rockInfo.rockType().isEmpty()) ? rockInfo.rockType() : "";
             String subtype = (rockInfo != null && !rockInfo.rockSubtype().isEmpty()) ? rockInfo.rockSubtype() : "";
             String grade = (rockInfo != null && !rockInfo.rockGrade().isEmpty()) ? rockInfo.rockGrade() : "";
+
+            String category = ("igneous".equals(rawType) && !subtype.isEmpty())
+                    ? rawType + "_" + subtype
+                    : rawType;
+
             parsed.add(new RockEntry(item, category, subtype, grade));
         }
 
@@ -377,7 +383,7 @@ public class OreVeinInfoRecipe implements EmiRecipe {
                         graphics.fill(barX, barY, barX + barW, barY + barH, 0xFF141417);
                         int fillW = Math.max(1, Math.round(barW * (Mth.clamp(pct, 0, 100) / 100.0f)));
                         graphics.fill(barX, barY, barX + fillW, barY + barH, color);
-                        graphics.fill(barX, barY, barX + fillW, barY + 1, lightenColor(color, 0.35f));
+                        graphics.fill(barX, barY, barX + fillW, barY + 1, TFGClientHelpers.lightenColor(color, 0.35f));
 
                         // Percent text.
                         String pctText = pct + "%";
@@ -472,9 +478,10 @@ public class OreVeinInfoRecipe implements EmiRecipe {
                             }
                             int color = ORE_COLORS[i % ORE_COLORS.length];
                             graphics.fill(curX, barY, curX + segW, barY + COMP_BAR_HEIGHT, color);
-                            graphics.fill(curX, barY, curX + segW, barY + 1, lightenColor(color, 0.35f));
+                            graphics.fill(curX, barY, curX + segW, barY + 1, TFGClientHelpers.lightenColor(color, 0.35f));
+                            // Divider between comp bar colors.
                             if (i < oreItems.length - 1 && curX + segW < barX + barW) {
-                                graphics.fill(curX + segW - 1, barY, curX + segW, barY + COMP_BAR_HEIGHT, PANEL_BORDER_DARK);
+                                graphics.fill(curX + segW - 1, barY, curX + segW, barY + COMP_BAR_HEIGHT, COMP_BAR_DIVIDER_COLOR);
                             }
                             curX += segW;
                         }
@@ -794,7 +801,7 @@ public class OreVeinInfoRecipe implements EmiRecipe {
 
             if (holder != null) {
                 int labelY = inlineFits ? (offsetY + (ROCK_CHIP_HEIGHT - font.lineHeight) / 2 + 1) : (offsetY + 1);
-                holder.addText(headerLabel, PADDING_X, labelY, 0x404040, false);
+                holder.addText(headerLabel, PADDING_X, labelY, TEXT_LIGHT, true);
             }
 
             for (var entry : rockCategoryDetails.entrySet()) {
@@ -813,7 +820,6 @@ public class OreVeinInfoRecipe implements EmiRecipe {
                     int chipX = curX;
                     int chipY = rowY;
                     int accentColor = rockCategoryAccentColor(category);
-                    int bgColor = rockCategoryBgColor(category);
                     int textOffsetY = Math.max(1, (ROCK_CHIP_HEIGHT - Math.round(font.lineHeight * 0.82f)) / 2);
                     List<ClientTooltipComponent> chipTooltip = buildSingleCategoryTooltip(category, summary);
                     holder.add(new Widget() {
@@ -826,14 +832,13 @@ public class OreVeinInfoRecipe implements EmiRecipe {
 
                         @Override
                         public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-                            graphics.fill(chipX, chipY, chipX + chipW, chipY + ROCK_CHIP_HEIGHT, bgColor);
-                            graphics.fill(chipX, chipY, chipX + chipW, chipY + 1, accentColor);
-                            graphics.fill(chipX, chipY + ROCK_CHIP_HEIGHT - 1, chipX + chipW, chipY + ROCK_CHIP_HEIGHT, PANEL_BORDER_DARK);
-                            graphics.fill(chipX, chipY, chipX + 2, chipY + ROCK_CHIP_HEIGHT, accentColor);
-                            graphics.fill(chipX + chipW - 1, chipY, chipX + chipW, chipY + ROCK_CHIP_HEIGHT, PANEL_BORDER_DARK);
+                            TFGClientHelpers.blitNineSliceTinted(graphics, ORE_BACKGROUND, 256, 256,
+                                    chipX, chipY, chipW, ROCK_CHIP_HEIGHT,
+                                    ROCK_CHIP_U, ROCK_CHIP_V, ROCK_CHIP_TEX_W, ROCK_CHIP_TEX_H, ROCK_CHIP_SLICE,
+                                    accentColor);
 
                             drawScaledCenteredText(graphics, font, chipText,
-                                    chipX + chipW / 2 + 1, chipY + textOffsetY, chipW - 6, 0.82f, lightenColor(accentColor, 0.35f));
+                                    chipX + chipW / 2, chipY + textOffsetY, chipW - 6, 0.82f, TFGClientHelpers.lightenColor(accentColor, 0.35f));
                         }
 
                         @Override
@@ -955,9 +960,10 @@ public class OreVeinInfoRecipe implements EmiRecipe {
             return offsetY;
         }
 
+        String ignoredKey = "tfg.emi.ore_veins.projected.emi.1";
         boolean hasAny = false;
         for (String part : emiInfo) {
-            if (part != null && !IGNORED_EMI_INFO_KEY.equals(part)) {
+            if (part != null && !ignoredKey.equals(part)) {
                 hasAny = true;
                 break;
             }
@@ -968,7 +974,7 @@ public class OreVeinInfoRecipe implements EmiRecipe {
 
         offsetY += PARAM_GAP_Y;
         for (String part : emiInfo) {
-            if (part != null && !IGNORED_EMI_INFO_KEY.equals(part)) {
+            if (part != null && !ignoredKey.equals(part)) {
                 if (holder != null) {
                     Component infoText = Component.translatable(part);
                     List<ClientTooltipComponent> infoTooltip = List.of(
@@ -1002,18 +1008,6 @@ public class OreVeinInfoRecipe implements EmiRecipe {
         } finally {
             graphics.pose().popPose();
         }
-    }
-
-    @SuppressWarnings("SameParameterValue")
-    private static int lightenColor(int argb, float factor) {
-        int a = (argb >>> 24) & 0xFF;
-        int r = (argb >>> 16) & 0xFF;
-        int g = (argb >>> 8) & 0xFF;
-        int b = argb & 0xFF;
-        r = Mth.clamp((int) (r + (255 - r) * factor), 0, 255);
-        g = Mth.clamp((int) (g + (255 - g) * factor), 0, 255);
-        b = Mth.clamp((int) (b + (255 - b) * factor), 0, 255);
-        return (a << 24) | (r << 16) | (g << 8) | b;
     }
 
     private static final class InfoBadgeWidget extends Widget {
@@ -1053,13 +1047,15 @@ public class OreVeinInfoRecipe implements EmiRecipe {
             int tintColor = (0xA8 << 24) | (accentColor & 0x00FFFFFF);
             graphics.fill(x, y, x + PARAM_COLOR_WIDTH, y + h, tintColor);
 
-            graphics.blit(ORE_BACKGROUND, x + PARAM_COLOR_WIDTH, y, PARAM_3S_U, PARAM_3S_V, 1, PARAM_HEIGHT, 256, 256);
-            int middleW = Math.max(0, w - PARAM_COLOR_WIDTH - 2);
-            if (middleW > 0) {
-                graphics.blit(ORE_BACKGROUND, x + PARAM_COLOR_WIDTH + 1, y, middleW, PARAM_HEIGHT,
-                        PARAM_3S_U + 1, PARAM_3S_V, 1, PARAM_HEIGHT, 256, 256);
-            }
-            graphics.blit(ORE_BACKGROUND, x + w - 1, y, PARAM_3S_U + 2, PARAM_3S_V, 1, PARAM_HEIGHT, 256, 256);
+            int middleW = Math.max(0, w - PARAM_COLOR_WIDTH);
+            TFGClientHelpers.blitThreeSliceTinted(
+                    graphics, ORE_BACKGROUND,
+                    256, 256,
+                    x + PARAM_COLOR_WIDTH, y,
+                    middleW, PARAM_HEIGHT,
+                    PARAM_3S_U, PARAM_3S_V, 3, PARAM_HEIGHT, 1,
+                    TFGClientHelpers.SliceDirection.HORIZONTAL,
+                    0x00FFFFFF);
 
             if (progressFill > 0.0f) {
                 int barLeft = x + PARAM_COLOR_WIDTH + 1;
