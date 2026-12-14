@@ -66,19 +66,28 @@ public class ClimateScreen extends TFCContainerScreen<Container>
     {
         super.renderLabels(stack, mouseX, mouseY);
 
-        // Climate at the current player
-        final float averageTemp = ClimateRenderCache.INSTANCE.getAverageTemperature();
-        final float rainfall = ClimateRenderCache.INSTANCE.getRainfall();
-        final float currentTemp = ClimateRenderCache.INSTANCE.getTemperature();
+		// Climate at the current player
+		final float averageTemp = ClimateRenderCache.INSTANCE.getAverageTemperature();
+		final float rainfall = ClimateRenderCache.INSTANCE.getRainfall();
+		final float currentTemp = ClimateRenderCache.INSTANCE.getTemperature();
 
-        final TemperatureDisplayStyle style = TFCConfig.CLIENT.climateTooltipStyle.get();
+		final TemperatureDisplayStyle style = TFCConfig.CLIENT.climateTooltipStyle.get();
 
-        drawCenteredLine(stack, Component.translatable("tfc.tooltip.climate_koppen_climate_classification", Helpers.translateEnum(KoppenClimateClassification.classify(averageTemp, rainfall))), 16);
-        drawCenteredLine(stack, Component.translatable("tfc.tooltip.climate_average_temperature", style.format(averageTemp, true)), 27);
-        drawCenteredLine(stack, Component.translatable("tfc.tooltip.climate_annual_rainfall", String.format("%.1f", rainfall)), 38);
-        drawCenteredLine(stack, Component.translatable("tfc.tooltip.climate_current_temp", style.format(currentTemp, true)), 49);
 
-        renderHemisphere(stack);
+		final Player player = ClientHelpers.getPlayer();
+		if (player == null || player.level().dimension() == Level.OVERWORLD)
+		{
+			drawCenteredLine(stack, Component.translatable("tfc.tooltip.climate_koppen_climate_classification", Helpers.translateEnum(KoppenClimateClassification.classify(averageTemp, rainfall))), 16);
+		}
+		else {
+			drawCenteredLine(stack, Component.translatable("tfc.tooltip.climate_koppen_climate_classification", Component.translatable("dimension." + player.level().dimension().location().toLanguageKey())), 16);
+		}
+
+		drawCenteredLine(stack, Component.translatable("tfc.tooltip.climate_average_temperature", style.format(averageTemp, true)), 27);
+		drawCenteredLine(stack, Component.translatable("tfc.tooltip.climate_annual_rainfall", String.format("%.1f", rainfall)), 38);
+		drawCenteredLine(stack, Component.translatable("tfc.tooltip.climate_current_temp", style.format(currentTemp, true)), 49);
+
+		renderHemisphere(stack);
     }
 
     private void renderHemisphere(GuiGraphics stack)
