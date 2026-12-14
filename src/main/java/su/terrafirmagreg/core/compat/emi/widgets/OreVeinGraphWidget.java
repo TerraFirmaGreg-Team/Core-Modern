@@ -53,11 +53,9 @@ public class OreVeinGraphWidget extends Widget {
     public record WeightedColor(int color, int weight) {
     }
 
-    private static final int SURFACE_Y = 70;
+    private static final int SURFACE_Y = 70; // Used for reference for projection.
     private static final ResourceLocation OVERWORLD_DIMENSION = ResourceLocation.withDefaultNamespace("overworld");
 
-    private static final int BG_SKY_COLOR = 0xFF26303D;
-    private static final int BG_BASE_COLOR = 0xFF262628;
     private static final int GRID_COLOR = 0xFF343438;
     private static final int ZERO_LINE_COLOR = 0xFF52525C;
     private static final int AXIS_COLOR = 0xFFA8A8A8;
@@ -84,7 +82,6 @@ public class OreVeinGraphWidget extends Widget {
     private final boolean project;
     private final boolean nearLava;
     private final int indicatorDepth;
-    private final boolean isOverworld;
     private final List<WeightedColor> speckleColors;
     private final int totalSpeckleWeight;
 
@@ -156,7 +153,6 @@ public class OreVeinGraphWidget extends Widget {
         this.project = project;
         this.nearLava = nearLava;
         this.indicatorDepth = indicatorDepth;
-        this.isOverworld = OVERWORLD_DIMENSION.equals(dimension);
         this.speckleColors = speckleColors != null ? List.copyOf(speckleColors) : List.of();
         int weightSum = 0;
         for (WeightedColor wc : this.speckleColors) {
@@ -176,9 +172,6 @@ public class OreVeinGraphWidget extends Widget {
 
         if (project) {
             targetMax = Math.max(targetMax, SURFACE_Y + 14);
-            targetMin = Math.min(targetMin, SURFACE_Y - 16);
-        } else if (isOverworld && this.effectiveMaxY >= 35 && this.effectiveMinY <= 90) {
-            targetMax = Math.max(targetMax, SURFACE_Y + 10);
             targetMin = Math.min(targetMin, SURFACE_Y - 16);
         }
 
@@ -232,15 +225,6 @@ public class OreVeinGraphWidget extends Widget {
         int plotTop = top + 2;
         int plotBottom = bottom - 2;
 
-        // Strata background
-        guiGraphics.fill(left, top, right, bottom, BG_BASE_COLOR);
-        if ((this.project || this.isOverworld) && SURFACE_Y >= this.graphMinY) {
-            int surfY = Mth.clamp(worldToScreenY(SURFACE_Y, plotTop, plotBottom), plotTop, plotBottom);
-            if (surfY > plotTop) {
-                guiGraphics.fill(plotLeft, plotTop, plotRight, surfY, BG_SKY_COLOR);
-            }
-        }
-
         // Grid lines.
         for (int yLevel = this.graphMinY; yLevel <= this.graphMaxY; yLevel += 16) {
             int sy = worldToScreenY(yLevel, plotTop, plotBottom);
@@ -252,7 +236,7 @@ public class OreVeinGraphWidget extends Widget {
 
         // Near-lava bottom color.
         if (this.nearLava) {
-            guiGraphics.fill(plotLeft, plotBottom - 2, plotRight, plotBottom, LAVA_COLOR);
+            guiGraphics.fill(plotLeft, plotBottom - 4, plotRight, plotBottom, LAVA_COLOR);
         }
 
         // Y-axis line and ticks.
@@ -286,16 +270,12 @@ public class OreVeinGraphWidget extends Widget {
                 plotLeft, plotRight, plotTop, plotBottom, fillColor, VEIN_BASE_COLOR);
 
         // Surface reference line.
-        if ((this.project || this.isOverworld) && SURFACE_Y >= this.graphMinY && SURFACE_Y <= this.graphMaxY) {
+        if (this.project && SURFACE_Y >= this.graphMinY && SURFACE_Y <= this.graphMaxY) {
             int surfaceScreenY = worldToScreenY(SURFACE_Y, plotTop, plotBottom);
             if (surfaceScreenY >= plotTop && surfaceScreenY <= plotBottom) {
-                if (this.project) {
-                    for (int x = plotLeft; x < plotRight; x++) {
-                        int sy = Mth.clamp(surfaceScreenY + surfaceProfileOffset(x, plotLeft, plotRight), plotTop, plotBottom);
-                        guiGraphics.fill(x, sy, x + 1, sy + 1, SURFACE_COLOR);
-                    }
-                } else {
-                    drawDashedHLine(guiGraphics, plotLeft, plotRight, surfaceScreenY, SURFACE_COLOR);
+                for (int x = plotLeft; x < plotRight; x++) {
+                    int sy = Mth.clamp(surfaceScreenY + surfaceProfileOffset(x, plotLeft, plotRight), plotTop, plotBottom);
+                    guiGraphics.fill(x, sy, x + 1, sy + 1, SURFACE_COLOR);
                 }
                 if (this.indicatorDepth > 0) {
                     int indY = Mth.clamp(surfaceScreenY + surfaceProfileOffset(centerX, plotLeft, plotRight), plotTop + 1, plotBottom - 1);
