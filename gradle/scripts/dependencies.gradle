@@ -53,7 +53,8 @@ dependencies {
     modImplementation("local:greate:0.0.82-1.20.1-testing")
 
     // GTM
-    modImplementation(mods.gtceu.get()) { transitive = false }
+    //modImplementation(mods.gtceu.get()) { transitive = false }
+    modImplementation("local:gtceu:8.0.0-20261211") { transitive = false }
     modCompileOnly(mods.modularui)
 
     // KJS
