@@ -97,6 +97,7 @@ import su.terrafirmagreg.core.common.tfgt.machine.trait.ISPOutputRecipeLogic;
 import su.terrafirmagreg.core.common.tfgt.recipe.modifier.AnimalProductModifier;
 import su.terrafirmagreg.core.common.tfgt.recipe.modifier.DiversityModifier;
 import su.terrafirmagreg.core.common.tfgt.recipe.modifier.MicrobialCultivatorModifier;
+import su.terrafirmagreg.core.utils.TFGHelpers;
 
 @SuppressWarnings({ "unused", "SpellCheckingInspection" })
 public class TFGMultiMachines {
@@ -520,7 +521,7 @@ public class TFGMultiMachines {
 					Component.translatable("tfg.tooltip.machine.ostrum_linear_accelerator_3"),
 					Component.translatable("tfg.tooltip.machine.two_energy_hatches"))
             .workableCasingModel(TFGCore.id( "block/casings/machine_casing_mars"),
-                    GTCEu.id("block/machines/thermal_centrifuge"))
+                    TFGCore.id("block/machines/ostrum_linear_accelerator"))
             .pattern(definition -> {
                 return MultiblockPatternBuilder.start(RelativeDirection.UP, RelativeDirection.BACK, RelativeDirection.LEFT)
                         .slice("A     AFA", "BEBEBEAAA", "AAAAAAAAA", "BAAAAAAAA", "AAAAAAAAA")
@@ -2001,6 +2002,44 @@ public class TFGMultiMachines {
 					.where(' ', any())
 					.build())
 			.register();
+
+    public static final MultiblockMachineDefinition GEYSER_HARVESTER_MK1 = REGISTRATE
+            .multiblock("geyser_harvester_mk1", GeyserHarvesterMachine::new)
+            .rotationState(RotationState.NON_Y_AXIS)
+            .allowFlip(false)
+            .allowExtendedFacing(false)
+            .recipeType(TFGTRecipeTypes.GEYSER_HARVESTER_RECIPES)
+            .recipeModifiers(GTRecipeModifiers.OC_PERFECT_SUBTICK)
+            .appearanceBlock(TFGBlocks_Casings.PTFE_CALORITE_CASING)
+            .tooltips(
+                    Component.translatable("tfg.tooltip.machine.geyser_harvester_1"),
+                    Component.translatable("tfg.tooltip.machine.geyser_harvester_2"),
+                    Component.translatable("tfg.tooltip.machine.geyser_harvester_3"))
+            .workableCasingModel(
+                    TFGCore.id("block/casings/ptfe_calorite_casing"),
+                    GTCEu.id("block/generators/naquadah_reactor_fluid"))
+            .pattern(definition -> MultiblockPatternBuilder.start(RelativeDirection.BACK, RelativeDirection.UP, RelativeDirection.RIGHT)
+                    .slice("BBAAABB", "A     A", "A     A", "A     A", "ABAAABA", "       ", "       ", "       ", "       ", "       ", "       ", "       ")
+                    .slice("BCAAACB", "  FXF  ", "  FAF  ", "  FAF  ", "BBBBBBB", " A   A ", " A   A ", " A   A ", " AAAAA ", "       ", "       ", "       ")
+                    .slice("AA   AA", " FEEEF ", " F###F ", " F###F ", "ABCDCBA", "  CDC  ", "  CDC  ", "  CDC  ", " AADAA ", "  ADA  ", "  AAA  ", "       ")
+                    .slice("AA   AA", " FEGEF ", " A#C#A ", " A#C#A ", "ABDCDBA", "  DCD  ", "  DCD  ", "  DCD  ", " ADCDA ", "  DCD  ", "  ACA  ", "   C   ")
+                    .slice("AA   AA", " FEEEF ", " F###F ", " F###F ", "ABCDCBA", "  CDC  ", "  CDC  ", "  CDC  ", " AADAA ", "  ADA  ", "  AAA  ", "       ")
+                    .slice("BCAAACB", "  FFF  ", "  FAF  ", "  FAF  ", "BBBBBBB", " A   A ", " A   A ", " A   A ", " AAAAA ", "       ", "       ", "       ")
+                    .slice("BBAAABB", "A     A", "A     A", "A     A", "ABAAABA", "       ", "       ", "       ", "       ", "       ", "       ", "       ")
+                    .where(' ', any())
+                    .where('#', air())
+                    .where('A', frames(TFGHelpers.getMaterial("calorite")))
+                    .where('B', blocks(TFGBlocks_Casings.PTFE_CALORITE_CASING.get()))
+                    .where('C', blocks(ModBlocks.GLOWING_CALORITE_PILLAR.get()))
+                    .where('D', blocks(TFGBlocks_Casings.DESH_CALORITE_CASING.get()))
+                    .where('E', blocks(ModBlocks.CALORITE_PLATEBLOCK.get()))
+                    .where('F', blocks(TFGBlocks_Casings.PTFE_CALORITE_CASING.get()).setMinGlobalLimited(10)
+                            .and(autoAbilities(definition.getRecipeTypes()))
+                            .and(autoAbilities(true, false, false)))
+                    .where('G', abilities(TFGPartAbility.GEYSER_INPUT).setExactLimit(1).setPreviewCount(1))
+                    .where('X', controller(definition))
+                    .build())
+            .register();
 
     // spotless:on
 }

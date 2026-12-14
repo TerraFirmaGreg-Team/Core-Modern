@@ -9,4 +9,6 @@ public class TFGPartAbility {
     public static final PartAbility BATTERY_DYNAMO = new PartAbility("battery_dynamo");
     public static final PartAbility STEAM_FLUID_INPUT = new PartAbility("steam_fluid_input");
     public static final PartAbility STEAM_FLUID_OUTPUT = new PartAbility("steam_fluid_output");
+    public static final PartAbility GEYSER_INPUT = new PartAbility("geyser_input");
+
 }

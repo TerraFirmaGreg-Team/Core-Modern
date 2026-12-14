@@ -394,4 +394,12 @@ public class TFGTRecipeTypes {
             .setMaxIOSize(2, 0, 2, 1)
             .setSound(GTSoundEntries.COOLING)
             .UI(builder -> builder.setProgressBar(GTGuiTextures.PROGRESS_ARROW));
+
+    public static final GTRecipeType GEYSER_HARVESTER_RECIPES = GTRecipeTypes
+            .register(TFGCore.id("geyser_harvester"), GTRecipeTypes.MULTIBLOCK)
+            .setEUIO(IO.IN)
+            .setMaxIOSize(3, 3, 2, 2)
+            .UI(builder -> builder.setProgressBar(GTGuiTextures.PROGRESS_ARROW))
+            .setSound(GTSoundEntries.JET_ENGINE);
+
 }

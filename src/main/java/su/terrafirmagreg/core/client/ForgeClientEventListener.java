@@ -191,6 +191,7 @@ public class ForgeClientEventListener {
     public static void registerReloadListeners(final RegisterClientReloadListenersEvent event) {
         ResourceLocation rowboatPaint = ResourceLocation.fromNamespaceAndPath(AlekiShips.MOD_ID, "entity/watercraft/rowboat/paint");
         ResourceLocation sloopPaint = ResourceLocation.fromNamespaceAndPath(AlekiShips.MOD_ID, "entity/watercraft/sloop/paint");
+        event.registerReloadListener(new MaterialFluidTextureReloader());
 
         for (var watercraftMaterial : TFGWatercraftMaterial.values()) {
             if (watercraftMaterial.tfgWood.woodKind != TFGWood.WoodKind.HARD)

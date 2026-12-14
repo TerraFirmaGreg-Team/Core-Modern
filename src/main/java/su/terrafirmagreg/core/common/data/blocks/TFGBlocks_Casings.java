@@ -170,6 +170,12 @@ public class TFGBlocks_Casings {
     public static final BlockEntry<Block> BLACK_STEEL_CASING = createCasingBlock("casings/machine_casing_black_steel",
             GTModels.cubeAllModel(TFGCore.id("block/casings/machine_casing_black_steel")));
 
+    public static final BlockEntry<Block> DESH_CALORITE_CASING = createCasingBlock("casings/machine_casing_desh_calorite",
+            GTModels.cubeAllModel(TFGCore.id("block/casings/desh_calorite_casing")));
+
+    public static final BlockEntry<Block> PTFE_CALORITE_CASING = createCasingBlock("casings/machine_casing_ptfe_calorite",
+            GTModels.cubeAllModel(TFGCore.id("block/casings/ptfe_calorite_casing")));
+
     public static final BlockEntry<Block> BLUE_SOLAR_PANEL_CASING = createCasingBlock("casings/machine_casing_blue_solar_panel",
             (ctx, prov) -> prov.simpleBlock(ctx.getEntry(), prov.models().cubeBottomTop(ctx.getName(),
                     GTCEu.id("block/casings/steam/steel/side"),
