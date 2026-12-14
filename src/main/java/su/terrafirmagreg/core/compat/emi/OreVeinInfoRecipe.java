@@ -992,10 +992,10 @@ public class OreVeinInfoRecipe implements EmiRecipe {
             return offsetY;
         }
 
-        String ignoredKey = "tfg.emi.ore_veins.projected.emi.1";
+        Set<String> ignoredKeys = Set.of("tfg.emi.ore_veins.projected.emi.1", "tfg.ore_vein.oilsands.emi.1");
         boolean hasAny = false;
         for (String part : emiInfo) {
-            if (part != null && !ignoredKey.equals(part)) {
+            if (part != null && !ignoredKeys.contains(part)) {
                 hasAny = true;
                 break;
             }
@@ -1006,7 +1006,7 @@ public class OreVeinInfoRecipe implements EmiRecipe {
 
         offsetY += PARAM_GAP_Y;
         for (String part : emiInfo) {
-            if (part != null && !ignoredKey.equals(part)) {
+            if (part != null && !ignoredKeys.contains(part)) {
                 if (holder != null) {
                     Component infoText = Component.translatable(part);
                     List<ClientTooltipComponent> infoTooltip = List.of(
