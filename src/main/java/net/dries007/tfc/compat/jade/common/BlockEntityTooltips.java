@@ -10,6 +10,7 @@ import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import net.dries007.tfc.client.ClimateRenderCache;
 import net.dries007.tfc.common.blockentities.*;
+import net.dries007.tfc.common.blockentities.rotation.PowerLoomBlockEntity;
 import net.dries007.tfc.common.blockentities.rotation.RotatingBlockEntity;
 import net.dries007.tfc.common.blocks.*;
 import net.dries007.tfc.common.blocks.crop.CropBlock;
@@ -94,6 +95,7 @@ public final class BlockEntityTooltips
         callback.register("mud_bricks", MUD_BRICKS, DryingBricksBlock.class);
         callback.register("decaying", DECAYING, DecayingBlock.class);
         callback.register("loom", LOOM, TFCLoomBlock.class);
+        callback.register("power_loom", POWER_LOOM, PowerLoomBlock.class);
         callback.register("sheet_pile", SHEET_PILE, SheetPileBlock.class);
         callback.register("ingot_pile", INGOT_PILE, IngotPileBlock.class);
         callback.register("axle", ROTATING, AbstractShaftAxleBlock.class);
@@ -527,6 +529,17 @@ public final class BlockEntityTooltips
 
     public static final BlockEntityTooltip LOOM = (level, state, pos, entity, tooltip) -> {
         if (entity instanceof LoomBlockEntity loom)
+        {
+            final LoomRecipe recipe = loom.getRecipe();
+            if (recipe != null)
+            {
+                tooltip.accept(Component.translatable("tfc.jade.loom_progress", loom.getProgress(), recipe.getStepCount(), recipe.getResultItem(level.registryAccess()).getDisplayName()));
+            }
+        }
+    };
+
+    public static final BlockEntityTooltip POWER_LOOM = (level, state, pos, entity, tooltip) -> {
+        if (entity instanceof PowerLoomBlockEntity loom)
         {
             final LoomRecipe recipe = loom.getRecipe();
             if (recipe != null)

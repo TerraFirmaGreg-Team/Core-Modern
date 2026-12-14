@@ -525,6 +525,7 @@ public final class TFCCreativeTabs
         accept(out, TFCItems.HANDSTONE);
         accept(out, TFCBlocks.CRANKSHAFT);
         accept(out, TFCBlocks.TRIP_HAMMER);
+        accept(out, TFCBlocks.POWER_LOOM);
         accept(out, TFCBlocks.CRUCIBLE);
         accept(out, TFCBlocks.COMPOSTER);
         accept(out, TFCBlocks.BLOOMERY);
