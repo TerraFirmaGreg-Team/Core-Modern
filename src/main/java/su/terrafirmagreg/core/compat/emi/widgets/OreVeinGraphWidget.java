@@ -165,10 +165,11 @@ public class OreVeinGraphWidget extends Widget {
         this.effectiveMinY = Math.min(effMin, effMax);
         this.effectiveMaxY = Math.max(effMin, effMax);
 
-        int span = this.effectiveMaxY - this.effectiveMinY;
+        int span = Math.max(this.effectiveMaxY - this.effectiveMinY, heightVal);
         int margin = Math.max(12, span / 4);
-        int targetMin = this.effectiveMinY - margin;
-        int targetMax = this.effectiveMaxY + margin;
+        int midY = (this.effectiveMinY + this.effectiveMaxY) / 2;
+        int targetMin = Math.min(this.effectiveMinY, midY - heightVal / 2) - margin;
+        int targetMax = Math.max(this.effectiveMaxY, midY + heightVal / 2) + margin;
 
         if (project) {
             targetMax = Math.max(targetMax, SURFACE_Y + 14);
@@ -331,6 +332,11 @@ public class OreVeinGraphWidget extends Widget {
         }
     }
 
+    private int blocksToScreenHeight(int blocks, int plotTop, int plotBottom) {
+        double pixelsPerBlock = (double) (plotBottom - plotTop) / (this.graphMaxY - this.graphMinY);
+        return Math.max(4, (int) Math.round(blocks * pixelsPerBlock));
+    }
+
     private void renderVeinShape(GuiGraphics guiGraphics, int centerX, int centerY,
             int topY, int bottomY, int veinH,
             int plotLeft, int plotRight, int plotTop, int plotBottom,
@@ -347,14 +353,19 @@ public class OreVeinGraphWidget extends Widget {
             case DISC -> {
                 int scaledSize = this.size > 0 ? Mth.clamp((int) Math.round(this.size * 0.75), 14, maxRadiusX) : maxRadiusX - 2;
                 int rx = Math.min(maxRadiusX, scaledSize);
-                int halfH = Math.max(3, veinH / 2);
+                int slabH = this.height > 0 ? blocksToScreenHeight(this.height, plotTop, plotBottom) : Math.max(6, veinH);
+                int halfH = Math.max(2, slabH / 2);
                 int discTop = centerY - halfH;
                 int discBottom = centerY + halfH;
                 drawSlabShape(guiGraphics, centerX, rx, discTop, discBottom, plotLeft, plotRight, plotTop, plotBottom, fillColor, outlineColor);
             }
             case PIPE -> {
                 int rx = Math.min(maxRadiusX, Mth.clamp(this.radius > 0 ? this.radius : 6, 4, 16));
-                drawSlabShape(guiGraphics, centerX, rx, topY, bottomY, plotLeft, plotRight, plotTop, plotBottom, fillColor, outlineColor);
+                int slabH = this.height > 0 ? blocksToScreenHeight(this.height, plotTop, plotBottom) : Math.max(6, veinH);
+                int halfH = Math.max(2, slabH / 2);
+                int pipeTop = centerY - halfH;
+                int pipeBottom = centerY + halfH;
+                drawSlabShape(guiGraphics, centerX, rx, pipeTop, pipeBottom, plotLeft, plotRight, plotTop, plotBottom, fillColor, outlineColor);
             }
         }
     }
