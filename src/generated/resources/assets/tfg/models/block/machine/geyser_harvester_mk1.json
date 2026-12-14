@@ -1,0 +1,58 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "gtceu:machine",
+  "machine": "tfg:geyser_harvester_mk1",
+  "texture_overrides": {
+    "all": "tfg:block/casings/ptfe_calorite_casing"
+  },
+  "variants": {
+    "recipe_logic_status=idle": {
+      "model": {
+        "parent": "gtceu:block/machine/template/cube_all/sided",
+        "textures": {
+          "all": "tfg:block/casings/ptfe_calorite_casing",
+          "overlay_back": "gtceu:block/generators/naquadah_reactor_fluid/overlay_back",
+          "overlay_front": "gtceu:block/generators/naquadah_reactor_fluid/overlay_front",
+          "overlay_side": "gtceu:block/generators/naquadah_reactor_fluid/overlay_side",
+          "overlay_top": "gtceu:block/generators/naquadah_reactor_fluid/overlay_top"
+        }
+      }
+    },
+    "recipe_logic_status=suspend": {
+      "model": {
+        "parent": "gtceu:block/machine/template/cube_all/sided",
+        "textures": {
+          "all": "tfg:block/casings/ptfe_calorite_casing",
+          "overlay_back": "gtceu:block/generators/naquadah_reactor_fluid/overlay_back",
+          "overlay_front": "gtceu:block/generators/naquadah_reactor_fluid/overlay_front",
+          "overlay_side": "gtceu:block/generators/naquadah_reactor_fluid/overlay_side",
+          "overlay_top": "gtceu:block/generators/naquadah_reactor_fluid/overlay_top"
+        }
+      }
+    },
+    "recipe_logic_status=waiting": {
+      "model": {
+        "parent": "gtceu:block/machine/template/cube_all/sided",
+        "textures": {
+          "all": "tfg:block/casings/ptfe_calorite_casing",
+          "overlay_back": "gtceu:block/generators/naquadah_reactor_fluid/overlay_back_active",
+          "overlay_front": "gtceu:block/generators/naquadah_reactor_fluid/overlay_front_active",
+          "overlay_side": "gtceu:block/generators/naquadah_reactor_fluid/overlay_side_active",
+          "overlay_top": "gtceu:block/generators/naquadah_reactor_fluid/overlay_top_active"
+        }
+      }
+    },
+    "recipe_logic_status=working": {
+      "model": {
+        "parent": "gtceu:block/machine/template/cube_all/sided",
+        "textures": {
+          "all": "tfg:block/casings/ptfe_calorite_casing",
+          "overlay_back": "gtceu:block/generators/naquadah_reactor_fluid/overlay_back_active",
+          "overlay_front": "gtceu:block/generators/naquadah_reactor_fluid/overlay_front_active",
+          "overlay_side": "gtceu:block/generators/naquadah_reactor_fluid/overlay_side_active",
+          "overlay_top": "gtceu:block/generators/naquadah_reactor_fluid/overlay_top_active"
+        }
+      }
+    }
+  }
+}
