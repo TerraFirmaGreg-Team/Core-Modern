@@ -35,7 +35,6 @@ public class RhinobugEntityMixin extends Monster {
 
     @Inject(method = "init", at = @At("HEAD"), remap = false, cancellable = true)
     private static void tfg$init(CallbackInfo ci) {
-        //SpawnPlacements.register(AliencraftKeplerModEntities.RHINOBUG.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (entityType, level, reason, pos, random) -> level.getBlockState(pos.below()).is(BlockTags.ANIMALS_SPAWNABLE_ON) && level.getRawBrightness(pos, 0) > 8);
         ci.cancel();
     }
 
