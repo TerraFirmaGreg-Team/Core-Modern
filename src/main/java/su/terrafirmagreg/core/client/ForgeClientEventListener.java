@@ -17,7 +17,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockColor;
 import net.minecraft.client.color.item.ItemColor;
 import net.minecraft.client.model.CamelModel;
+import net.minecraft.client.player.Input;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -44,10 +47,12 @@ import su.terrafirmagreg.core.TFGCore;
 import su.terrafirmagreg.core.client.asphalt.AsphaltRoadColorHandlers;
 import su.terrafirmagreg.core.client.renderer.CloudRendererHelper;
 import su.terrafirmagreg.core.client.renderer.SkyboxRenderer;
+import su.terrafirmagreg.core.client.shaders.IntoxicatedShaderHandler;
 import su.terrafirmagreg.core.common.data.*;
 import su.terrafirmagreg.core.common.data.blocks.TFGBlocks;
 import su.terrafirmagreg.core.common.data.blocks.TFGBlocks_Earth;
 import su.terrafirmagreg.core.common.data.items.TFGItems;
+import su.terrafirmagreg.core.common.effect.IntoxicatedEffect;
 import su.terrafirmagreg.core.common.entity.camels.TFCBactrianCamelModel;
 import su.terrafirmagreg.core.common.entity.camels.TFCBactrianCamelRenderer;
 import su.terrafirmagreg.core.common.food.nutrient.NutrientEffectsHandler;
@@ -172,6 +177,67 @@ public class ForgeClientEventListener {
                         context -> new SloopRenderer(context, ResourceLocation.fromNamespaceAndPath(TFGCore.MOD_ID, "textures/entity/watercraft/sloop/" + material.getSerializedName() + ".png"),
                                 CommonHelper.mapOfKeys(DyeColor.class, dyeColor -> TFGCore.id(
                                         "textures/entity/watercraft/sloop/" + material.getSerializedName() + "/" + dyeColor.getSerializedName()))));
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onMovementInputUpdate(MovementInputUpdateEvent event) {
+        Player player = event.getEntity();
+
+        // Check intoxication > 0
+        float intoxicationLevel = IntoxicatedEffect.getPlayerIntoxicationLevel(player);
+        if (intoxicationLevel <= 0.0f) {
+            return;
+        }
+
+        // Check for IntoxicatedEffect with affectsDriving.
+        MobEffectInstance activeInstance = null;
+        for (MobEffectInstance instance : player.getActiveEffects()) {
+            if (instance.getEffect() instanceof IntoxicatedEffect intoxicated && intoxicated.affectsDriving()) {
+                activeInstance = instance;
+                break;
+            }
+        }
+
+        if (activeInstance == null) {
+            return;
+        }
+
+        int amplifier = activeInstance.getAmplifier();
+        boolean isDriving = player.isPassenger();
+
+        // Mess up walking controls only at amplifier >= 2
+        if (!isDriving && amplifier < 2) {
+            return;
+        }
+
+        Input input = event.getInput();
+        float time = player.tickCount * 0.07f;
+        boolean isMoving = Math.abs(input.forwardImpulse) > 0.01f || Math.abs(input.leftImpulse) > 0.01f;
+        float stationaryScale = isMoving ? 1.0f : 0.1f;
+
+        if (isDriving) {
+            // Mess with driving controls.
+            float multiplier = 2f;
+            float baseStrength = (0.8f + ((amplifier * multiplier) / 4f)) * intoxicationLevel * stationaryScale;
+            float steerDrift = (Mth.sin(time) * 0.65f + Mth.sin(time * 2.37f + 1.4f) * 0.35f) * baseStrength;
+            float throttleDrift = Mth.sin(time * 1.53f + 0.8f) * (baseStrength * 0.5f);
+
+            input.leftImpulse = Mth.clamp(input.leftImpulse + steerDrift, -1.0f, 1.0f);
+
+            if (Math.abs(input.forwardImpulse) > 0.01f) {
+                input.forwardImpulse = Mth.clamp(input.forwardImpulse + throttleDrift, -1.0f, 1.0f);
+            }
+        } else {
+            // Mess with walking controls.
+            float walkStrength = (0.3f + ((amplifier - 2) * 0.08f)) * intoxicationLevel * stationaryScale;
+            float strafeDrift = (Mth.sin(time * 0.9f) * 0.65f + Mth.sin(time * 2.11f + 1.1f) * 0.35f) * walkStrength;
+            float forwardDrift = Mth.sin(time * 1.37f + 0.5f) * (walkStrength * 0.4f);
+
+            if (isMoving) {
+                input.leftImpulse = Mth.clamp(input.leftImpulse + strafeDrift, -1.0f, 1.0f);
+                input.forwardImpulse = Mth.clamp(input.forwardImpulse + forwardDrift, -1.0f, 1.0f);
             }
         }
     }
