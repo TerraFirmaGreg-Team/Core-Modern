@@ -195,7 +195,7 @@ public final class TFCBlocks
     );
 
     public static final Map<Rock, RegistryObject<Block>> MAGMA_BLOCKS = Helpers.mapOfKeys(Rock.class, rock -> rock.category() == RockCategory.IGNEOUS_EXTRUSIVE || rock.category() == RockCategory.IGNEOUS_INTRUSIVE, rock ->
-        register("rock/magma/" + rock.name(), () -> new TFCMagmaBlock(ExtendedProperties.of().mapColor(MapColor.NETHER).pathType(BlockPathTypes.DAMAGE_FIRE).adjacentPathType(BlockPathTypes.DANGER_FIRE).requiresCorrectToolForDrops().lightLevel(s -> 6).randomTicks().strength(0.5F).isValidSpawn((state, level, pos, type) -> type.fireImmune()).hasPostProcess(TFCBlocks::always)))
+        register("rock/magma/" + rock.name(), () -> new TFCMagmaBlock(ExtendedProperties.of().mapColor(MapColor.NETHER).pathType(BlockPathTypes.DAMAGE_FIRE).adjacentPathType(BlockPathTypes.DANGER_FIRE).requiresCorrectToolForDrops().lightLevel(s -> 8).randomTicks().strength(0.5F).isValidSpawn((state, level, pos, type) -> type.fireImmune()).hasPostProcess(TFCBlocks::always)))
     );
 
     // Metals
