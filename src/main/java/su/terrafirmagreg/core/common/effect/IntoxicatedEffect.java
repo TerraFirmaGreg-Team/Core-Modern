@@ -2,7 +2,6 @@ package su.terrafirmagreg.core.common.effect;
 
 import org.jetbrains.annotations.NotNull;
 
-import net.dries007.tfc.client.ClientHelpers;
 import net.dries007.tfc.common.capabilities.player.PlayerData;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffect;
@@ -33,9 +32,7 @@ public class IntoxicatedEffect extends MobEffect {
 
     @Override
     public void applyEffectTick(@NotNull LivingEntity entity, int amplifier) {
-        Player player = ClientHelpers.getPlayer();
-        // Remove effect if intoxication level runs out.
-        if (player != null && entity.is(player) && getPlayerIntoxicationLevel(player) <= 0) {
+        if (entity instanceof Player player && !player.level().isClientSide && getPlayerIntoxicationLevel(player) <= 0) {
             player.removeEffect(this);
         }
     }

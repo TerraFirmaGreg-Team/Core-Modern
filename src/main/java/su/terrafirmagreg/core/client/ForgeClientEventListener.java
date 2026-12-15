@@ -45,6 +45,7 @@ import appeng.client.render.StaticItemColor;
 
 import su.terrafirmagreg.core.TFGCore;
 import su.terrafirmagreg.core.client.asphalt.AsphaltRoadColorHandlers;
+import su.terrafirmagreg.core.client.overlay.IntoxicatedBlackoutOverlay;
 import su.terrafirmagreg.core.client.renderer.CloudRendererHelper;
 import su.terrafirmagreg.core.client.renderer.SkyboxRenderer;
 import su.terrafirmagreg.core.client.shaders.IntoxicatedShaderHandler;
@@ -252,6 +253,17 @@ public class ForgeClientEventListener {
     @SubscribeEvent
     public static void onRenderGuiPre(RenderGuiEvent.Pre event) {
         IntoxicatedShaderHandler.renderPostEffect(event.getPartialTick());
+    }
+
+    @SubscribeEvent
+    public static void onRenderGuiPost(RenderGuiEvent.Post event) {
+        IntoxicatedBlackoutOverlay.render(event);
+    }
+
+    @SubscribeEvent
+    public static void onClientLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
+        IntoxicatedBlackoutOverlay.reset();
+        IntoxicatedShaderHandler.cleanup();
     }
 
     @SubscribeEvent
