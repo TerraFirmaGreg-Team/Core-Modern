@@ -95,6 +95,7 @@ public final class TFGTags {
         public static final TagKey<Item> STRUT = createItemTag("strut");
 
         public static final TagKey<Item> DYNAMIC_COLOR = createItemTag("dynamic_color");
+        public static final TagKey<Item> DYNAMIC_NAME = createItemTag("dynamic_name");
 
         public static final TagKey<Item> WirelessChargerBoosted = createItemTag("wireless_charger/boosted");
 
