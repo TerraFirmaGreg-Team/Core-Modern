@@ -55,6 +55,7 @@ public final class ServerConfig {
     public final ForgeConfigSpec.DoubleValue COMPOSTER_STRESS_IMPACT;
     public final ForgeConfigSpec.IntValue COMPOSTER_STRESS_LIMIT;
     public final ForgeConfigSpec.IntValue COMPOSTER_RPM_LIMIT;
+    public final ForgeConfigSpec.DoubleValue POWER_LOOM_STRESS_IMPACT;
 
     public final ForgeConfigSpec.IntValue gasBurnerCapacity;
     public final ForgeConfigSpec.DoubleValue gasBurnerHeatDelta;
@@ -240,6 +241,9 @@ public final class ServerConfig {
                 .comment(
                         "\nRPM limit of the compost tumbler. Values over 32 may lead to broken animations! RPM does not have any affect on the compost tumbler functionality. Default: 32, min: 1, max: intMax")
                 .defineInRange("composterRpmLimit", 32, 1, Integer.MAX_VALUE);
+        POWER_LOOM_STRESS_IMPACT = builder
+                .comment("\nStress impact multiplier for the power loom. Default: 2.0, min: 0, max: 64")
+                .defineInRange("powerLoomStressImpact", 2.0, 0, 64);
 
         builder.pop().push("gas_burner");
         gasBurnerCapacity = builder
