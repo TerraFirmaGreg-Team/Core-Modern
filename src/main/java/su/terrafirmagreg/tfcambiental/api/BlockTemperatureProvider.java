@@ -59,6 +59,7 @@ import su.terrafirmagreg.core.common.blockentity.appliances.FireBoxTopOvenBlockE
 import su.terrafirmagreg.core.common.blockentity.appliances.GasBurnerBlockEntity;
 import su.terrafirmagreg.core.common.data.blocks.TFGBlocks;
 import su.terrafirmagreg.core.common.data.blocks.TFGBlocks_Mars;
+import su.terrafirmagreg.core.common.data.blocks.TFGBlocks_Venus;
 import su.terrafirmagreg.core.common.data.tfgt.TFGMachines;
 import su.terrafirmagreg.tfcambiental.TFCAmbientalConfig;
 import su.terrafirmagreg.tfcambiental.item.TFCAmbientalItems;
@@ -291,7 +292,15 @@ public interface BlockTemperatureProvider {
                             Map.entry(Blocks.FIRE, new TempModifierSpec(3.0F, 0.0F)),
                             Map.entry(Blocks.CAMPFIRE, new TempModifierSpec(3.0F, 0.0F)),
                             Map.entry(Blocks.TORCH, new TempModifierSpec(1.0F, 0.0F, true)),
-                            Map.entry(Blocks.MAGMA_BLOCK, new TempModifierSpec(4.0F, 1.0F, true))),
+                            Map.entry(Blocks.MAGMA_BLOCK, new TempModifierSpec(4.0F, 1.0F, true)),
+                            Map.entry(Blocks.MAGMA_BLOCK, new TempModifierSpec(4.0F, 1.0F, true)),
+                            Map.entry(TFGBlocks_Venus.DEEPSLATE_MAGMA.get(), new TempModifierSpec(4.0F, 1.0F, true)),
+                            Map.entry(TFGBlocks_Venus.VENUS_STONE_MAGMA.get(), new TempModifierSpec(4.0F, 1.0F, true)),
+                            Map.entry(TFGBlocks_Venus.SCORCHIA_MAGMA.get(), new TempModifierSpec(4.0F, 1.0F, true)),
+                            Map.entry(TFGBlocks_Venus.SANDY_JADESTONE_MAGMA.get(), new TempModifierSpec(4.0F, 1.0F, true)),
+                            Map.entry(TFGBlocks_Venus.RED_GRANITE_MAGMA.get(), new TempModifierSpec(4.0F, 1.0F, true)),
+                            Map.entry(TFGBlocks_Venus.MOON_DEEPSLATE_MAGMA.get(), new TempModifierSpec(4.0F, 1.0F, true)),
+                            Map.entry(TFGBlocks_Venus.FLAVOLITE_MAGMA.get(), new TempModifierSpec(4.0F, 1.0F, true))),
                     TFCBlocks.MAGMA_BLOCKS.values().stream()
                             .map(RegistryObject::get)
                             .map(block -> Map.entry(block, new TempModifierSpec(4.0F, 1.0F, true)))),

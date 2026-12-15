@@ -47,6 +47,7 @@ import su.terrafirmagreg.core.client.renderer.SkyboxRenderer;
 import su.terrafirmagreg.core.common.data.*;
 import su.terrafirmagreg.core.common.data.blocks.TFGBlocks;
 import su.terrafirmagreg.core.common.data.blocks.TFGBlocks_Earth;
+import su.terrafirmagreg.core.common.data.blocks.TFGBlocks_Venus;
 import su.terrafirmagreg.core.common.data.items.TFGItems;
 import su.terrafirmagreg.core.common.entity.camels.TFCBactrianCamelModel;
 import su.terrafirmagreg.core.common.entity.camels.TFCBactrianCamelRenderer;
@@ -122,6 +123,13 @@ public class ForgeClientEventListener {
                 TFGBlocks_Earth.PODZOL_GRASS.get(),
                 TFGBlocks_Earth.PODZOL_CLAY_GRASS.get());
         event.register(magmaColor, Blocks.MAGMA_BLOCK);
+        event.register(magmaColor, TFGBlocks_Venus.DEEPSLATE_MAGMA.get());
+        event.register(magmaColor, TFGBlocks_Venus.FLAVOLITE_MAGMA.get());
+        event.register(magmaColor, TFGBlocks_Venus.MOON_DEEPSLATE_MAGMA.get());
+        event.register(magmaColor, TFGBlocks_Venus.RED_GRANITE_MAGMA.get());
+        event.register(magmaColor, TFGBlocks_Venus.SANDY_JADESTONE_MAGMA.get());
+        event.register(magmaColor, TFGBlocks_Venus.SCORCHIA_MAGMA.get());
+        event.register(magmaColor, TFGBlocks_Venus.VENUS_STONE_MAGMA.get());
         TFCBlocks.MAGMA_BLOCKS.values().forEach(registryObject -> {
             event.register(magmaColor, registryObject.get());
         });

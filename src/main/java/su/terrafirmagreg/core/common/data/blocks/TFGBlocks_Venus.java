@@ -8,6 +8,9 @@ import com.tterrag.registrate.util.entry.BlockEntry;
 import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
 
 import net.dries007.tfc.common.TFCTags;
+import net.dries007.tfc.common.blocks.ExtendedProperties;
+import net.dries007.tfc.common.blocks.TFCBlocks;
+import net.dries007.tfc.common.blocks.TFCMagmaBlock;
 import net.dries007.tfc.util.Helpers;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.item.BlockItem;
@@ -15,7 +18,10 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraftforge.common.Tags;
+
+import tfchotornot.common.HNTags;
 
 import su.terrafirmagreg.core.TFGCore;
 import su.terrafirmagreg.core.common.block.TierLockedAcidBlock;
@@ -137,4 +143,33 @@ public class TFGBlocks_Venus {
             .item(BlockItem::new)
             .build()
             .register();
+
+    public static final BlockEntry<TFCMagmaBlock> RED_GRANITE_MAGMA = createMagma("red_granite");
+    public static final BlockEntry<TFCMagmaBlock> FLAVOLITE_MAGMA = createMagma("flavolite");
+    public static final BlockEntry<TFCMagmaBlock> VENUS_STONE_MAGMA = createMagma("venus_stone");
+    public static final BlockEntry<TFCMagmaBlock> SANDY_JADESTONE_MAGMA = createMagma("sandy_jadestone");
+    public static final BlockEntry<TFCMagmaBlock> MOON_DEEPSLATE_MAGMA = createMagma("moon_deepslate");
+    public static final BlockEntry<TFCMagmaBlock> DEEPSLATE_MAGMA = createMagma("deepslate");
+    public static final BlockEntry<TFCMagmaBlock> SCORCHIA_MAGMA = createMagma("scorchia");
+
+    private static BlockEntry<TFCMagmaBlock> createMagma(String name) {
+
+        return TFGCore.REGISTRATE.block("magma/" + name,
+                p -> new TFCMagmaBlock(ExtendedProperties.of(p)
+                        .mapColor(MapColor.NETHER)
+                        .pathType(BlockPathTypes.DAMAGE_FIRE)
+                        .adjacentPathType(BlockPathTypes.DANGER_FIRE)
+                        .requiresCorrectToolForDrops()
+                        .lightLevel(s -> 8)
+                        .randomTicks()
+                        .strength(0.5f)
+                        .isValidSpawn((state, level, pos, type) -> type.fireImmune())
+                        .hasPostProcess(TFCBlocks::always)))
+                .tag(BlockTags.MINEABLE_WITH_PICKAXE, TFGTags.Blocks.MAGMA, BlockTags.INFINIBURN_OVERWORLD, BlockTags.INFINIBURN_NETHER)
+                .setData(ProviderType.BLOCKSTATE, NonNullBiConsumer.noop())
+                .item(BlockItem::new)
+                .tag(HNTags.Items.HOT_WHITELIST)
+                .build()
+                .register();
+    }
 }
