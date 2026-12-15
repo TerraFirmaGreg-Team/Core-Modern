@@ -76,7 +76,7 @@ public final class RegionGenerator
 	// Needed for TFCGenViewer
 	public RegionGenerator(Settings settings, RandomSource random)
 	{
-		this(settings, Seed.of(random.nextLong()));
+		this(settings, Seed.of(Seed.worldSeed));
 	}
 
 	public RegionGenerator(Settings settings, Seed seed)
