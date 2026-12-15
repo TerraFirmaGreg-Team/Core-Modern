@@ -76,7 +76,7 @@ public record RegionChunkDataGenerator(
 	// Needed for TFCGenViewer
 	public static RegionChunkDataGenerator create(long worldSeed, RockLayerSettings rockLayerSettings, RegionGenerator regionGenerator)
 	{
-		return create(Seed.of(worldSeed), rockLayerSettings, regionGenerator);
+		return (RegionChunkDataGenerator) regionGenerator.chunkDataGenerator();
 	}
 
 	public static RegionChunkDataGenerator create(Seed seed, RockLayerSettings rockLayerSettings, RegionGenerator regionGenerator)
