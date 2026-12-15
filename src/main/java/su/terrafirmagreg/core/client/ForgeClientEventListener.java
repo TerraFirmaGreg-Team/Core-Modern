@@ -250,6 +250,11 @@ public class ForgeClientEventListener {
     }
 
     @SubscribeEvent
+    public static void onRenderGuiPre(RenderGuiEvent.Pre event) {
+        IntoxicatedShaderHandler.renderPostEffect(event.getPartialTick());
+    }
+
+    @SubscribeEvent
     public static void onClientTick(TickEvent.ClientTickEvent event) {
         CloudRendererHelper.onClientTick();
     }
