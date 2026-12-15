@@ -363,6 +363,7 @@
         "client.minecraft.CreateWorldScreenMixin",
         "client.minecraft.CustomHeadLayerMixin",
         "client.minecraft.GameTabMixin",
+        "client.minecraft.PostChainAccessor",
         "client.patchouli.ClientBookRegistryMixin",
         "client.tfc.TFCColorsAccessor",
         "client.tfc.render.BellowsBlockEntityRendererMixin",
