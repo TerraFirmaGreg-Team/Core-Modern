@@ -78,6 +78,8 @@ public class TFGFeatures {
     // A copy of minecraft:waterlogged_vegetation_patch but with an arbitrary fluid
     public static final RegistryObject<FluidloggedVegetationPatchFeature> FLUIDLOGGED_VEGETATION_PATCH = register(
             "fluidlogged_vegetation_patch", FluidloggedVegetationPatchFeature::new, FluidloggedVegetationPatchConfig.CODEC);
+    public static final RegistryObject<ColumnFeature> BLOCK_COLUMN = register(
+            "block_column", ColumnFeature::new, ColumnFeatureConfig.CODEC);
 
     // Used for lava in volcanoes
     public static final RegistryObject<EncasedSpoutFeature> ENCASED_SPOUT = register(
