@@ -15,7 +15,7 @@ vec2 mirrorUV(vec2 uv) {
 void main() {
     vec4 rawColor = texture(DiffuseSampler, texCoord);
     if (Intensity <= 0.0001) {
-        fragColor = rawColor;
+        fragColor = vec4(rawColor.rgb, 1.0);
         return;
     }
 
@@ -49,8 +49,8 @@ void main() {
 
     vec4 ghostColor = texture(DiffuseSampler, ghostUV);
 
-    // Preserve original alpha.
+    // Force opaque output alpha on the post-processed screen target.
     float ghostAlpha = clamp(0.48 * Intensity, 0.0, 0.48);
     vec3 mixedRgb = mix(baseColor.rgb, ghostColor.rgb, ghostAlpha);
-    fragColor = vec4(mixedRgb, baseColor.a);
+    fragColor = vec4(mixedRgb, 1.0);
 }

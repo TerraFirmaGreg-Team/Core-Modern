@@ -4,6 +4,9 @@ import java.io.IOException;
 
 import javax.annotation.Nullable;
 
+import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL13;
+
 import com.mojang.blaze3d.systems.RenderSystem;
 
 import net.minecraft.Util;
@@ -96,20 +99,36 @@ public class IntoxicatedShaderHandler {
                 }
             }
 
+            boolean wasBlendEnabled = GL11.glIsEnabled(GL11.GL_BLEND);
+            boolean wasDepthTestEnabled = GL11.glIsEnabled(GL11.GL_DEPTH_TEST);
+            boolean wasDepthMaskEnabled = GL11.glGetBoolean(GL11.GL_DEPTH_WRITEMASK);
+
             RenderSystem.disableBlend();
             RenderSystem.disableDepthTest();
-            RenderSystem.disableScissor();
-            RenderSystem.depthMask(false);
-            RenderSystem.colorMask(true, true, true, true);
             RenderSystem.resetTextureMatrix();
 
-            postChain.process(partialTick);
-
-            RenderSystem.depthMask(true);
-            RenderSystem.enableBlend();
-            RenderSystem.defaultBlendFunc();
+            try {
+                postChain.process(partialTick);
+            } finally {
+                mc.getMainRenderTarget().bindWrite(true);
+                if (wasDepthTestEnabled) {
+                    RenderSystem.enableDepthTest();
+                } else {
+                    RenderSystem.disableDepthTest();
+                }
+                RenderSystem.depthMask(wasDepthMaskEnabled);
+                RenderSystem.depthFunc(GL11.GL_LEQUAL);
+                RenderSystem.defaultBlendFunc();
+                if (wasBlendEnabled) {
+                    RenderSystem.enableBlend();
+                } else {
+                    RenderSystem.disableBlend();
+                }
+                RenderSystem.colorMask(true, true, true, true);
+                RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
+                RenderSystem.activeTexture(GL13.GL_TEXTURE0);
+            }
         }
-        mc.getMainRenderTarget().bindWrite(false);
     }
 
     private static boolean ensurePostChain(Minecraft mc) {
