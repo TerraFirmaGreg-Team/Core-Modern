@@ -12,8 +12,6 @@ import com.simibubi.create.foundation.utility.CreateLang;
 
 import net.createmod.catnip.lang.Lang;
 import net.dries007.tfc.common.TFCTags;
-import net.dries007.tfc.common.blocks.devices.BellowsBlock;
-import net.dries007.tfc.common.blocks.devices.QuernBlock;
 import net.dries007.tfc.common.blocks.plant.fruit.FruitTreeSaplingBlock;
 import net.dries007.tfc.common.blocks.wood.TFCSaplingBlock;
 import net.dries007.tfc.common.capabilities.VesselLike;
@@ -67,11 +65,7 @@ public class TFGItemTooltipHelpers {
         var stack = event.getItemStack();
 
         Block block = Block.byItem(stack.getItem());
-        if (block instanceof QuernBlock) {
-            addMachineTooltip(tooltip, TFGConfig.SERVER.QUERN_STRESS_LIMIT.get(), TFGConfig.SERVER.QUERN_RPM_LIMIT.get());
-        } else if (block instanceof BellowsBlock) {
-            addMachineTooltip(tooltip, TFGConfig.SERVER.BELLOWS_STRESS_LIMIT.get(), TFGConfig.SERVER.BELLOWS_RPM_LIMIT.get());
-        } else if (block instanceof CompostTumblerBlock) {
+        if (block instanceof CompostTumblerBlock) {
             addMachineTooltip(tooltip, TFGConfig.SERVER.COMPOSTER_STRESS_LIMIT.get(), TFGConfig.SERVER.COMPOSTER_RPM_LIMIT.get());
         }
 

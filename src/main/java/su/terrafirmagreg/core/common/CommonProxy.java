@@ -136,6 +136,8 @@ public class CommonProxy {
             TFGFluids.registerFluidInteractions();
             registerFlowerPots();
             BlockStressValues.IMPACTS.register(TFCBlocks.POWER_LOOM.get(), TFGConfig.SERVER.POWER_LOOM_STRESS_IMPACT::get);
+            BlockStressValues.IMPACTS.register(TFCBlocks.QUERN.get(), TFGConfig.SERVER.QUERN_STRESS_IMPACT::get);
+            BlockStressValues.IMPACTS.register(TFCBlocks.BELLOWS.get(), TFGConfig.SERVER.BELLOWS_STRESS_IMPACT::get);
             TFGTrades.init();
         });
     }
