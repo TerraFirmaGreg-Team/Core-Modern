@@ -7,21 +7,25 @@
 package net.dries007.tfc.client.render.blockentity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import com.simibubi.create.content.kinetics.base.IRotate;
+import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
+import electrolyte.greate.foundation.client.models.GreateModelUtils;
+import net.createmod.catnip.render.CachedBuffers;
+import net.createmod.catnip.render.SuperByteBuffer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.items.IItemHandler;
 
-import net.dries007.tfc.client.RenderHelpers;
 import net.dries007.tfc.common.blockentities.QuernBlockEntity;
-import net.dries007.tfc.common.blocks.rotation.ConnectedAxleBlock;
 import net.dries007.tfc.common.capabilities.Capabilities;
 import net.dries007.tfc.util.Helpers;
 
@@ -91,21 +95,16 @@ public class QuernBlockEntityRenderer implements BlockEntityRenderer<QuernBlockE
         final boolean isConnectedToNetwork = quern.isConnectedToNetwork();
         final float rotationAngle = quern.getRotationAngle(partialTicks);
 
-        // If connected to the network, with a connected axle above, then render the axle connection to the quern
-        if (isConnectedToNetwork && level.getBlockState(quern.getBlockPos().above()).getBlock() instanceof ConnectedAxleBlock axleBlock)
+        // If a shaft meets the quern from above, then render the shaft connection to the quern
+        final BlockPos abovePos = quern.getBlockPos().above();
+        final BlockState aboveState = level.getBlockState(abovePos);
+
+        if (aboveState.getBlock() instanceof IRotate above && above.hasShaftTowards(level, abovePos, aboveState, Direction.DOWN))
         {
-            final VertexConsumer buffer = bufferSource.getBuffer(RenderType.cutout());
-            final TextureAtlasSprite sprite = RenderHelpers.blockTexture(axleBlock.getAxleTextureLocation());
+            final BlockState state = quern.getBlockState();
+            final SuperByteBuffer shaft = CachedBuffers.partialFacing(GreateModelUtils.getPartialModel(state.getBlock(), "/shaft_half"), state, Direction.UP);
 
-            stack.pushPose();
-            stack.translate(0.5f, 0.5f, 0.5f);
-            stack.mulPose(Axis.XP.rotationDegrees(90));
-            stack.mulPose(Axis.ZN.rotation(rotationAngle));
-            stack.translate(-0.5f, -0.5f, -0.5f);
-
-            RenderHelpers.renderTexturedCuboid(stack, buffer, sprite, packedLight, packedOverlay, 6f / 16f, 6f / 16f, 0f, 10f / 16f, 10f / 16f, 0.5f, false);
-
-            stack.popPose();
+            KineticBlockEntityRenderer.standardKineticRotationTransform(shaft, quern, packedLight).renderInto(stack, bufferSource.getBuffer(RenderType.cutoutMipped()));
         }
 
         if (!handstone.isEmpty())

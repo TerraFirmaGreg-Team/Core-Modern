@@ -8,8 +8,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import com.eerussianguy.firmalife.common.blocks.CompostTumblerBlock;
 import com.simibubi.create.api.stress.BlockStressValues;
 
-import net.dries007.tfc.common.blocks.devices.BellowsBlock;
-import net.dries007.tfc.common.blocks.devices.QuernBlock;
 import net.minecraft.world.level.block.Block;
 
 import su.terrafirmagreg.core.config.TFGConfig;
@@ -22,11 +20,7 @@ import su.terrafirmagreg.core.config.TFGConfig;
 public abstract class CreateStressMixin {
     @Inject(method = "getImpact", at = @At("HEAD"), cancellable = true)
     private static void tfg$onGetImpact(Block block, CallbackInfoReturnable<Double> cir) {
-        if (block instanceof QuernBlock)
-            cir.setReturnValue(TFGConfig.SERVER.QUERN_STRESS_IMPACT.get());
         if (block instanceof CompostTumblerBlock)
             cir.setReturnValue(TFGConfig.SERVER.COMPOSTER_STRESS_IMPACT.get());
-        if (block instanceof BellowsBlock)
-            cir.setReturnValue(TFGConfig.SERVER.BELLOWS_STRESS_IMPACT.get());
     }
 }

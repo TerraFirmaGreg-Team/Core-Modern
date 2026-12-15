@@ -11,13 +11,10 @@ import com.simibubi.create.content.kinetics.base.IRotate;
 import com.simibubi.create.content.kinetics.base.KineticBlock;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 
-import net.dries007.tfc.common.blockentities.QuernBlockEntity;
-import net.dries007.tfc.common.blocks.devices.QuernBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 import su.terrafirmagreg.core.utils.CreateKineticsHelper;
@@ -48,12 +45,6 @@ public abstract class KineticBlockEntityStressMixin {
                         && CreateKineticsHelper.isConnected(kbe, d)) {
                     double impact = BlockStressValues.getImpact(neighborBlock);
                     if (impact > 0) {
-                        if (neighborBlock instanceof QuernBlock) {
-                            BlockEntity be = level.getBlockEntity(neighborPos);
-                            if (be instanceof QuernBlockEntity quern && !quern.hasHandstone()) {
-                                continue;
-                            }
-                        }
                         extraStress += (float) impact;
                     }
                 }

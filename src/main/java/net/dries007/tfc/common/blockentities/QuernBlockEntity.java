@@ -6,6 +6,11 @@
 
 package net.dries007.tfc.common.blockentities;
 
+import java.util.List;
+
+import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
+import electrolyte.greate.GreateValues;
+import electrolyte.greate.content.kinetics.simpleRelays.ITieredKineticBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ItemParticleOption;
@@ -16,29 +21,31 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.Clearable;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.items.ItemStackHandler;
+import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.common.util.LazyOptional;
+import net.minecraftforge.items.IItemHandler;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.client.TFCSounds;
 import net.dries007.tfc.common.TFCTags;
-import net.dries007.tfc.common.blockentities.rotation.RotationSinkBlockEntity;
 import net.dries007.tfc.common.blocks.devices.QuernBlock;
+import net.dries007.tfc.common.capabilities.Capabilities;
+import net.dries007.tfc.common.capabilities.InventoryItemHandler;
 import net.dries007.tfc.common.capabilities.PartialItemHandler;
+import net.dries007.tfc.common.capabilities.SidedHandler;
+import net.dries007.tfc.common.container.ISlotCallback;
 import net.dries007.tfc.common.items.TFCItems;
 import net.dries007.tfc.common.recipes.QuernRecipe;
 import net.dries007.tfc.common.recipes.inventory.ItemStackInventory;
 import net.dries007.tfc.config.TFCConfig;
 import net.dries007.tfc.util.Helpers;
-import net.dries007.tfc.util.rotation.NetworkAction;
-import net.dries007.tfc.util.rotation.Node;
-import net.dries007.tfc.util.rotation.SinkNode;
 
-import static net.dries007.tfc.TerraFirmaCraft.MOD_ID;
-
-public class QuernBlockEntity extends TickableInventoryBlockEntity<ItemStackHandler> implements RotationSinkBlockEntity
+public class QuernBlockEntity extends KineticBlockEntity implements ITieredKineticBlockEntity, ISlotCallback, Clearable
 {
     public static final int SLOT_HANDSTONE = 0;
     public static final int SLOT_INPUT = 1;
@@ -49,8 +56,6 @@ public class QuernBlockEntity extends TickableInventoryBlockEntity<ItemStackHand
 
     private static final float MANUAL_RECIPE_PER_TICK = 1f; // Exactly 90 ticks at 1/tick
     private static final float NETWORK_RECIPE_PER_SPEED = MANUAL_TICKS / Mth.TWO_PI; // progress / radian
-
-    private static final Component NAME = Component.translatable(MOD_ID + ".block_entity.quern");
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, QuernBlockEntity quern)
     {
@@ -109,9 +114,9 @@ public class QuernBlockEntity extends TickableInventoryBlockEntity<ItemStackHand
     {
         if (quern.recipeTimer > 0)
         {
-            if (quern.node.rotation() != null)
+            if (quern.getSpeed() != 0)
             {
-                quern.previousRotationDirection = quern.node.rotation().direction() == Direction.UP ? 1 : -1;
+                quern.previousRotationDirection = Math.signum(quern.getSpeed());
                 quern.previousRotationSpeed = quern.getRotationSpeed();
             }
             quern.recipeTimer -= quern.isConnectedToNetwork()
@@ -125,31 +130,44 @@ public class QuernBlockEntity extends TickableInventoryBlockEntity<ItemStackHand
         level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, item), pos.getX() + 0.5D, pos.getY() + 0.875D, pos.getZ() + 0.5D, count, Helpers.triangle(level.random) / 2.0D, level.random.nextDouble() / 4.0D, Helpers.triangle(level.random) / 2.0D, 0.15f);
     }
 
-    private final SinkNode node;
+    private final int tier;
+    private final InventoryItemHandler inventory;
+    private final SidedHandler.Builder<IItemHandler> sidedInventory;
 
     private float recipeTimer;
     private boolean needsStateUpdate = false;
+    private boolean needsClientUpdate = false;
     private float previousRotationDirection = 1;
     private float previousRotationSpeed = MANUAL_SPEED;
 
     public QuernBlockEntity(BlockPos pos, BlockState state)
     {
-        super(TFCBlockEntities.QUERN.get(), pos, state, defaultInventory(3), NAME);
+        super(TFCBlockEntities.QUERN.get(), pos, state);
+        this.tier = ((QuernBlock) state.getBlock()).getTier();
 
+        this.inventory = new InventoryItemHandler(this, 3);
+        this.sidedInventory = new SidedHandler.Builder<>(inventory);
         this.recipeTimer = 0;
-        this.node = new SinkNode(pos, Direction.UP) {
-            @Override
-            public String toString()
-            {
-                return "Quern[pos=%s]".formatted(pos());
-            }
-        };
 
         if (Helpers.getValueOrDefault(TFCConfig.SERVER.quernEnableAutomation))
         {
             sidedInventory
                 .on(new PartialItemHandler(inventory).insert(SLOT_INPUT, SLOT_HANDSTONE), Direction.Plane.HORIZONTAL)
                 .on(new PartialItemHandler(inventory).extract(SLOT_OUTPUT), Direction.DOWN);
+        }
+    }
+
+    @Override
+    public void tick()
+    {
+        super.tick();
+        if (level.isClientSide)
+        {
+            clientTick(level, worldPosition, getBlockState(), this);
+        }
+        else
+        {
+            serverTick(level, worldPosition, getBlockState(), this);
         }
     }
 
@@ -161,6 +179,10 @@ public class QuernBlockEntity extends TickableInventoryBlockEntity<ItemStackHand
         if (hasHandstone() != state.getValue(QuernBlock.HAS_HANDSTONE))
         {
             level.setBlockAndUpdate(worldPosition, newState);
+            if (hasNetwork())
+            {
+                getOrCreateNetwork().updateStressFor(this, calculateStressApplied());
+            }
         }
         needsStateUpdate = false;
     }
@@ -168,7 +190,7 @@ public class QuernBlockEntity extends TickableInventoryBlockEntity<ItemStackHand
     @Override
     public void setAndUpdateSlots(int slot)
     {
-        super.setAndUpdateSlots(slot);
+        setChanged();
         needsStateUpdate = true;
         markForSync();
     }
@@ -186,24 +208,74 @@ public class QuernBlockEntity extends TickableInventoryBlockEntity<ItemStackHand
     }
 
     @Override
-    public void loadAdditional(CompoundTag nbt)
+    protected void read(CompoundTag nbt, boolean clientPacket)
     {
+        super.read(nbt, clientPacket);
         recipeTimer = nbt.getFloat("recipeTimer");
-        super.loadAdditional(nbt);
+        inventory.deserializeNBT(nbt.getCompound("inventory"));
         needsStateUpdate = true;
     }
 
     @Override
-    public void saveAdditional(CompoundTag nbt)
+    protected void write(CompoundTag nbt, boolean clientPacket)
     {
+        super.write(nbt, clientPacket);
         nbt.putFloat("recipeTimer", recipeTimer);
-        super.saveAdditional(nbt);
+        nbt.put("inventory", inventory.serializeNBT());
+    }
+
+    @NotNull
+    @Override
+    public <T> LazyOptional<T> getCapability(Capability<T> cap, @Nullable Direction side)
+    {
+        if (cap == Capabilities.ITEM)
+        {
+            return sidedInventory.getSidedHandler(side).cast();
+        }
+        return super.getCapability(cap, side);
     }
 
     @Override
-    public boolean canInteractWith(Player player)
+    public void invalidate()
     {
-        return super.canInteractWith(player) && recipeTimer <= 0 && !isConnectedToNetwork();
+        super.invalidate();
+        sidedInventory.invalidate();
+    }
+
+    public void markForSync()
+    {
+        needsClientUpdate = true;
+    }
+
+    private void checkForLastTickSync()
+    {
+        if (needsClientUpdate)
+        {
+            needsClientUpdate = false;
+            notifyUpdate();
+        }
+    }
+
+    @Override
+    public void clearContent()
+    {
+        for (int i = 0; i < inventory.getSlots(); i++)
+        {
+            inventory.setStackInSlot(i, ItemStack.EMPTY);
+        }
+    }
+
+    @Override
+    public void destroy()
+    {
+        super.destroy();
+        for (ItemStack stack : Helpers.iterate(inventory))
+        {
+            if (!stack.isEmpty())
+            {
+                Helpers.spawnItem(level, worldPosition, stack);
+            }
+        }
     }
 
     /**
@@ -244,40 +316,40 @@ public class QuernBlockEntity extends TickableInventoryBlockEntity<ItemStackHand
         return false;
     }
 
-    @Override
-    protected void onLoadAdditional()
-    {
-        performNetworkAction(NetworkAction.ADD);
-    }
-
-    @Override
-    protected void onUnloadAdditional()
-    {
-        performNetworkAction(NetworkAction.REMOVE);
-    }
-
-    @Override
-    public Node getRotationNode()
-    {
-        return node;
-    }
-
     public float getRotationSpeed()
     {
-        return node.rotation() != null ? Mth.abs(node.rotation().speed()) : (isGrinding() ? previousRotationSpeed : 0f);
+        return getSpeed() != 0 ? Mth.abs(getSpeed()) * Mth.PI / 600f : (isGrinding() ? previousRotationSpeed : 0f); // RPM to radians per tick
     }
 
-    @Override
     public float getRotationAngle(float partialTick)
     {
+        assert level != null;
         return isConnectedToNetwork()
-            ? RotationSinkBlockEntity.super.getRotationAngle(partialTick)
+            ? (float) ((level.getGameTime() + partialTick) * (double) getSpeed() * Mth.PI / 600f % Mth.TWO_PI)
             : -recipeTimer * previousRotationSpeed * previousRotationDirection;
     }
 
     public boolean isConnectedToNetwork()
     {
-        return node.rotation() != null && hasHandstone();
+        return getSpeed() != 0 && hasHandstone();
+    }
+
+    @Override
+    public float calculateStressApplied()
+    {
+        if (!hasHandstone())
+        {
+            lastStressApplied = 0;
+            return 0;
+        }
+        return super.calculateStressApplied();
+    }
+
+    @Override
+    public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking)
+    {
+        super.addToGoggleTooltip(tooltip, isPlayerSneaking);
+        return ITieredKineticBlockEntity.super.addToGoggleTooltip(tooltip, isPlayerSneaking, GreateValues.TM[tier], capacity, stress);
     }
 
     public void setHandstoneFromOutsideWorld()
