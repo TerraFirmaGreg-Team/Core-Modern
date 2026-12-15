@@ -47,7 +47,8 @@ public class LargeDripstoneFeature extends Feature<LargeDripstoneConfig> {
         if (!EnvironmentHelpers.isWorldgenReplaceable(level, origin)) {
             return false;
         } else {
-            Optional<Column> column = Column.scan(level, origin, config.floorToCeilingSearchRange(), DripstoneUtils::isEmptyOrWater, state -> isReplaceableOrLava(state, config.replaceableBlocks()));
+            Optional<Column> column = Column.scan(level, origin, config.floorToCeilingSearchRange(), DripstoneUtils::isEmptyOrWaterOrLava,
+                    state -> isReplaceableOrLava(state, config.replaceableBlocks()));
             if (column.isPresent() && column.get() instanceof Column.Range range) {
                 if (range.height() < 4) {
                     return false;
@@ -127,9 +128,9 @@ public class LargeDripstoneFeature extends Feature<LargeDripstoneConfig> {
                 int height = Math.min(10, this.getHeight());
 
                 for (int y = 0; y < height; y++) {
-                    if (level.getBlockState(mutablePos).is(Blocks.LAVA)) {
+                    /*if (level.getBlockState(mutablePos).is(Blocks.LAVA)) {
                         return false;
-                    }
+                    }*/
 
                     if (isCircleMostlyEmbeddedInStone(level, wind.offset(mutablePos), this.radius)) {
                         this.root = mutablePos;
