@@ -78,7 +78,7 @@ public class IntoxicatedShaderHandler {
         int amplifier = activeInstance != null ? activeInstance.getAmplifier() : 0;
 
         // Scaling up with amplifier and intoxication ticks.
-        float baseAmplitude = Mth.clamp((0.28f + (amplifier * 0.28f)) * intoxicationLevel, 0.0f, 1.8f);
+        float baseAmplitude = Mth.clamp((0.33f + (amplifier * 0.33f)) * intoxicationLevel, 0.0f, 2.0f);
         shaderTime += deltaSeconds;
         float cycleWave = 0.70f + 0.30f * Mth.sin(shaderTime * 0.52f);
 

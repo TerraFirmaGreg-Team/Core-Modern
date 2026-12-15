@@ -43,6 +43,10 @@ import net.dries007.tfc.network.DataManagerSyncPacket;
 import net.dries007.tfc.util.calendar.Calendars;
 import net.dries007.tfc.util.collections.IndirectHashCollection;
 
+import su.terrafirmagreg.core.common.data.TFGEffects;
+import su.terrafirmagreg.core.common.data.TFGTags;
+import su.terrafirmagreg.core.common.effect.IntoxicatedEffect;
+
 public class Drinkable extends FluidDefinition
 {
     public static final DataManager<Drinkable> MANAGER = new DataManager<>(Helpers.identifier("drinkables"), "drinkable", Drinkable::new, Drinkable::new, Drinkable::encode, Packet::new);
@@ -50,6 +54,9 @@ public class Drinkable extends FluidDefinition
 
     /** Amount of mB drank when drinking by hand on a source block */
     private static final int HAND_DRINK_MB = 25;
+
+    private static final int MAX_HARD_LIQUOR_EFFECT_TICKS = 3 * 60 * 20;
+    private static final int MAX_INTOXICATED_AMPLIFIER = 8;
 
 	private static final String TFC_ALCOHOL_ID = "tfc:alcohol";
 
@@ -210,6 +217,19 @@ public class Drinkable extends FluidDefinition
         if (player.getFoodData() instanceof TFCFoodData foodData)
         {
             foodData.addThirst(thirst * multiplier);
+        }
+
+        if (getFluids().stream().anyMatch(fluid -> Helpers.isFluid(fluid, TFGTags.Fluids.HARD_LIQUOR))
+            && IntoxicatedEffect.getPlayerIntoxicationLevel(player) > 0.0f)
+        {
+            long intoxicatedTicks = PlayerData.get(player).getIntoxicatedTicks();
+            int duration = (int) Math.min(MAX_HARD_LIQUOR_EFFECT_TICKS, intoxicatedTicks);
+            MobEffect intoxicatedEffect = TFGEffects.INTOXICATED.get();
+            MobEffectInstance existing = player.getEffect(intoxicatedEffect);
+
+            int amplifier = existing != null ? Math.min(existing.getAmplifier() + 1, MAX_INTOXICATED_AMPLIFIER) : 0;
+
+            player.addEffect(new MobEffectInstance(intoxicatedEffect, duration, amplifier, false, false, true));
         }
 
         if (intoxication > 0)

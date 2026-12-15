@@ -197,6 +197,7 @@ public final class TFGTags {
         public static final TagKey<Fluid> GT_OILS = createFluidTag("oils");
         public static final TagKey<Fluid> OreProcGas = createFluidTag("ore_proc_gas");
         public static final TagKey<Fluid> CONDENSER_COOLANTS = createFluidTag("condenser_coolants");
+        public static final TagKey<Fluid> HARD_LIQUOR = createFluidTag("hard_liquor");
 
         private static TagKey<Fluid> createFluidTag(String path) {
             return createFluidTag(TFGCore.id(path));
