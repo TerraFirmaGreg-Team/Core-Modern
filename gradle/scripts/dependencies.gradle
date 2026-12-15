@@ -213,4 +213,7 @@ dependencies {
 
     // Alekiroofs
     modImplementation(mods.alekiroofs)
+
+    // Immersive Vehicles
+    compileOnly(mods.immersiveVehicles)
 }

@@ -120,7 +120,8 @@ fowlplay = "1.2.4+1.20.1-forge"
 embeddium = "0.3.31+mc1.20.1"
 oculus = "1.20.1-1.8.0"
 
-
+# Immersive Vehicles
+immersiveVehicles = "10155457"
 
 [libraries]
 # Core / API libraries delivered as mods
@@ -243,3 +244,6 @@ fowlplay = { module = "maven.modrinth:fowlplay", version.ref = "fowlplay" }
 # Embeddium + Oculus
 embeddium = { module = "maven.modrinth:embeddium", version.ref = "embeddium" }
 oculus = { module = "maven.modrinth:oculus", version.ref = "oculus" }
+
+# Immersive Vehicles
+immersiveVehicles = { module = "curse.maven:minecraft-transport-simulator-286703", version.ref = "immersiveVehicles"}
