@@ -35,6 +35,7 @@
         "common.aliencraft.BigAlienCactusBlockMixin",
         "common.aliencraft.CrawlingLilyBlockMixin",
         "common.aliencraft.GiantStickBugEntityMixin",
+        "common.aliencraft.HiveGrassBlockMixin",
         "common.aliencraft.RhinobugEntityMixin",
         "common.aliencraft.SmallDesertCactusBlockMixin",
         "common.aliencraft.SmallDesertCactusFruitlessBlockMixin",
