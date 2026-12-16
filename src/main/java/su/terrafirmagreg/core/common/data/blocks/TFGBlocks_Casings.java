@@ -1,6 +1,7 @@
 package su.terrafirmagreg.core.common.data.blocks;
 
 import java.util.*;
+import java.util.function.Supplier;
 
 import com.eerussianguy.firmalife.common.FLTags;
 import com.gregtechceu.gtceu.GTCEu;
@@ -28,10 +29,7 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.material.MapColor;
 
 import su.terrafirmagreg.core.TFGCore;
-import su.terrafirmagreg.core.common.block.ActiveCardinalBlock;
-import su.terrafirmagreg.core.common.block.ActiveParticleBlock;
-import su.terrafirmagreg.core.common.block.ElectromagneticAcceleratorBlock;
-import su.terrafirmagreg.core.common.block.ReflectorBlock;
+import su.terrafirmagreg.core.common.block.*;
 import su.terrafirmagreg.core.common.data.TFGTags;
 import su.terrafirmagreg.core.compat.kjs.GTActiveParticleBuilder;
 import su.terrafirmagreg.core.utils.ModelUtils;
@@ -269,20 +267,35 @@ public class TFGBlocks_Casings {
             ModelUtils.createActiveModel(TFGCore.id("block/casings/machine_casing_vacuum_engine_intake")),
             SoundType.METAL, 6, 5, MapColor.COLOR_LIGHT_GRAY, true);
 
-    public static final Map<Integer, BlockEntry<ActiveBlock>> GAS_EXHAUST_CASING = createTieredGeneratorCasings("gas_exhaust", GTValues.HV);
-    public static final Map<Integer, BlockEntry<ActiveBlock>> COMBUSTION_EXHAUST_CASING = createTieredGeneratorCasings("combustion_exhaust", GTValues.HV);
-    public static final Map<Integer, BlockEntry<ActiveBlock>> STEAM_EXHAUST_CASING = createTieredGeneratorCasings("steam_exhaust", GTValues.MV);
+    public static final Map<Integer, BlockEntry<FormedActiveBlock>> GAS_EXHAUST_CASING = createTieredGeneratorCasings("gas_exhaust", GTValues.HV);
+    public static final Map<Integer, BlockEntry<FormedActiveBlock>> COMBUSTION_EXHAUST_CASING = createTieredGeneratorCasings("combustion_exhaust", GTValues.HV);
+    public static final Map<Integer, BlockEntry<FormedActiveBlock>> STEAM_EXHAUST_CASING = createTieredGeneratorCasings("steam_exhaust", GTValues.MV);
 
-    private static Map<Integer, BlockEntry<ActiveBlock>> createTieredGeneratorCasings(String name,
+    private static Map<Integer, BlockEntry<FormedActiveBlock>> createTieredGeneratorCasings(String name,
             int maxTier) {
-        Map<Integer, BlockEntry<ActiveBlock>> casings = new LinkedHashMap<>();
+        Map<Integer, BlockEntry<FormedActiveBlock>> casings = new LinkedHashMap<>();
         for (int tier = GTValues.LV; tier <= maxTier; tier++) {
             String tierName = GTValues.VN[tier].toLowerCase(Locale.ROOT);
-            casings.put(tier, createActiveCasingBlock("casings/" + name + "_" + tierName,
-                    ModelUtils.createActiveCasingModel(TFGCore.id("block/casings/" + name + "/" + tierName)),
-                    SoundType.METAL, 6, 5, MapColor.COLOR_LIGHT_GRAY, true));
+            casings.put(tier, createFormedCasingBlock("casings/" + name + "_" + tierName, BLACK_STEEL_CASING,
+                    ModelUtils.createFormedHullOverlayModel(tierName,
+                            TFGCore.id("block/casings/machine_casing_black_steel"),
+                            TFGCore.id("block/casings/" + name + "/overlay"), false)));
         }
         return Collections.unmodifiableMap(casings);
+    }
+
+    private static BlockEntry<FormedActiveBlock> createFormedCasingBlock(String name, Supplier<? extends Block> formedAppearance,
+            NonNullBiConsumer<DataGenContext<Block, FormedActiveBlock>, RegistrateBlockstateProvider> modelProvider) {
+        return TFGCore.REGISTRATE.block(name, p -> new FormedActiveBlock(p, formedAppearance))
+                .initialProperties(() -> Blocks.IRON_BLOCK)
+                .properties(p -> p.sound(SoundType.METAL).strength(6, 5).mapColor(MapColor.COLOR_LIGHT_GRAY)
+                        .isValidSpawn((s, l, ps, e) -> false).requiresCorrectToolForDrops())
+                .addLayer(() -> RenderType::cutout)
+                .blockstate(modelProvider)
+                .tag(CustomTags.MINEABLE_WITH_CONFIG_VALID_PICKAXE_WRENCH, TFGTags.Blocks.Casings)
+                .item(BlockItem::new).tag(TFGTags.Items.Casings)
+                .build()
+                .register();
     }
 
     public static final BlockEntry<ActiveBlock> CRUSHING_WHEELS_RED = createActiveCasingBlock("casings/crushing_wheels_red",

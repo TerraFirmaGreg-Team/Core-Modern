@@ -19,14 +19,12 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraftforge.client.model.generators.ConfiguredModel;
-import net.minecraftforge.client.model.generators.ItemModelBuilder;
-import net.minecraftforge.client.model.generators.ModelFile;
-import net.minecraftforge.client.model.generators.VariantBlockStateBuilder;
+import net.minecraftforge.client.model.generators.*;
 
 import su.terrafirmagreg.core.TFGCore;
 import su.terrafirmagreg.core.common.block.ActiveCardinalBlock;
 import su.terrafirmagreg.core.common.block.ActiveParticleBlock;
+import su.terrafirmagreg.core.common.block.FormedActiveBlock;
 import su.terrafirmagreg.core.common.block.SandLayerBlock;
 
 public class ModelUtils {
@@ -159,6 +157,59 @@ public class ModelUtils {
 
     public static NonNullBiConsumer<DataGenContext<Block, ActiveParticleBlock>, RegistrateBlockstateProvider> existingActiveParticleModel(ResourceLocation modelPath) {
         return (ctx, prov) -> activeBlock(prov.getVariantBuilder(ctx.getEntry()), prov.models().getExistingFile(modelPath), prov.models().getExistingFile(modelPath.withSuffix("_active")));
+    }
+
+    public static NonNullBiConsumer<DataGenContext<Block, FormedActiveBlock>, RegistrateBlockstateProvider> createFormedHullOverlayModel(String tierName,
+            ResourceLocation formedCasing, ResourceLocation overlay) {
+        return createFormedHullOverlayModel(tierName, formedCasing, overlay, false);
+    }
+
+    public static NonNullBiConsumer<DataGenContext<Block, FormedActiveBlock>, RegistrateBlockstateProvider> createFormedHullOverlayModel(String tierName,
+            ResourceLocation formedCasing, ResourceLocation overlay, boolean allSides) {
+        return (ctx, prov) -> {
+            String name = ctx.getName();
+            ResourceLocation hull = GTCEu.id("block/casings/voltage/" + tierName);
+            ResourceLocation hullBottom = hull.withSuffix("/bottom");
+            ResourceLocation hullTop = hull.withSuffix("/top");
+            ResourceLocation hullSide = hull.withSuffix("/side");
+
+            ModelFile hullIdle = overlayModel(prov, name, hullBottom, hullTop, hullSide, overlay, false, allSides);
+            ModelFile hullActive = overlayModel(prov, name + "_active", hullBottom, hullTop, hullSide, overlay, true, allSides);
+            ModelFile formedIdle = overlayModel(prov, name + "_formed", formedCasing, formedCasing, formedCasing, overlay, false, allSides);
+            ModelFile formedActive = overlayModel(prov, name + "_formed_active", formedCasing, formedCasing, formedCasing, overlay, true, allSides);
+
+            VariantBlockStateBuilder builder = prov.getVariantBuilder(ctx.getEntry());
+            for (boolean formed : new boolean[] { false, true }) {
+                for (boolean active : new boolean[] { false, true }) {
+                    ModelFile model = formed ? (active ? formedActive : formedIdle) : (active ? hullActive : hullIdle);
+                    for (Direction dir : Direction.Plane.HORIZONTAL) {
+                        builder.partialState()
+                                .with(GTBlockStateProperties.ACTIVE, active)
+                                .with(FormedActiveBlock.FORMED, formed)
+                                .with(BlockStateProperties.HORIZONTAL_FACING, dir)
+                                .modelForState().modelFile(model)
+                                .rotationY(((int) dir.toYRot() + 180) % 360)
+                                .uvLock(true)
+                                .addModel();
+                    }
+                }
+            }
+        };
+    }
+
+    private static ModelFile overlayModel(RegistrateBlockstateProvider prov, String name, ResourceLocation bottom,
+            ResourceLocation top, ResourceLocation side, ResourceLocation overlay, boolean active, boolean allSides) {
+        String template = (allSides ? "hull_overlay_all" : "hull_overlay") + (active ? "_active" : "");
+        BlockModelBuilder model = prov.models()
+                .withExistingParent(name, TFGCore.id("block/casings/template/" + template))
+                .texture("bottom", bottom)
+                .texture("top", top)
+                .texture("side", side);
+        if (active) {
+            return model.texture("overlay", overlay.withSuffix("_active"))
+                    .texture("overlay_emissive", overlay.withSuffix("_active_emissive"));
+        }
+        return model.texture("overlay", overlay);
     }
 
     public static <T extends SandLayerBlock> NonNullBiConsumer<DataGenContext<Block, T>, RegistrateBlockstateProvider> generateSandLayersFromBlock(ResourceLocation blockToUse) {

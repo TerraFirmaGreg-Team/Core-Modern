@@ -1609,6 +1609,7 @@ public class TFGMultiMachines {
             .rotationState(RotationState.NON_Y_AXIS)
             .appearanceBlock(TFGBlocks_Casings.BLACK_STEEL_CASING)
             .recipeType(GTRecipeTypes.COMBUSTION_GENERATOR_FUELS)
+            .recipeModifiers(TFGTieredGeneratorMachine::recipeModifier, TFGTieredGeneratorMachine::batchModifier)
             .generator(true)
             .tooltips(
                     Component.translatable("tfg.tooltip.machine.large_combustion_generator"),
@@ -1639,6 +1640,7 @@ public class TFGMultiMachines {
             .rotationState(RotationState.NON_Y_AXIS)
             .appearanceBlock(TFGBlocks_Casings.BLACK_STEEL_CASING)
             .recipeType(GTRecipeTypes.GAS_TURBINE_FUELS)
+            .recipeModifiers(TFGTieredGeneratorMachine::recipeModifier, TFGTieredGeneratorMachine::batchModifier)
             .generator(true)
             .tooltips(
                     Component.translatable("tfg.tooltip.machine.large_gas_generator"),
@@ -1669,6 +1671,7 @@ public class TFGMultiMachines {
             .rotationState(RotationState.NON_Y_AXIS)
             .appearanceBlock(TFGBlocks_Casings.BLACK_STEEL_CASING)
             .recipeType(GTRecipeTypes.STEAM_TURBINE_FUELS)
+            .recipeModifiers(TFGTieredGeneratorMachine::recipeModifier, TFGTieredGeneratorMachine::batchModifier)
             .addOutputLimit(FluidRecipeCapability.CAP, 0)
             .generator(true)
             .tooltips(
