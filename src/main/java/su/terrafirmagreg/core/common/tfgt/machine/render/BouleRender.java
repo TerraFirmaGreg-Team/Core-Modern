@@ -34,6 +34,7 @@ import net.minecraftforge.data.loading.DatagenModLoader;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 
 import su.terrafirmagreg.core.common.data.TFGTags;
+import su.terrafirmagreg.core.common.tfgt.machine.multiblock.electric.PrecisionFabricatorMachine;
 
 public class BouleRender extends DynamicRender<WorkableMultiblockMachine, BouleRender> {
     public static DynamicRender<?, ?> makeRender() {
@@ -73,7 +74,7 @@ public class BouleRender extends DynamicRender<WorkableMultiblockMachine, BouleR
             return;
 
         var recipeLogic = machine.getRecipeLogic();
-        var recipe = recipeLogic.getLastRecipe();
+        var recipe = recipeLogic.getLastUnrolledRecipe();
         if (recipe == null) {
             cachedFluid = null;
             cachedRecipe = null;
@@ -94,7 +95,9 @@ public class BouleRender extends DynamicRender<WorkableMultiblockMachine, BouleR
         BlockPos center = pos.relative(machine.getFrontFacing().getOpposite());
         center = center.subtract(pos);
 
-        double progress = recipeLogic.getProgressPercent();
+        double progress = machine instanceof PrecisionFabricatorMachine fabricator && recipe.duration > 0
+                ? Math.min(1.0, fabricator.getRenderProgress() / (double) recipe.duration)
+                : recipeLogic.getProgressPercent();
 
         // Render the fluid
         if (cachedFluid != null) {

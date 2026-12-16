@@ -321,7 +321,7 @@ public class CookingApplianceBlockEntityRenderer<T extends CookingApplianceBlock
 
             // Copper Pot Translations
             float potTranX = 0.6F;
-            float potTranY = toolY;
+            float potTranY = toolY + 0.07F;
             float potTranZ = 0.6F;
             float potRotX = 45.0F;
             float potRotY = 45.0F;
@@ -544,7 +544,7 @@ public class CookingApplianceBlockEntityRenderer<T extends CookingApplianceBlock
 
         RandomSource rand = RandomSource.create(posSeed ^ (slot * 312345L + 17L));
         float randY = (rand.nextFloat() + rand.nextFloat()) * 0.5F;
-        double y = highestFluidY + ((randY - 0.5F) * 0.04D);
+        double y = highestFluidY + ((randY - 0.5F) * 0.04D) + 0.05F;
 
         float rotX = rand.nextFloat() * 360.0F;
         float rotZ = rand.nextFloat() * 360.0F;

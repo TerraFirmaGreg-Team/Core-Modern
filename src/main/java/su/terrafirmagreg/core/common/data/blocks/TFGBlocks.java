@@ -305,6 +305,13 @@ public final class TFGBlocks {
             .item(BlockItem::new).setData(ProviderType.ITEM_MODEL, NonNullBiConsumer.noop()).build()
             .register();
 
+    public static final BlockEntry<Block> COLD_CRUCIBLE = TFGCore.REGISTRATE.block("cold_crucible", Block::new)
+            .properties(p -> p.sound(SoundType.COPPER).strength(3).mapColor(MapColor.COLOR_ORANGE).noOcclusion())
+            .setData(ProviderType.BLOCKSTATE, NonNullBiConsumer.noop())
+            .tag(BlockTags.MINEABLE_WITH_PICKAXE)
+            .item(BlockItem::new).setData(ProviderType.ITEM_MODEL, NonNullBiConsumer.noop()).build()
+            .register();
+
     public static final BlockEntry<GasBurnerBlock> GAS_BURNER = TFGCore.REGISTRATE.block("gas_burner",
             p -> new GasBurnerBlock(ExtendedProperties.of(p)
                     .sound(SoundType.LANTERN)
