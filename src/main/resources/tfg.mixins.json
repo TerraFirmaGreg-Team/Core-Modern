@@ -360,6 +360,7 @@
         "client.ldlib.ModularUIGuiContainerMixin",
         "client.minecraft.CameraMixin",
         "client.minecraft.ClientLevelMixin",
+        "client.minecraft.CreateWorldScreenCancelMixin",
         "client.minecraft.CreateWorldScreenMixin",
         "client.minecraft.CustomHeadLayerMixin",
         "client.minecraft.GameTabMixin",

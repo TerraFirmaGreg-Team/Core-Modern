@@ -48,7 +48,8 @@ public class WorldgenDataEvents {
             // Empty generatedVersion means either a new world or a pre-worldgenversion world.
             // isNewWorld distinguishes the two: new worlds default to the latest version, old worlds to 0.
             final boolean isNewWorld = !Files.exists(storageAccess.getDimensionPath(Level.OVERWORLD).resolve("region"));
-            final var defaultScaling = isNewWorld ? WorldgenData.MOUNTAIN_SCALING_NEW_WORLD_DEFAULT : WorldgenData.MOUNTAIN_SCALING_NONE;
+            // The create-world button has already set MOUNTAIN_SCALING by this point.
+            final var defaultScaling = isNewWorld ? WorldgenData.currentOrDefaultMountainScaling() : WorldgenData.MOUNTAIN_SCALING_NONE;
 
             var generated = data.getGeneratedMountainScaling();
             WorldgenData.MOUNTAIN_SCALING = generated == null ? defaultScaling : generated;

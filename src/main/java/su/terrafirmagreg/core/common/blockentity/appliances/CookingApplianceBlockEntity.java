@@ -1015,16 +1015,6 @@ public abstract class CookingApplianceBlockEntity extends TickableInventoryBlock
     @Override
     protected void onUnloadAdditional() {
         super.onUnloadAdditional();
-        if (supportsAttachments()) {
-            MechanicalPressBlockEntity press = PressAttachment.getPress(this);
-            if (press != null && press.getPressingBehaviour().running) {
-                var behaviour = press.getPressingBehaviour();
-                if (behaviour.runningTicks == -120) {
-                    behaviour.runningTicks = 160;
-                    behaviour.prevRunningTicks = 160;
-                }
-            }
-        }
     }
 
     @Override
