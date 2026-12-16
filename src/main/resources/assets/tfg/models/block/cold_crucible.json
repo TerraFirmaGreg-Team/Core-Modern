@@ -1,0 +1,8 @@
+{
+    "parent": "tfg:block/quartz_crucible",
+    "textures": {
+        "side": "tfg:block/cold_crucible_side",
+        "top": "tfg:block/cold_crucible_top",
+        "particle": "tfg:block/cold_crucible_side"
+    }
+}

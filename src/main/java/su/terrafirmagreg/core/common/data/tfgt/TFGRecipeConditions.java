@@ -30,6 +30,7 @@ public class TFGRecipeConditions {
 
     public static RecipeConditionType<SkyAccessCondition> SKY_ACCESS;
     public static RecipeConditionType<LightLevelCondition> LIGHT_LEVEL;
+    public static RecipeConditionType<CrucibleCondition> CRUCIBLE;
 
     public static void init() {
     }
@@ -46,6 +47,7 @@ public class TFGRecipeConditions {
         ANIMAL_PRESENT = register("animal_present", AnimalPresentCondition::new, AnimalPresentCondition.CODEC);
         SKY_ACCESS = register("sky_access", SkyAccessCondition::new, SkyAccessCondition.CODEC);
         LIGHT_LEVEL = register("light_level", LightLevelCondition::new, LightLevelCondition.CODEC);
+        CRUCIBLE = register("crucible", CrucibleCondition::new, CrucibleCondition.CODEC);
     }
 
     private static <T extends RecipeCondition<T>> RecipeConditionType<T> register(
