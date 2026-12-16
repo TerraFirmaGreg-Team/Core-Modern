@@ -69,6 +69,7 @@ public class CrucibleCondition extends RecipeCondition<CrucibleCondition> {
     protected boolean testCondition(@NotNull GTRecipe recipe, @NotNull RecipeLogic recipeLogic) {
         if (!(recipeLogic.getMachine() instanceof PrecisionFabricatorMachine fabricator))
             return false;
+        fabricator.refreshCrucible();
         int required = PrecisionFabricatorMachine.getCrucibleTier(ForgeRegistries.BLOCKS.getValue(crucible));
         return required != -1 && fabricator.getCrucibleTier() >= required;
     }
@@ -80,6 +81,7 @@ public class CrucibleCondition extends RecipeCondition<CrucibleCondition> {
 
     /**
      * Same as GTRecipeUIModifiers.TEMP_COIL_INFO
+     * Add info about the Crucible break chance
      */
 
     @Override
@@ -107,6 +109,14 @@ public class CrucibleCondition extends RecipeCondition<CrucibleCondition> {
                     .right(20));
 
             widget.textComponents.child(crucibleRow);
+
+            int breakChance = recipe.data.getInt(PrecisionFabricatorMachine.CRUCIBLE_BREAK_CHANCE);
+            if (breakChance > 0) {
+                String percent = breakChance % 100 == 0 ?
+                        String.valueOf(breakChance / 100) :
+                        String.valueOf(breakChance / 100.0);
+                widget.textComponents.child(new TextWidget<>(Text.lang("tfg.recipe.crucible_break_chance", percent)));
+            }
         };
     }
 }
