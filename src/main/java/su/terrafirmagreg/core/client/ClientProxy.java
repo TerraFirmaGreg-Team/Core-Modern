@@ -68,6 +68,7 @@ public class ClientProxy extends CommonProxy {
         // environmental
         event.registerSpriteSet(TFGParticles.VOLCANO_SMOKE.get(), VolcanoSmokeProvider::new);
         event.registerSpriteSet(TFGParticles.LARGE_SMOKE.get(), LargeSmokeProvider::new);
+        event.registerSpriteSet(TFGParticles.FLAT_HAZE.get(), FlatHazeProvider::new);
         // Decompression event
         event.registerSpriteSet(TFGParticles.DECOMPRESSION.get(), DecompressionParticle.Provider::new);
         // for machines

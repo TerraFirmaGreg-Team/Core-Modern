@@ -79,8 +79,8 @@ public class RailgunBoom extends TextureSheetParticle {
             double pz = baseZ;
 
             // Draw both front and back faces
-            addQuad(buffer, px, py, pz, -half, half, u0, u1, v0, v1, r, g, b, a, light);
-            addQuad(buffer, px, py, pz, half, -half, u0, u1, v0, v1, r, g, b, a, light); // mirrored
+            addQuad(buffer, px, py, pz, half, -half, u0, u1, v0, v1, r, g, b, a, light, false);
+            addQuad(buffer, px, py, pz, half, -half, u0, u1, v0, v1, r, g, b, a, light, true);
         }
     }
 
@@ -90,11 +90,18 @@ public class RailgunBoom extends TextureSheetParticle {
 
     private void addQuad(VertexConsumer buffer, double x, double y, double z, float leftOffset, float rightOffset,
             float u0, float u1, float v0, float v1,
-            float r, float g, float b, float a, int light) {
-        buffer.vertex(x + leftOffset, y, z + rightOffset).uv(u0, v0).color(r, g, b, a).uv2(light).endVertex();
-        buffer.vertex(x + leftOffset, y, z + leftOffset).uv(u0, v1).color(r, g, b, a).uv2(light).endVertex();
-        buffer.vertex(x + rightOffset, y, z + leftOffset).uv(u1, v1).color(r, g, b, a).uv2(light).endVertex();
-        buffer.vertex(x + rightOffset, y, z + rightOffset).uv(u1, v0).color(r, g, b, a).uv2(light).endVertex();
+            float r, float g, float b, float a, int light, boolean flip) {
+        if (!flip) {
+            buffer.vertex(x + leftOffset, y, z + rightOffset).uv(u0, v0).color(r, g, b, a).uv2(light).endVertex();
+            buffer.vertex(x + leftOffset, y, z + leftOffset).uv(u0, v1).color(r, g, b, a).uv2(light).endVertex();
+            buffer.vertex(x + rightOffset, y, z + leftOffset).uv(u1, v1).color(r, g, b, a).uv2(light).endVertex();
+            buffer.vertex(x + rightOffset, y, z + rightOffset).uv(u1, v0).color(r, g, b, a).uv2(light).endVertex();
+        } else {
+            buffer.vertex(x + rightOffset, y, z + rightOffset).uv(u1, v0).color(r, g, b, a).uv2(light).endVertex();
+            buffer.vertex(x + rightOffset, y, z + leftOffset).uv(u1, v1).color(r, g, b, a).uv2(light).endVertex();
+            buffer.vertex(x + leftOffset, y, z + leftOffset).uv(u0, v1).color(r, g, b, a).uv2(light).endVertex();
+            buffer.vertex(x + leftOffset, y, z + rightOffset).uv(u0, v0).color(r, g, b, a).uv2(light).endVertex();
+        }
     }
 
     @Override
