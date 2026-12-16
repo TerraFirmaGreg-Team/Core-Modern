@@ -1,10 +1,80 @@
 {
   "variants": {
-    "active=false": {
-      "model": "tfg:block/casings/steam_exhaust_mv"
+    "active=false,facing=east,formed=false": {
+      "model": "tfg:block/casings/steam_exhaust_mv",
+      "uvlock": true,
+      "y": 90
     },
-    "active=true": {
-      "model": "tfg:block/casings/steam_exhaust_mv_active"
+    "active=false,facing=east,formed=true": {
+      "model": "tfg:block/casings/steam_exhaust_mv_formed",
+      "uvlock": true,
+      "y": 90
+    },
+    "active=false,facing=north,formed=false": {
+      "model": "tfg:block/casings/steam_exhaust_mv",
+      "uvlock": true
+    },
+    "active=false,facing=north,formed=true": {
+      "model": "tfg:block/casings/steam_exhaust_mv_formed",
+      "uvlock": true
+    },
+    "active=false,facing=south,formed=false": {
+      "model": "tfg:block/casings/steam_exhaust_mv",
+      "uvlock": true,
+      "y": 180
+    },
+    "active=false,facing=south,formed=true": {
+      "model": "tfg:block/casings/steam_exhaust_mv_formed",
+      "uvlock": true,
+      "y": 180
+    },
+    "active=false,facing=west,formed=false": {
+      "model": "tfg:block/casings/steam_exhaust_mv",
+      "uvlock": true,
+      "y": 270
+    },
+    "active=false,facing=west,formed=true": {
+      "model": "tfg:block/casings/steam_exhaust_mv_formed",
+      "uvlock": true,
+      "y": 270
+    },
+    "active=true,facing=east,formed=false": {
+      "model": "tfg:block/casings/steam_exhaust_mv_active",
+      "uvlock": true,
+      "y": 90
+    },
+    "active=true,facing=east,formed=true": {
+      "model": "tfg:block/casings/steam_exhaust_mv_formed_active",
+      "uvlock": true,
+      "y": 90
+    },
+    "active=true,facing=north,formed=false": {
+      "model": "tfg:block/casings/steam_exhaust_mv_active",
+      "uvlock": true
+    },
+    "active=true,facing=north,formed=true": {
+      "model": "tfg:block/casings/steam_exhaust_mv_formed_active",
+      "uvlock": true
+    },
+    "active=true,facing=south,formed=false": {
+      "model": "tfg:block/casings/steam_exhaust_mv_active",
+      "uvlock": true,
+      "y": 180
+    },
+    "active=true,facing=south,formed=true": {
+      "model": "tfg:block/casings/steam_exhaust_mv_formed_active",
+      "uvlock": true,
+      "y": 180
+    },
+    "active=true,facing=west,formed=false": {
+      "model": "tfg:block/casings/steam_exhaust_mv_active",
+      "uvlock": true,
+      "y": 270
+    },
+    "active=true,facing=west,formed=true": {
+      "model": "tfg:block/casings/steam_exhaust_mv_formed_active",
+      "uvlock": true,
+      "y": 270
     }
   }
 }

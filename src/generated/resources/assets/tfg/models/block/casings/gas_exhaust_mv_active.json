@@ -1,7 +1,10 @@
 {
-  "parent": "gtceu:block/cube_2_layer/all",
+  "parent": "tfg:block/casings/template/hull_overlay_active",
   "textures": {
-    "bot_all": "tfg:block/casings/gas_exhaust/mv_active",
-    "top_all": "tfg:block/casings/gas_exhaust/mv_active_emissive"
+    "bottom": "gtceu:block/casings/voltage/mv/bottom",
+    "overlay": "tfg:block/casings/gas_exhaust/overlay_active",
+    "overlay_emissive": "tfg:block/casings/gas_exhaust/overlay_active_emissive",
+    "side": "gtceu:block/casings/voltage/mv/side",
+    "top": "gtceu:block/casings/voltage/mv/top"
   }
 }

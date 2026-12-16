@@ -1,0 +1,9 @@
+{
+  "parent": "tfg:block/casings/template/hull_overlay",
+  "textures": {
+    "bottom": "tfg:block/casings/machine_casing_black_steel",
+    "overlay": "tfg:block/casings/steam_exhaust/overlay",
+    "side": "tfg:block/casings/machine_casing_black_steel",
+    "top": "tfg:block/casings/machine_casing_black_steel"
+  }
+}
