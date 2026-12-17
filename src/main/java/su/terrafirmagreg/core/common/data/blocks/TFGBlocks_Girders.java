@@ -400,7 +400,40 @@ public class TFGBlocks_Girders {
         provider.models().withExistingParent(context.getName() + "/segment_middle_alt", TFGCore.id("block/girder/truss/segment_middle_alt")).texture("0", texLoc).texture("particle", texLoc);
     }
 
-    public static boolean isAnyGirder(BlockState state) {
-        return GIRDERS.contains(state.getBlock());
+    private static volatile java.util.Set<Block> GIRDER_BLOCKS;
+
+    private static java.util.Set<Block> girderBlocks() {
+        java.util.Set<Block> s = GIRDER_BLOCKS;
+        if (s == null) {
+            s = java.util.Set.of(
+                    TIN_ALLOY_BEAM.get(),
+                    BRASS_BEAM.get(),
+                    WROUGHT_IRON_BEAM.get(),
+                    COPPER_BEAM.get(),
+                    ZINC_BEAM.get(),
+                    TIN_ALLOY_TRUSS.get(),
+                    BRASS_TRUSS.get(),
+                    WROUGHT_IRON_TRUSS.get(),
+                    COPPER_TRUSS.get(),
+                    STEEL_TRUSS.get(),
+                    ZINC_TRUSS.get(),
+                    TIN_ALLOY_BRACE.get(),
+                    BRASS_BRACE.get(),
+                    COPPER_BRACE.get(),
+                    METAL_BRACE.get(),
+                    ZINC_BRACE.get(),
+                    ROPE_BRACE.get());
+            GIRDER_BLOCKS = s;
+        }
+        return s;
     }
+
+    public static boolean isAnyGirder(BlockState state) {
+        return girderBlocks().contains(state.getBlock());
+    }
+
+    public static boolean isAnyEncasedShaft(BlockState state) {
+        return false;
+    }
+
 }

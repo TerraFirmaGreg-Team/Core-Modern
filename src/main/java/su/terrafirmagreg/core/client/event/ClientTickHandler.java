@@ -15,6 +15,7 @@ import net.minecraftforge.fml.common.Mod;
 import su.terrafirmagreg.core.TFGCore;
 import su.terrafirmagreg.core.client.TFGKeybinds;
 import su.terrafirmagreg.core.client.screen.ColorRadialMenuScreen;
+import su.terrafirmagreg.core.common.block.girder.TFGGirderWrenchBehavior;
 import su.terrafirmagreg.core.common.item.ChameleonSprayCanItem;
 import su.terrafirmagreg.core.network.TFGNetworkHandler;
 import su.terrafirmagreg.core.network.packet.SelectColorPacket;
@@ -94,6 +95,14 @@ public class ClientTickHandler {
     public static void onEntityInteract(PlayerInteractEvent.EntityInteract event) {
         ItemStack stack = event.getItemStack();
         if (stack.getItem() instanceof ChameleonSprayCanItem) {
+        }
+    }
+
+    @SubscribeEvent
+    public static void onClientTickPre(final TickEvent.ClientTickEvent event) {
+        final Minecraft mc = Minecraft.getInstance();
+        if (mc.level != null && mc.player != null) {
+            TFGGirderWrenchBehavior.tick();
         }
     }
 }
