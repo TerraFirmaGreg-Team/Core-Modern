@@ -13,14 +13,15 @@ import net.minecraft.client.particle.TextureSheetParticle;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 
-public class FlatHaze extends TextureSheetParticle {
+public class FlatHaze extends TextureSheetParticle implements IFlatParticleRenderer {
     private final float xWind;
     private final float zWind;
     private final SpriteSet spriteSet;
-    private final float scale;
+    protected float scale;
 
     @Override
     public @NotNull ParticleRenderType getRenderType() {
+        //return TFGParticles.PARTICLE_SHEET_TWO_SIDED;
         return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
     }
 
@@ -37,12 +38,12 @@ public class FlatHaze extends TextureSheetParticle {
         xWind = wind.x;
         zWind = wind.y;
 
-        this.lifetime = 300;
+        this.lifetime = 1000;
         this.gravity = 0;
-        this.age = this.random.nextInt(20);
 
-        this.scale = this.random.nextFloat() * 4F + 20F;
-        this.setAlpha(0.2f);
+        this.scale = this.random.nextFloat() * 8F + 18F;
+        this.setAlpha(0.25f);
+        this.setColor(0.71f, 0.72f, 0.42f);
 
         this.setSpriteFromAge(this.spriteSet);
     }
@@ -53,8 +54,7 @@ public class FlatHaze extends TextureSheetParticle {
 
         this.setSpriteFromAge(this.spriteSet);
 
-        float verticalSpeed = 0.015f;
-        this.yd = (age * -0.003f + 1) * verticalSpeed;
+        this.yd = -0.001f;
 
         float speed = 0.01f;
         this.xd = xWind * speed;
@@ -82,23 +82,7 @@ public class FlatHaze extends TextureSheetParticle {
         float v1 = this.getV1();
 
         // Draw both front and back faces
-        addQuad(buffer, baseX, baseY, baseZ, half, -half, u0, u1, v0, v1, r, g, b, a, light, false);
-        addQuad(buffer, baseX, baseY, baseZ, half, -half, u0, u1, v0, v1, r, g, b, a, light, true);
-    }
-
-    private void addQuad(VertexConsumer buffer, double x, double y, double z, float leftOffset, float rightOffset,
-            float u0, float u1, float v0, float v1,
-            float r, float g, float b, float a, int light, boolean flip) {
-        if (!flip) {
-            buffer.vertex(x + leftOffset, y, z + rightOffset).uv(u0, v0).color(r, g, b, a).uv2(light).endVertex();
-            buffer.vertex(x + leftOffset, y, z + leftOffset).uv(u0, v1).color(r, g, b, a).uv2(light).endVertex();
-            buffer.vertex(x + rightOffset, y, z + leftOffset).uv(u1, v1).color(r, g, b, a).uv2(light).endVertex();
-            buffer.vertex(x + rightOffset, y, z + rightOffset).uv(u1, v0).color(r, g, b, a).uv2(light).endVertex();
-        } else {
-            buffer.vertex(x + rightOffset, y, z + rightOffset).uv(u1, v0).color(r, g, b, a).uv2(light).endVertex();
-            buffer.vertex(x + rightOffset, y, z + leftOffset).uv(u1, v1).color(r, g, b, a).uv2(light).endVertex();
-            buffer.vertex(x + leftOffset, y, z + leftOffset).uv(u0, v1).color(r, g, b, a).uv2(light).endVertex();
-            buffer.vertex(x + leftOffset, y, z + rightOffset).uv(u0, v0).color(r, g, b, a).uv2(light).endVertex();
-        }
+        addQuad(buffer, baseX, baseY, baseZ, -half, half, u0, u1, v0, v1, r, g, b, a, light, false);
+        addQuad(buffer, baseX, baseY, baseZ, -half, half, u0, u1, v0, v1, r, g, b, a, light, true);
     }
 }

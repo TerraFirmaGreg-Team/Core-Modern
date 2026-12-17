@@ -18,7 +18,7 @@ public record FlatHazeProvider(SpriteSet spriteSet) implements ParticleProvider<
             double x, double y, double z,
             double dx, double dy, double dz) {
         Options opts = Minecraft.getInstance().options;
-        if (opts.particles().get() == ParticleStatus.MINIMAL) {
+        if (opts.particles().get() == ParticleStatus.MINIMAL || opts.particles().get() == ParticleStatus.DECREASED) {
             return null;
         }
 

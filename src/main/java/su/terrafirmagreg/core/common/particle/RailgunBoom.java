@@ -9,7 +9,7 @@ import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.particle.TextureSheetParticle;
 import net.minecraft.world.phys.Vec3;
 
-public class RailgunBoom extends TextureSheetParticle {
+public class RailgunBoom extends TextureSheetParticle implements IFlatParticleRenderer {
 
     private final SpriteSet sprites;
     private final int count;
@@ -86,22 +86,6 @@ public class RailgunBoom extends TextureSheetParticle {
 
     private void setSpriteFromLocalAge(SpriteSet spriteSet, int localAge, int localLifetime) {
         this.setSprite(spriteSet.get(localAge, localLifetime));
-    }
-
-    private void addQuad(VertexConsumer buffer, double x, double y, double z, float leftOffset, float rightOffset,
-            float u0, float u1, float v0, float v1,
-            float r, float g, float b, float a, int light, boolean flip) {
-        if (!flip) {
-            buffer.vertex(x + leftOffset, y, z + rightOffset).uv(u0, v0).color(r, g, b, a).uv2(light).endVertex();
-            buffer.vertex(x + leftOffset, y, z + leftOffset).uv(u0, v1).color(r, g, b, a).uv2(light).endVertex();
-            buffer.vertex(x + rightOffset, y, z + leftOffset).uv(u1, v1).color(r, g, b, a).uv2(light).endVertex();
-            buffer.vertex(x + rightOffset, y, z + rightOffset).uv(u1, v0).color(r, g, b, a).uv2(light).endVertex();
-        } else {
-            buffer.vertex(x + rightOffset, y, z + rightOffset).uv(u1, v0).color(r, g, b, a).uv2(light).endVertex();
-            buffer.vertex(x + rightOffset, y, z + leftOffset).uv(u1, v1).color(r, g, b, a).uv2(light).endVertex();
-            buffer.vertex(x + leftOffset, y, z + leftOffset).uv(u0, v1).color(r, g, b, a).uv2(light).endVertex();
-            buffer.vertex(x + leftOffset, y, z + rightOffset).uv(u0, v0).color(r, g, b, a).uv2(light).endVertex();
-        }
     }
 
     @Override
