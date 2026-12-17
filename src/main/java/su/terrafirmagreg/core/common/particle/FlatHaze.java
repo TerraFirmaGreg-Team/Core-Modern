@@ -21,7 +21,6 @@ public class FlatHaze extends TextureSheetParticle implements IFlatParticleRende
 
     @Override
     public @NotNull ParticleRenderType getRenderType() {
-        //return TFGParticles.PARTICLE_SHEET_TWO_SIDED;
         return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
     }
 
