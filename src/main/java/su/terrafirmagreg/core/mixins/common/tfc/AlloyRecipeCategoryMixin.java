@@ -46,8 +46,13 @@ public abstract class AlloyRecipeCategoryMixin {
         Material resultMaterial = ChemicalHelper.getMaterial(recipe.getResult().getFluid());
         int totalAmount = 0;
 
-        for (MaterialStack component : resultMaterial.getMaterialComponents()) {
-            totalAmount += (int) component.amount();
+        var components = resultMaterial.getMaterialComponents();
+        if (components != null) {
+            for (MaterialStack component : components) {
+                totalAmount += (int) component.amount();
+            }
+        } else {
+            totalAmount = 1000;
         }
 
         return new FluidStack(fluid, totalAmount);
