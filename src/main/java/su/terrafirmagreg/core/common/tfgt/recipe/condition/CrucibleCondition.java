@@ -112,9 +112,7 @@ public class CrucibleCondition extends RecipeCondition<CrucibleCondition> {
 
             int breakChance = recipe.data.getInt(PrecisionFabricatorMachine.CRUCIBLE_BREAK_CHANCE);
             if (breakChance > 0) {
-                String percent = breakChance % 100 == 0 ?
-                        String.valueOf(breakChance / 100) :
-                        String.valueOf(breakChance / 100.0);
+                String percent = breakChance % 100 == 0 ? String.valueOf(breakChance / 100) : String.valueOf(breakChance / 100.0);
                 widget.textComponents.child(new TextWidget<>(Text.lang("tfg.recipe.crucible_break_chance", percent)));
             }
         };

@@ -22,10 +22,8 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraftforge.client.model.generators.*;
 
 import su.terrafirmagreg.core.TFGCore;
-import su.terrafirmagreg.core.common.block.ActiveCardinalBlock;
-import su.terrafirmagreg.core.common.block.ActiveParticleBlock;
-import su.terrafirmagreg.core.common.block.FormedActiveBlock;
-import su.terrafirmagreg.core.common.block.SandLayerBlock;
+import su.terrafirmagreg.core.common.block.*;
+import su.terrafirmagreg.core.common.tfgt.machine.multiblock.electric.DynamicTankMachine;
 
 public class ModelUtils {
 
@@ -195,6 +193,22 @@ public class ModelUtils {
                 }
             }
         };
+    }
+
+    public static NonNullBiConsumer<DataGenContext<Block, DynamicTankWallBlock>, RegistrateBlockstateProvider> createDynamicTankWallModel(ResourceLocation texture) {
+        return (ctx, prov) -> prov.getVariantBuilder(ctx.getEntry()).forAllStates(state -> {
+            int tier = state.getValue(DynamicTankWallBlock.TANK_TIER);
+            if (tier == 0)
+                return ConfiguredModel.builder().modelFile(prov.models().cubeAll(ctx.getName(), texture)).build();
+
+            var casing = DynamicTankMachine.TIERS.get(tier - 1);
+            String name = ctx.getName() + "_" + tier;
+            ResourceLocation tex = casing.casingTexture();
+            ModelFile model = casing.sidedTexture()
+                    ? prov.models().cubeBottomTop(name, tex.withSuffix("/side"), tex.withSuffix("/bottom"), tex.withSuffix("/top"))
+                    : prov.models().cubeAll(name, tex);
+            return ConfiguredModel.builder().modelFile(model).build();
+        });
     }
 
     private static ModelFile overlayModel(RegistrateBlockstateProvider prov, String name, ResourceLocation bottom,

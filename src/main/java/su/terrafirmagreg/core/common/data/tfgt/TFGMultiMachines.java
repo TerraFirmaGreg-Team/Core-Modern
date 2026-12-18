@@ -10,7 +10,6 @@ import static su.terrafirmagreg.core.TFGCore.REGISTRATE;
 import java.util.*;
 import java.util.function.Supplier;
 
-import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
 import com.eerussianguy.firmalife.common.FLTags;
@@ -24,7 +23,6 @@ import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
 import com.gregtechceu.gtceu.api.data.RotationState;
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
-import com.gregtechceu.gtceu.api.fluids.PropertyFluidFilter;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.CoilWorkableElectricMultiblockMachine;
@@ -33,7 +31,6 @@ import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMa
 import com.gregtechceu.gtceu.api.machine.property.GTMachineModelProperties;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
-import com.gregtechceu.gtceu.api.multiblock.Predicates;
 import com.gregtechceu.gtceu.api.multiblock.pattern.MultiblockPatternBuilder;
 import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
 import com.gregtechceu.gtceu.api.recipe.OverclockingLogic;
@@ -87,6 +84,7 @@ import su.terrafirmagreg.core.common.data.blocks.TFGBlocks;
 import su.terrafirmagreg.core.common.data.blocks.TFGBlocks_Asphalt;
 import su.terrafirmagreg.core.common.data.blocks.TFGBlocks_Casings;
 import su.terrafirmagreg.core.common.data.blocks.TFGBlocks_Girders;
+import su.terrafirmagreg.core.common.data.tfgt.multiblock.DynamicTank;
 import su.terrafirmagreg.core.common.tfgt.interdim_logistics.machine.InterplanetaryItemLauncherMachine;
 import su.terrafirmagreg.core.common.tfgt.interdim_logistics.machine.InterplanetaryItemReceiverMachine;
 import su.terrafirmagreg.core.common.tfgt.machine.TFGMachineInstanceFactories;
@@ -94,7 +92,6 @@ import su.terrafirmagreg.core.common.tfgt.machine.multiblock.electric.*;
 import su.terrafirmagreg.core.common.tfgt.machine.multiblock.steam.GasWellMachine;
 import su.terrafirmagreg.core.common.tfgt.machine.multiblock.steam.TFGLargeBoilerMachine;
 import su.terrafirmagreg.core.common.tfgt.machine.render.BouleRender;
-import su.terrafirmagreg.core.common.tfgt.machine.render.DynamicTankFluidRender;
 import su.terrafirmagreg.core.common.tfgt.machine.trait.ContinuousOperationTrait;
 import su.terrafirmagreg.core.common.tfgt.machine.trait.GasWellTrait;
 import su.terrafirmagreg.core.common.tfgt.machine.trait.ISPOutputRecipeLogic;
@@ -106,6 +103,7 @@ import su.terrafirmagreg.core.common.tfgt.recipe.modifier.MicrobialCultivatorMod
 public class TFGMultiMachines {
 
     public static void init() {
+        DynamicTank.init();
     }
 
     private static BlockState orientedBlockState(String namespace, String path, Direction dir) {

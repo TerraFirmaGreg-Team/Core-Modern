@@ -63,15 +63,15 @@ public class DynamicTankFluidRender extends DynamicRender<DynamicTankMachine, Dy
     public void render(DynamicTankMachine machine, float partialTick, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay) {
         if (!ConfigHolder.INSTANCE.client.renderer.renderFluids)
             return;
-        FluidStack fluid = machine.getRenderFluid();
-        if (!machine.isFormed() || fluid.isEmpty() || machine.getFillLevel() <= 0)
+        FluidStack fluid = machine.getStored();
+        if (!machine.isFormed() || fluid.isEmpty() || machine.getMaxAmount() <= 0)
             return;
 
         int[] interior = machine.getInterior();
         float minX = interior[0] + INSET, minY = interior[1] + INSET, minZ = interior[2] + INSET;
         float maxX = interior[3] + 1 - INSET, maxY = interior[4] + 1 - INSET, maxZ = interior[5] + 1 - INSET;
 
-        float height = (maxY - minY) * machine.getFillLevel() / DynamicTankMachine.FILL_STEPS;
+        float height = (maxY - minY) * Math.min(1f, (float) machine.getStoredAmount() / machine.getMaxAmount());
         if (fluid.getFluid().getFluidType().isLighterThanAir())
             minY = maxY - height;
         else
