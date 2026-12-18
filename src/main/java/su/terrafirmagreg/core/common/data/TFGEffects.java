@@ -47,6 +47,9 @@ public class TFGEffects {
     public static final RegistryObject<MobEffect> CURE_TOXINS = register("cure_toxins",
             () -> new ContaminantReductionEffect(MobEffectCategory.BENEFICIAL, 0xb832ed));
 
+    public static final RegistryObject<MobEffect> INTOXICATED = register("intoxicated",
+            () -> new IntoxicatedEffect(MobEffectCategory.HARMFUL, 0xF27552, true, true));
+
     // Medical Conditions.
     public static final RegistryObject<MobEffect> CHEMICAL_BURNS_WARNING = register("chemical_burns_warning",
             () -> new MedicalConditionEffect(0xfa8723));

@@ -373,15 +373,18 @@ public class BarrelBlockEntity extends TickableInventoryBlockEntity<BarrelBlockE
         lastUpdateTick = tick;
     }
 
-	@Override
-	public int getRecipeDuration()
-	{
-		if (level == null)
-			return 0;
+    @Override
+    public int getRecipeDuration()
+    {
+        if (level == null || !getBlockState().getValue(BarrelBlock.SEALED))
+            return 0;
 
-		@Nullable SealedBarrelRecipe recipe = level.getRecipeManager().getRecipeFor(TFCRecipeTypes.BARREL_SEALED.get(), inventory, level).orElse(null);
-		return recipe != null ? recipe.getDuration() : 0;
-	}
+        if (recipe != null)
+            return recipe.isInfinite() ? 0 : recipe.getDuration();
+
+        @Nullable SealedBarrelRecipe found = level.getRecipeManager().getRecipeFor(TFCRecipeTypes.BARREL_SEALED.get(), inventory, level).orElse(null);
+        return found != null && !found.isInfinite() ? found.getDuration() : 0;
+    }
 
 	@Override
 	public long getRemainingTime()
@@ -559,20 +562,27 @@ public class BarrelBlockEntity extends TickableInventoryBlockEntity<BarrelBlockE
         return recipeTick;
     }
 
-    // Client-side
     public long getRemainingTicks()
     {
         assert level != null;
-        if (level.isClientSide)
+        if (!getBlockState().getValue(BarrelBlock.SEALED))
         {
-            if (recipe == null)
+            return 0;
+        }
+
+        SealedBarrelRecipe currentRecipe = recipe;
+        if (currentRecipe == null)
+        {
+            currentRecipe = level.getRecipeManager().getRecipeFor(TFCRecipeTypes.BARREL_SEALED.get(), inventory, level).orElse(null);
+            if (level.isClientSide)
             {
-                recipe = level.getRecipeManager().getRecipeFor(TFCRecipeTypes.BARREL_SEALED.get(), inventory, level).orElse(null);
+                recipe = currentRecipe;
             }
-            if (recipe != null)
-            {
-                return recipe.getDuration() - (Calendars.get(level).getTicks() - recipeTick);
-            }
+        }
+
+        if (currentRecipe != null && !currentRecipe.isInfinite())
+        {
+            return Math.max(0L, currentRecipe.getDuration() - (Calendars.get(level).getTicks() - recipeTick));
         }
         return 0;
     }

@@ -29,6 +29,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
@@ -231,7 +232,17 @@ public class TFGItemTooltipHelpers {
                     if (drink == null)
                         return;
 
-                    drink.getEffects().forEach(effect -> event.getToolTip().add(1, getTooltip(new MobEffectInstance(effect.type(), effect.duration(), effect.amplifier()))));
+                    drink.getEffects().forEach(effect -> {
+                        Component base = getTooltip(new MobEffectInstance(effect.type(), effect.duration(), effect.amplifier()));
+                        if (base == null)
+                            return;
+                        MutableComponent tooltip = base.copy();
+                        if (effect.chance() < 1.0F) {
+                            int percent = Math.round(effect.chance() * 100.0F);
+                            tooltip.append(Component.literal(" (" + percent + "%)").withStyle(ChatFormatting.GRAY));
+                        }
+                        event.getToolTip().add(1, tooltip);
+                    });
                     if (fluid.is(TFGTags.Fluids.CoolingDrinks))
                         event.getToolTip().add(1, Component.translatable("tfg.tooltip.cooling_foods"));
                     else if (fluid.is(TFGTags.Fluids.WarmingDrinks))

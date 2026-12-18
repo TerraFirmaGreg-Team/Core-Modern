@@ -8,7 +8,10 @@
     "plugin": "su.terrafirmagreg.core.mixins.TFGOptionalMixinPlugin",
     "injectors": {"defaultRequire": 1},
     "compatibilityLevel": "JAVA_17",
-    "client": ["client.ihearttfc.IngameOverlaysMixin"],
+    "client": [
+        "client.ihearttfc.IngameOverlaysMixin",
+        "client.mts.ControlSystemMixin"
+    ],
     "required": true,
     "refmap": "tfg.refmap.json"
 }
