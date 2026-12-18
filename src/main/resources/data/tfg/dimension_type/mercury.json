@@ -10,10 +10,10 @@
     "effects": "ad_astra:mercury",
     "has_raids": false,
     "coordinate_scale": 1,
-    "logical_height": 256,
+    "logical_height": 512,
     "min_y": 0,
     "monster_spawn_light_level": 7,
     "has_ceiling": false,
     "ultrawarm": true,
-    "height": 256
+    "height": 512
 }

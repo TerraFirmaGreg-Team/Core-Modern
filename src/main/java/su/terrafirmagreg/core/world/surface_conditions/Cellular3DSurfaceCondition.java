@@ -5,6 +5,7 @@ import org.jetbrains.annotations.NotNull;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
+import net.dries007.tfc.world.Seed;
 import net.dries007.tfc.world.noise.Cellular3D;
 import net.minecraft.util.KeyDispatchDataCodec;
 import net.minecraft.world.level.levelgen.SurfaceRules;
@@ -36,7 +37,7 @@ public class Cellular3DSurfaceCondition implements SurfaceRules.ConditionSource 
         this.maxThreshold = maxThreshold;
         this.scaleFactor = scaleFactor;
 
-        this.cellularNoise = new Cellular3D(678965856).spread(this.scaleFactor);
+        this.cellularNoise = new Cellular3D(Seed.worldSeed + 3278432).spread(this.scaleFactor);
     }
 
     @Override

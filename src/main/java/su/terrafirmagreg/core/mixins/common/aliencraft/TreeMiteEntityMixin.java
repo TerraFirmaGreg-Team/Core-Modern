@@ -43,6 +43,11 @@ public class TreeMiteEntityMixin extends PathfinderMob {
         this.goalSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, Animal.class, true, (entity) -> entity.getType().is(TFGTags.Entities.VenusPrey)));
     }
 
+    @Inject(method = "init", at = @At("HEAD"), remap = false, cancellable = true)
+    private static void tfg$init(CallbackInfo ci) {
+        ci.cancel();
+    }
+
     @Override
     public boolean fireImmune() {
         return true;

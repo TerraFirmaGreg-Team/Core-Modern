@@ -12,8 +12,10 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
 
+import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.*;
 import net.minecraft.world.level.Level;
@@ -35,6 +37,8 @@ public abstract class LevelRendererMixin {
     @Unique
     private float tfg$partialTick;
 
+    // Render multiple clouds and/or make them follow the tfc wind
+
     @Inject(method = "renderClouds", at = @At("HEAD"))
     private void tfg$renderClouds(PoseStack poseStack, Matrix4f projectionMatrix, float partialTick, double camX, double camY, double camZ, CallbackInfo ci) {
         tfg$partialTick = partialTick;
@@ -52,7 +56,8 @@ public abstract class LevelRendererMixin {
     }
 
     @Redirect(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;renderClouds(Lcom/mojang/blaze3d/vertex/PoseStack;Lorg/joml/Matrix4f;FDDD)V"))
-    private void tfg$renderLevel(LevelRenderer instance, PoseStack poseStack, Matrix4f projectionMatrix, float partialTick, double camX, double camY, double camZ) {
+    private void tfg$renderLevel(LevelRenderer instance, PoseStack poseStack, Matrix4f projectionMatrix, float partialTick, double camX, double camY, double camZ,
+            @Local(argsOnly = true) Camera camera) {
         assert level != null;
         if (level.dimension() == Level.OVERWORLD) {
 
@@ -60,6 +65,9 @@ public abstract class LevelRendererMixin {
                     () -> instance.renderClouds(poseStack, projectionMatrix, partialTick, camX, camY, camZ));
 
         } else if (level.dimension() == Planet.VENUS) {
+
+            if (camera.getPosition().y() < 0)
+                return;
 
             CloudRendererHelper.render(0, 0.5f, CloudRendererHelper.bottomVenusCloudColor,
                     () -> instance.renderClouds(poseStack, projectionMatrix, partialTick, camX, camY, camZ));

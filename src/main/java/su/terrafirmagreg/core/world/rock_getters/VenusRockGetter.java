@@ -15,7 +15,7 @@ public record VenusRockGetter(LayeredArea rockLayer, OpenSimplex2D depthRockNois
     @Override
     public @Nullable RockSettings generate(int x, int y, int z, int surfaceY, @Nullable ChunkRockDataCache cache, RockLayerSettings rockSettings) {
         final int skew = y / 6;
-        final int rockLayerHeight = 40;
+        final int rockLayerHeight = 32;
 
         return rockSettings.sampleAtLayer(rockLayer.getAt(x + skew, z + skew),
                 (int) ((surfaceY - y + depthRockNoise.noise(x + skew, z + skew)) / rockLayerHeight));

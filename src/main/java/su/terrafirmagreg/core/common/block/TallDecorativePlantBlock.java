@@ -6,14 +6,12 @@ import net.dries007.tfc.common.fluids.FluidProperty;
 import net.dries007.tfc.common.fluids.IFluidLoggable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
@@ -26,6 +24,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import su.terrafirmagreg.core.common.data.TFGBlockProperties;
 
+@SuppressWarnings("deprecation")
 public class TallDecorativePlantBlock extends ExtendedBlock implements IFluidLoggable {
 
     public static final FluidProperty FLUID = TFGBlockProperties.SPACE_WATER;
@@ -87,7 +86,6 @@ public class TallDecorativePlantBlock extends ExtendedBlock implements IFluidLog
     }
 
     @Override
-    @SuppressWarnings("deprecation")
     public FluidState getFluidState(BlockState state) {
         return IFluidLoggable.super.getFluidLoggedState(state);
     }
@@ -133,15 +131,14 @@ public class TallDecorativePlantBlock extends ExtendedBlock implements IFluidLog
     }
 
     @Override
-    public boolean onDestroyedByPlayer(BlockState state, Level level, BlockPos pos, Player player, boolean willHarvest,
-            FluidState fluid) {
-        playerWillDestroy(level, pos, state, player);
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        super.onRemove(state, level, pos, newState, movedByPiston);
 
         BlockPos toDestroyPos = pos.below();
         BlockState nextState = level.getBlockState(toDestroyPos);
 
         while (nextState.is(this)) {
-            level.destroyBlock(toDestroyPos, false, player);
+            level.destroyBlock(toDestroyPos, false, null);
             toDestroyPos = toDestroyPos.below();
             nextState = level.getBlockState(toDestroyPos);
         }
@@ -150,11 +147,9 @@ public class TallDecorativePlantBlock extends ExtendedBlock implements IFluidLog
         nextState = level.getBlockState(toDestroyPos);
 
         while (nextState.is(this)) {
-            level.destroyBlock(toDestroyPos, false, player);
+            level.destroyBlock(toDestroyPos, false, null);
             toDestroyPos = toDestroyPos.above();
             nextState = level.getBlockState(toDestroyPos);
         }
-
-        return level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
     }
 }

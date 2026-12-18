@@ -63,13 +63,18 @@ public class SkyboxRenderer {
         if (level == null || level.dimension() != Planet.VENUS)
             return;
 
+        // Don't render the skybox below Y=0
+        final double camY = event.getCamera().getPosition().y();
+        if (camY < 0)
+            return;
+
         PoseStack poseStack = event.getPoseStack();
 
         RenderSystem.depthMask(false);
 
+        // Darken the skybox based on time of day
         var timeOfDay = level.dimensionType().timeOfDay(level.dayTime());
         float brightness = Mth.clamp(Mth.cos(timeOfDay * (float) (Math.PI * 2)) * 2.0F + 0.5F, 0.0f, 1.0f);
-
         RenderSystem.setShaderColor(brightness, brightness, brightness, 1.0f);
 
         textureMgr.bindForSetup(VENUS_SKY);

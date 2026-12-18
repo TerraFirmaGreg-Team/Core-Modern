@@ -10,6 +10,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 
+import com.llamalad7.mixinextras.sugar.Local;
 import com.notenoughmail.tfcgenviewer.network.packets.ViewerResponsePacket;
 import com.notenoughmail.tfcgenviewer.util.ClientHandoff;
 
@@ -21,16 +22,9 @@ import net.minecraft.world.level.biome.Biome;
 public class ClientHandoffMixin {
 
     /** @ModifyArgs on ViewWorldScreen ctor can load Args$1 in a classloader that fails; filter at the handoff call. */
-    @Unique
-    private static final ThreadLocal<ViewerResponsePacket> TFG_TFCGEN_VIEWER_PACKET = new ThreadLocal<>();
-
     @ModifyArg(method = "viewWorld", at = @At(value = "INVOKE", target = "Lcom/notenoughmail/tfcgenviewer/screen/ViewWorldScreen;<init>(Ljava/util/List;JLnet/dries007/tfc/world/settings/Settings;ZZZIILjava/util/Map;Ljava/util/Map;Ljava/util/Map;)V"), index = 10, remap = false)
     private static Map<TagKey<Biome>, List<ResourceKey<Biome>>> tfg$filterBiomeTagKeysForViewWorld(
-            Map<TagKey<Biome>, List<ResourceKey<Biome>>> biomeTags) {
-        final ViewerResponsePacket packet = TFG_TFCGEN_VIEWER_PACKET.get();
-        if (packet == null) {
-            return biomeTags;
-        }
+            Map<TagKey<Biome>, List<ResourceKey<Biome>>> biomeTags, @Local(argsOnly = true) ViewerResponsePacket packet) {
         return tfg$retainTagKeysPresentInPacket(packet, biomeTags);
     }
 

@@ -5,6 +5,7 @@ import org.jetbrains.annotations.NotNull;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
+import net.dries007.tfc.world.Seed;
 import net.dries007.tfc.world.noise.Cellular2D;
 import net.minecraft.util.KeyDispatchDataCodec;
 import net.minecraft.world.level.levelgen.SurfaceRules;
@@ -36,7 +37,7 @@ public class Cellular2DSurfaceCondition implements SurfaceRules.ConditionSource 
         this.maxThreshold = maxThreshold;
         this.scaleFactor = scaleFactor;
 
-        this.cellularNoise = new Cellular2D(16583746).spread(this.scaleFactor);
+        this.cellularNoise = new Cellular2D(Seed.worldSeed + 24324).spread(this.scaleFactor);
     }
 
     @Override

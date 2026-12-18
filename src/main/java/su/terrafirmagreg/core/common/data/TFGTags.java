@@ -167,6 +167,7 @@ public final class TFGTags {
         public static final TagKey<Block> UNPOSTER_GROWABLE = createBlockTag("unposter_growable");
         public static final TagKey<Block> UNPOSTER_BLACKLIST = createBlockTag("unposter_blacklist");
         public static final TagKey<Block> SILK_MOTH_BLOCKS = createBlockTag("silk_moth_blocks");
+        public static final TagKey<Block> MAGMA = createBlockTag("magma");
 
         public static final TagKey<Block> BAKING_DISHES = createBlockTag("baking_dishes");
 

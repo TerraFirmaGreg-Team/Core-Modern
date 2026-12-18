@@ -26,6 +26,7 @@ public class VenusEffects extends DimensionSpecialEffects {
 
     @Override
     public boolean isFoggyAt(int x, int y) {
+        // See FogRendererMixin
         return true;
     }
 
