@@ -37,7 +37,7 @@ public class Cellular2DSurfaceCondition implements SurfaceRules.ConditionSource 
         this.maxThreshold = maxThreshold;
         this.scaleFactor = scaleFactor;
 
-        this.cellularNoise = new Cellular2D(Seed.worldSeed + 24324).spread(this.scaleFactor);
+        this.cellularNoise = new Cellular2D(Seed.worldSeed).spread(this.scaleFactor);
     }
 
     @Override

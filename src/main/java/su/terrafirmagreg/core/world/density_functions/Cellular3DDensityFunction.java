@@ -24,7 +24,7 @@ public class Cellular3DDensityFunction implements DensityFunction.SimpleFunction
     public Cellular3DDensityFunction(double scaleFactor, Holder<DensityFunction> noiseThreshold) {
         this.scaleFactor = scaleFactor;
         this.noiseThreshold = noiseThreshold;
-        this.cellularNoise = new Cellular3D(Seed.worldSeed + 43243).spread(scaleFactor);
+        this.cellularNoise = new Cellular3D(Seed.worldSeed).spread(scaleFactor);
     }
 
     public static final KeyDispatchDataCodec<Cellular3DDensityFunction> CODEC = KeyDispatchDataCodec.of(

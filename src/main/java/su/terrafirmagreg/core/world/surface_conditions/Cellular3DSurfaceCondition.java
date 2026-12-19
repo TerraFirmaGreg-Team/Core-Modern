@@ -37,7 +37,7 @@ public class Cellular3DSurfaceCondition implements SurfaceRules.ConditionSource 
         this.maxThreshold = maxThreshold;
         this.scaleFactor = scaleFactor;
 
-        this.cellularNoise = new Cellular3D(Seed.worldSeed + 3278432).spread(this.scaleFactor);
+        this.cellularNoise = new Cellular3D(Seed.worldSeed).spread(this.scaleFactor);
     }
 
     @Override
