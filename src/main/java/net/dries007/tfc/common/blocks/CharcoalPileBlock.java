@@ -129,7 +129,9 @@ public class CharcoalPileBlock extends Block
     public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos)
     {
         BlockState blockstate = level.getBlockState(pos.below());
-        return Block.isFaceFull(blockstate.getCollisionShape(level, pos.below()), Direction.UP) || (blockstate.getBlock() == this && blockstate.getValue(LAYERS) == 8);
+        // Burning log piles use face sturdiness (support shape) for their covers, which includes mud. Charcoal piles must
+        // accept the same blocks as a base, otherwise a pit built on mud produces charcoal that immediately breaks.
+        return blockstate.isFaceSturdy(level, pos.below(), Direction.UP) || (blockstate.getBlock() == this && blockstate.getValue(LAYERS) == 8);
     }
 
     @Override
