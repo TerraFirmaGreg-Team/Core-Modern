@@ -66,7 +66,7 @@ public class Container extends AbstractContainerMenu
 
     public <C extends Container> C init(Inventory playerInventory)
     {
-        return init(playerInventory, 0, 0);
+        return init(playerInventory, 0);
     }
 
     @Override

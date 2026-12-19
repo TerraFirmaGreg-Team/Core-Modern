@@ -1,0 +1,66 @@
+{
+    "fragment": "tfg:intoxicated",
+    "vertex": "blit",
+    "blend": {
+        "func": "add",
+        "dstrgb": "zero",
+        "srcrgb": "one"
+    },
+    "attributes": ["Position"],
+    "uniforms": [
+        {
+            "values": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                1
+            ],
+            "name": "ProjMat",
+            "count": 16,
+            "type": "matrix4x4"
+        },
+        {
+            "values": [
+                1,
+                1
+            ],
+            "name": "InSize",
+            "count": 2,
+            "type": "float"
+        },
+        {
+            "values": [
+                1,
+                1
+            ],
+            "name": "OutSize",
+            "count": 2,
+            "type": "float"
+        },
+        {
+            "values": [0],
+            "name": "EffectTime",
+            "count": 1,
+            "type": "float"
+        },
+        {
+            "values": [0],
+            "name": "Intensity",
+            "count": 1,
+            "type": "float"
+        }
+    ],
+    "samplers": [{"name": "DiffuseSampler"}]
+}

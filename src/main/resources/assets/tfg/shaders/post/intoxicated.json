@@ -1,0 +1,25 @@
+{
+    "passes": [
+        {
+            "intarget": "minecraft:main",
+            "name": "tfg:intoxicated",
+            "outtarget": "swap",
+            "uniforms": [
+                {
+                    "values": [0],
+                    "name": "EffectTime"
+                },
+                {
+                    "values": [0],
+                    "name": "Intensity"
+                }
+            ]
+        },
+        {
+            "intarget": "swap",
+            "name": "blit",
+            "outtarget": "minecraft:main"
+        }
+    ],
+    "targets": ["swap"]
+}

@@ -205,8 +205,12 @@ public class CalendarClockBlock extends DeviceBlock
     }
 
     @Override
-	public int getSignal(BlockState blockState, BlockGetter blockAccess, BlockPos pos, Direction side)
+    public int getSignal(BlockState blockState, BlockGetter blockAccess, BlockPos pos, Direction side)
     {
+        if (blockState.getValue(FACING) == side && blockState.getValue(MODE) == Mode.TIMER)
+        {
+            return 0;
+        }
         if (blockAccess.getBlockEntity(pos) instanceof CalendarClockBlockEntity clock)
         {
             return clock.getRedstoneSignal();

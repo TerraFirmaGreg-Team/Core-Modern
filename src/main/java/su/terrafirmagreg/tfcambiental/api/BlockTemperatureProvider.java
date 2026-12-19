@@ -293,7 +293,6 @@ public interface BlockTemperatureProvider {
                             Map.entry(Blocks.CAMPFIRE, new TempModifierSpec(3.0F, 0.0F)),
                             Map.entry(Blocks.TORCH, new TempModifierSpec(1.0F, 0.0F, true)),
                             Map.entry(Blocks.MAGMA_BLOCK, new TempModifierSpec(4.0F, 1.0F, true)),
-                            Map.entry(Blocks.MAGMA_BLOCK, new TempModifierSpec(4.0F, 1.0F, true)),
                             Map.entry(TFGBlocks_Venus.DEEPSLATE_MAGMA.get(), new TempModifierSpec(4.0F, 1.0F, true)),
                             Map.entry(TFGBlocks_Venus.VENUS_STONE_MAGMA.get(), new TempModifierSpec(4.0F, 1.0F, true)),
                             Map.entry(TFGBlocks_Venus.SCORCHIA_MAGMA.get(), new TempModifierSpec(4.0F, 1.0F, true)),
@@ -307,7 +306,7 @@ public interface BlockTemperatureProvider {
             ForgeRegistries.BLOCKS.getValues().stream()
                     .filter(b -> b instanceof ParticleEmitterDecorationBlock)
                     .map(block -> Map.entry(block, new TempModifierSpec(1.0F, 1.0F, true))))
-            .collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue));
+            .collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue, (existing, replacement) -> existing));
 
     static final Map<Block, TempModifierSpec> ACTIVE_BLOCKS = Map.ofEntries(
             Map.entry(GTBlocks.FIREBOX_BRONZE.get(), new TempModifierSpec(3.0F, 1.0F)),

@@ -81,10 +81,6 @@ public class CalendarClockBlockEntity extends TickableBlockEntity
                 if (signal != clock.getRedstoneSignal())
                 {
                     level.updateNeighborsAt(pos, state.getBlock());
-                    if (attachedTo != null)
-                    {
-                        level.updateNeighborsAt(attachedTo.getBlockPos(), state.getBlock());
-                    }
                 }
             }
             else if (Calendars.SERVER.getCalendarTicks() % 60 == 0)
