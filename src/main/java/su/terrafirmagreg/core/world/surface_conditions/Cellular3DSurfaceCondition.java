@@ -23,19 +23,23 @@ public class Cellular3DSurfaceCondition implements SurfaceRules.ConditionSource 
     private final double minThreshold;
     @Getter
     private final double maxThreshold;
+    @Getter
+    private final boolean distanceMode;
 
     public static final KeyDispatchDataCodec<Cellular3DSurfaceCondition> CODEC = KeyDispatchDataCodec.of(
             RecordCodecBuilder.create(
                     inst -> inst.group(
                             Codec.DOUBLE.fieldOf("min_threshold").forGetter(Cellular3DSurfaceCondition::getMinThreshold),
                             Codec.DOUBLE.fieldOf("max_threshold").forGetter(Cellular3DSurfaceCondition::getMaxThreshold),
-                            Codec.DOUBLE.fieldOf("scale_factor").forGetter(Cellular3DSurfaceCondition::getScaleFactor))
+                            Codec.DOUBLE.fieldOf("scale_factor").forGetter(Cellular3DSurfaceCondition::getScaleFactor),
+                            Codec.BOOL.optionalFieldOf("distance_mode", true).forGetter(Cellular3DSurfaceCondition::isDistanceMode))
                             .apply(inst, Cellular3DSurfaceCondition::new)));
 
-    public Cellular3DSurfaceCondition(double minThreshold, double maxThreshold, double scaleFactor) {
+    public Cellular3DSurfaceCondition(double minThreshold, double maxThreshold, double scaleFactor, boolean mode) {
         this.minThreshold = minThreshold;
         this.maxThreshold = maxThreshold;
         this.scaleFactor = scaleFactor;
+        this.distanceMode = mode;
 
         this.cellularNoise = new Cellular3D(Seed.worldSeed).spread(this.scaleFactor);
     }
@@ -63,7 +67,7 @@ public class Cellular3DSurfaceCondition implements SurfaceRules.ConditionSource 
             @Override
             protected boolean compute() {
                 var cell = cellularNoise.cell(access.tfg$getBlockX(), access.tfg$getBlockY(), access.tfg$getBlockZ());
-                double noiseVal = cell.f2() - cell.f1();
+                double noiseVal = distanceMode ? (cell.f2() - cell.f1()) : cell.noise();
                 return noiseVal >= minThreshold && noiseVal <= maxThreshold;
             }
         }
