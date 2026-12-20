@@ -18,6 +18,14 @@
                 "type": "would_survive"
             },
             "type": "block_predicate_filter"
+        },
+        {
+            "type": "minecraft:height_range",
+            "height": {
+                "min_inclusive": {"absolute": -64},
+                "max_inclusive": {"absolute": 120},
+                "type": "minecraft:uniform"
+            }
         }
     ],
     "__comment__": "This file was automatically created by mcresources"

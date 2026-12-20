@@ -14,6 +14,14 @@
             "type": "tfc:climate",
             "min_rainfall": 125,
             "min_temperature": -17
+        },
+        {
+            "type": "minecraft:height_range",
+            "height": {
+                "min_inclusive": {"absolute": 32},
+                "max_inclusive": {"absolute": 120},
+                "type": "minecraft:uniform"
+            }
         }
     ],
     "__comment__": "This file was automatically created by mcresources"
