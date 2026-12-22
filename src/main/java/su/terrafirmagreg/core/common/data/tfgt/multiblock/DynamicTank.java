@@ -39,7 +39,8 @@ public class DynamicTank {
                 .multiblock(name, info -> new DynamicTankMachine(info, tiers, tierProperty))
                 .langValue(displayName)
                 .tooltips(
-                        Component.translatable("gtceu.machine.multiblock.tank.tooltip"),
+                        Component.translatable("tfg.tooltip.machine.dynamic_tank"),
+                        Component.translatable("tfg.tooltip.machine.dynamic_tank.structure"),
                         Component.translatable("tfg.tooltip.machine.dynamic_tank.size", size, size, size))
                 .tooltipBuilder((stack, list) -> {
                     for (var tier : tiers) {

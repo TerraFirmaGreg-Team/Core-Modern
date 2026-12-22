@@ -193,7 +193,7 @@ public class DynamicTankMachine extends MultiblockControllerMachine implements I
             if (newTier == -1) {
                 newTier = blockTier;
             } else if (blockTier != newTier) {
-                failFormation(substructureName, Component.translatable("tfg.multiblock.pattern.error.mixed_casing_tiers"));
+                failFormation(substructureName, Component.translatable("tfg.multiblock.pattern.error.dynamic_tank.mixed_casing_tiers"));
                 return;
             }
         }
