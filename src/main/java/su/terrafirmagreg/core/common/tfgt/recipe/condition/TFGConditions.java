@@ -4,6 +4,8 @@ import java.util.Arrays;
 
 import com.gregtechceu.gtceu.api.recipe.RecipeCondition;
 
+import net.minecraft.resources.ResourceLocation;
+
 import su.terrafirmagreg.core.common.tfgt.recipe.condition.environment.AtmosphereCondition;
 import su.terrafirmagreg.core.common.tfgt.recipe.condition.environment.GravityCondition;
 import su.terrafirmagreg.core.common.tfgt.recipe.condition.environment.PressureCondition;
@@ -136,6 +138,15 @@ public final class TFGConditions {
 
     public static RecipeCondition<?> animalPresentEntity(String entityTypeId) {
         return AnimalPresentCondition.ofEntityType(entityTypeId);
+    }
+
+    //
+
+    public static RecipeCondition<?> crucible(String crucibleId) {
+        ResourceLocation id = ResourceLocation.tryParse(crucibleId);
+        if (id == null)
+            throw new IllegalArgumentException("Invalid crucible id: " + crucibleId);
+        return new CrucibleCondition(false, id);
     }
 
     // Inversion
