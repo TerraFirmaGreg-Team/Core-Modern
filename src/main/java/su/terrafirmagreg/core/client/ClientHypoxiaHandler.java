@@ -39,7 +39,7 @@ public final class ClientHypoxiaHandler {
         if (!(event.getEntity() instanceof LocalPlayer player) || player.getAbilities().invulnerable) {
             return;
         }
-        if (OxygenApi.API.hasOxygen(player.level()) && oxygenDebt == 0) {
+        if (!event.canBreathe() && OxygenApi.API.hasOxygen(player.level()) && oxygenDebt == 0) {
             return;
         }
         event.setCanBreathe(true);

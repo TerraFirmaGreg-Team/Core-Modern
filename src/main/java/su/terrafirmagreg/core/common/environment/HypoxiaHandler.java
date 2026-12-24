@@ -21,7 +21,7 @@ import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-import earth.terrarium.adastra.api.systems.OxygenApi;
+import earth.terrarium.adastra.api.events.AdAstraEvents;
 import earth.terrarium.adastra.common.config.AdAstraConfig;
 import earth.terrarium.adastra.common.items.armor.SpaceSuitItem;
 import earth.terrarium.adastra.common.tags.ModEntityTypeTags;
@@ -76,7 +76,8 @@ public final class HypoxiaHandler {
         if (player.getAbilities().invulnerable) {
             return true;
         }
-        if (OxygenApi.API.hasOxygen(player.level())) {
+        BlockPos eyePos = BlockPos.containing(player.getX(), player.getEyeY(), player.getZ());
+        if (EnvironmentSystem.hasOxygen(player.level(), eyePos)) {
             return true;
         }
         if (player.getType().is(ModEntityTypeTags.LIVES_WITHOUT_OXYGEN)) {
@@ -97,7 +98,7 @@ public final class HypoxiaHandler {
         if (isDivingWithAir(player)) {
             return true;
         }
-        return OxygenApi.API.hasOxygen(player);
+        return AdAstraEvents.EntityOxygenEvent.fire(player, false);
     }
 
     public static boolean canUseDivingGear(LivingEntity entity) {

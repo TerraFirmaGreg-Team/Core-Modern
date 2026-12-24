@@ -323,12 +323,21 @@ public class DimEnvManager extends SavedData {
             ChunkPos chunkPos = new ChunkPos(pos);
             Set<OxygenProvider> providerSet = oxygenIndex.get(chunkPos);
             if (providerSet != null) {
+                Fluid atmosphere = null;
                 for (OxygenProvider provider : providerSet) {
                     Fluid supplied = provider.getAtmosphere(pos);
-                    if (supplied != null) {
+                    if (supplied == null)
+                        continue;
+                    if (provider.isPriority()) {
                         profiler.pop();
                         return supplied;
                     }
+                    if (atmosphere == null)
+                        atmosphere = supplied;
+                }
+                if (atmosphere != null) {
+                    profiler.pop();
+                    return atmosphere;
                 }
             }
             profiler.pop();

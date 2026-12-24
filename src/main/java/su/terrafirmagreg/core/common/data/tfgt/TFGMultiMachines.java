@@ -84,6 +84,7 @@ import su.terrafirmagreg.core.common.data.blocks.TFGBlocks;
 import su.terrafirmagreg.core.common.data.blocks.TFGBlocks_Asphalt;
 import su.terrafirmagreg.core.common.data.blocks.TFGBlocks_Casings;
 import su.terrafirmagreg.core.common.data.blocks.TFGBlocks_Girders;
+import su.terrafirmagreg.core.common.data.tfgt.multiblock.Cleanroom;
 import su.terrafirmagreg.core.common.data.tfgt.multiblock.DynamicTank;
 import su.terrafirmagreg.core.common.tfgt.interdim_logistics.machine.InterplanetaryItemLauncherMachine;
 import su.terrafirmagreg.core.common.tfgt.interdim_logistics.machine.InterplanetaryItemReceiverMachine;
@@ -104,6 +105,7 @@ public class TFGMultiMachines {
 
     public static void init() {
         DynamicTank.init();
+        Cleanroom.init();
     }
 
     private static BlockState orientedBlockState(String namespace, String path, Direction dir) {

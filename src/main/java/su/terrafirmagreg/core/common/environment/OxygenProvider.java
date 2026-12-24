@@ -42,6 +42,11 @@ public class OxygenProvider {
     @Nullable
     private Fluid atmosphere;
 
+    /** Used over the other providers when rooms overlap, mostly for Cleanroom but maybe Pressure Room */
+    @Getter
+    @Setter
+    private boolean priority = false;
+
     public OxygenProvider(BlockPos machinePos) {
         this.machinePos = machinePos;
     }
@@ -108,6 +113,7 @@ public class OxygenProvider {
 
     public void save(CompoundTag tag) {
         tag.putLong("pos", machinePos.asLong());
+        tag.putBoolean("priority", priority);
         if (atmosphere != null) {
             tag.putString("atmosphere", ForgeRegistries.FLUIDS.getKey(atmosphere).toString());
         }
@@ -126,6 +132,7 @@ public class OxygenProvider {
     public static OxygenProvider load(CompoundTag tag) {
         BlockPos pos = BlockPos.of(tag.getLong("pos"));
         OxygenProvider provider = new OxygenProvider(pos);
+        provider.priority = tag.getBoolean("priority");
         if (tag.contains("atmosphere", Tag.TAG_STRING)) {
             provider.atmosphere = ForgeRegistries.FLUIDS.getValue(new ResourceLocation(tag.getString("atmosphere")));
         }
