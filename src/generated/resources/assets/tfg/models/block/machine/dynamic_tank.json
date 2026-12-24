@@ -13,21 +13,21 @@
   "variants": {
     "recipe_logic_status=idle,tank_tier=0": {
       "model": {
-        "parent": "gtceu:block/machine/template/sided/sided",
+        "parent": "gtceu:block/machine/template/cube_all/sided",
         "textures": {
-          "bottom": "gtceu:block/casings/wood_wall/bottom",
-          "overlay_front": "gtceu:block/multiblock/multiblock_tank/overlay_front",
-          "side": "gtceu:block/casings/wood_wall/side",
-          "top": "gtceu:block/casings/wood_wall/top"
+          "all": "tfg:block/casings/dynamic_tank_wall",
+          "overlay_front": "tfg:block/machines/dynamic_tank/overlay_front"
         }
       }
     },
     "recipe_logic_status=idle,tank_tier=1": {
       "model": {
-        "parent": "gtceu:block/machine/template/cube_all/sided",
+        "parent": "gtceu:block/machine/template/sided/sided",
         "textures": {
-          "all": "gtceu:block/casings/solid/machine_casing_bronze_plated_bricks",
-          "overlay_front": "gtceu:block/multiblock/multiblock_tank/overlay_front"
+          "bottom": "gtceu:block/casings/wood_wall/bottom",
+          "overlay_front": "tfg:block/machines/dynamic_tank/overlay_front",
+          "side": "gtceu:block/casings/wood_wall/side",
+          "top": "gtceu:block/casings/wood_wall/top"
         }
       }
     },
@@ -35,8 +35,8 @@
       "model": {
         "parent": "gtceu:block/machine/template/cube_all/sided",
         "textures": {
-          "all": "gtceu:block/casings/solid/machine_casing_solid_steel",
-          "overlay_front": "gtceu:block/multiblock/multiblock_tank/overlay_front"
+          "all": "gtceu:block/casings/solid/machine_casing_bronze_plated_bricks",
+          "overlay_front": "tfg:block/machines/dynamic_tank/overlay_front"
         }
       }
     },
@@ -44,8 +44,8 @@
       "model": {
         "parent": "gtceu:block/machine/template/cube_all/sided",
         "textures": {
-          "all": "gtceu:block/casings/solid/machine_casing_frost_proof",
-          "overlay_front": "gtceu:block/multiblock/multiblock_tank/overlay_front"
+          "all": "gtceu:block/casings/solid/machine_casing_solid_steel",
+          "overlay_front": "tfg:block/machines/dynamic_tank/overlay_front"
         }
       }
     },
@@ -53,8 +53,8 @@
       "model": {
         "parent": "gtceu:block/machine/template/cube_all/sided",
         "textures": {
-          "all": "gtceu:block/casings/solid/machine_casing_clean_stainless_steel",
-          "overlay_front": "gtceu:block/multiblock/multiblock_tank/overlay_front"
+          "all": "gtceu:block/casings/solid/machine_casing_frost_proof",
+          "overlay_front": "tfg:block/machines/dynamic_tank/overlay_front"
         }
       }
     },
@@ -62,8 +62,8 @@
       "model": {
         "parent": "gtceu:block/machine/template/cube_all/sided",
         "textures": {
-          "all": "gtceu:block/casings/solid/machine_casing_stable_titanium",
-          "overlay_front": "gtceu:block/multiblock/multiblock_tank/overlay_front"
+          "all": "gtceu:block/casings/solid/machine_casing_clean_stainless_steel",
+          "overlay_front": "tfg:block/machines/dynamic_tank/overlay_front"
         }
       }
     },
@@ -71,28 +71,37 @@
       "model": {
         "parent": "gtceu:block/machine/template/cube_all/sided",
         "textures": {
+          "all": "gtceu:block/casings/solid/machine_casing_stable_titanium",
+          "overlay_front": "tfg:block/machines/dynamic_tank/overlay_front"
+        }
+      }
+    },
+    "recipe_logic_status=idle,tank_tier=7": {
+      "model": {
+        "parent": "gtceu:block/machine/template/cube_all/sided",
+        "textures": {
           "all": "gtceu:block/casings/solid/machine_casing_robust_tungstensteel",
-          "overlay_front": "gtceu:block/multiblock/multiblock_tank/overlay_front"
+          "overlay_front": "tfg:block/machines/dynamic_tank/overlay_front"
         }
       }
     },
     "recipe_logic_status=suspend,tank_tier=0": {
       "model": {
-        "parent": "gtceu:block/machine/template/sided/sided",
+        "parent": "gtceu:block/machine/template/cube_all/sided",
         "textures": {
-          "bottom": "gtceu:block/casings/wood_wall/bottom",
-          "overlay_front": "gtceu:block/multiblock/multiblock_tank/overlay_front",
-          "side": "gtceu:block/casings/wood_wall/side",
-          "top": "gtceu:block/casings/wood_wall/top"
+          "all": "tfg:block/casings/dynamic_tank_wall",
+          "overlay_front": "tfg:block/machines/dynamic_tank/overlay_front"
         }
       }
     },
     "recipe_logic_status=suspend,tank_tier=1": {
       "model": {
-        "parent": "gtceu:block/machine/template/cube_all/sided",
+        "parent": "gtceu:block/machine/template/sided/sided",
         "textures": {
-          "all": "gtceu:block/casings/solid/machine_casing_bronze_plated_bricks",
-          "overlay_front": "gtceu:block/multiblock/multiblock_tank/overlay_front"
+          "bottom": "gtceu:block/casings/wood_wall/bottom",
+          "overlay_front": "tfg:block/machines/dynamic_tank/overlay_front",
+          "side": "gtceu:block/casings/wood_wall/side",
+          "top": "gtceu:block/casings/wood_wall/top"
         }
       }
     },
@@ -100,8 +109,8 @@
       "model": {
         "parent": "gtceu:block/machine/template/cube_all/sided",
         "textures": {
-          "all": "gtceu:block/casings/solid/machine_casing_solid_steel",
-          "overlay_front": "gtceu:block/multiblock/multiblock_tank/overlay_front"
+          "all": "gtceu:block/casings/solid/machine_casing_bronze_plated_bricks",
+          "overlay_front": "tfg:block/machines/dynamic_tank/overlay_front"
         }
       }
     },
@@ -109,8 +118,8 @@
       "model": {
         "parent": "gtceu:block/machine/template/cube_all/sided",
         "textures": {
-          "all": "gtceu:block/casings/solid/machine_casing_frost_proof",
-          "overlay_front": "gtceu:block/multiblock/multiblock_tank/overlay_front"
+          "all": "gtceu:block/casings/solid/machine_casing_solid_steel",
+          "overlay_front": "tfg:block/machines/dynamic_tank/overlay_front"
         }
       }
     },
@@ -118,8 +127,8 @@
       "model": {
         "parent": "gtceu:block/machine/template/cube_all/sided",
         "textures": {
-          "all": "gtceu:block/casings/solid/machine_casing_clean_stainless_steel",
-          "overlay_front": "gtceu:block/multiblock/multiblock_tank/overlay_front"
+          "all": "gtceu:block/casings/solid/machine_casing_frost_proof",
+          "overlay_front": "tfg:block/machines/dynamic_tank/overlay_front"
         }
       }
     },
@@ -127,8 +136,8 @@
       "model": {
         "parent": "gtceu:block/machine/template/cube_all/sided",
         "textures": {
-          "all": "gtceu:block/casings/solid/machine_casing_stable_titanium",
-          "overlay_front": "gtceu:block/multiblock/multiblock_tank/overlay_front"
+          "all": "gtceu:block/casings/solid/machine_casing_clean_stainless_steel",
+          "overlay_front": "tfg:block/machines/dynamic_tank/overlay_front"
         }
       }
     },
@@ -136,28 +145,37 @@
       "model": {
         "parent": "gtceu:block/machine/template/cube_all/sided",
         "textures": {
+          "all": "gtceu:block/casings/solid/machine_casing_stable_titanium",
+          "overlay_front": "tfg:block/machines/dynamic_tank/overlay_front"
+        }
+      }
+    },
+    "recipe_logic_status=suspend,tank_tier=7": {
+      "model": {
+        "parent": "gtceu:block/machine/template/cube_all/sided",
+        "textures": {
           "all": "gtceu:block/casings/solid/machine_casing_robust_tungstensteel",
-          "overlay_front": "gtceu:block/multiblock/multiblock_tank/overlay_front"
+          "overlay_front": "tfg:block/machines/dynamic_tank/overlay_front"
         }
       }
     },
     "recipe_logic_status=waiting,tank_tier=0": {
       "model": {
-        "parent": "gtceu:block/machine/template/sided/sided",
+        "parent": "gtceu:block/machine/template/cube_all/sided",
         "textures": {
-          "bottom": "gtceu:block/casings/wood_wall/bottom",
-          "overlay_front": "gtceu:block/multiblock/multiblock_tank/overlay_front_active",
-          "side": "gtceu:block/casings/wood_wall/side",
-          "top": "gtceu:block/casings/wood_wall/top"
+          "all": "tfg:block/casings/dynamic_tank_wall",
+          "overlay_front": "tfg:block/machines/dynamic_tank/overlay_front"
         }
       }
     },
     "recipe_logic_status=waiting,tank_tier=1": {
       "model": {
-        "parent": "gtceu:block/machine/template/cube_all/sided",
+        "parent": "gtceu:block/machine/template/sided/sided",
         "textures": {
-          "all": "gtceu:block/casings/solid/machine_casing_bronze_plated_bricks",
-          "overlay_front": "gtceu:block/multiblock/multiblock_tank/overlay_front_active"
+          "bottom": "gtceu:block/casings/wood_wall/bottom",
+          "overlay_front": "tfg:block/machines/dynamic_tank/overlay_front",
+          "side": "gtceu:block/casings/wood_wall/side",
+          "top": "gtceu:block/casings/wood_wall/top"
         }
       }
     },
@@ -165,8 +183,8 @@
       "model": {
         "parent": "gtceu:block/machine/template/cube_all/sided",
         "textures": {
-          "all": "gtceu:block/casings/solid/machine_casing_solid_steel",
-          "overlay_front": "gtceu:block/multiblock/multiblock_tank/overlay_front_active"
+          "all": "gtceu:block/casings/solid/machine_casing_bronze_plated_bricks",
+          "overlay_front": "tfg:block/machines/dynamic_tank/overlay_front"
         }
       }
     },
@@ -174,8 +192,8 @@
       "model": {
         "parent": "gtceu:block/machine/template/cube_all/sided",
         "textures": {
-          "all": "gtceu:block/casings/solid/machine_casing_frost_proof",
-          "overlay_front": "gtceu:block/multiblock/multiblock_tank/overlay_front_active"
+          "all": "gtceu:block/casings/solid/machine_casing_solid_steel",
+          "overlay_front": "tfg:block/machines/dynamic_tank/overlay_front"
         }
       }
     },
@@ -183,8 +201,8 @@
       "model": {
         "parent": "gtceu:block/machine/template/cube_all/sided",
         "textures": {
-          "all": "gtceu:block/casings/solid/machine_casing_clean_stainless_steel",
-          "overlay_front": "gtceu:block/multiblock/multiblock_tank/overlay_front_active"
+          "all": "gtceu:block/casings/solid/machine_casing_frost_proof",
+          "overlay_front": "tfg:block/machines/dynamic_tank/overlay_front"
         }
       }
     },
@@ -192,8 +210,8 @@
       "model": {
         "parent": "gtceu:block/machine/template/cube_all/sided",
         "textures": {
-          "all": "gtceu:block/casings/solid/machine_casing_stable_titanium",
-          "overlay_front": "gtceu:block/multiblock/multiblock_tank/overlay_front_active"
+          "all": "gtceu:block/casings/solid/machine_casing_clean_stainless_steel",
+          "overlay_front": "tfg:block/machines/dynamic_tank/overlay_front"
         }
       }
     },
@@ -201,28 +219,37 @@
       "model": {
         "parent": "gtceu:block/machine/template/cube_all/sided",
         "textures": {
+          "all": "gtceu:block/casings/solid/machine_casing_stable_titanium",
+          "overlay_front": "tfg:block/machines/dynamic_tank/overlay_front"
+        }
+      }
+    },
+    "recipe_logic_status=waiting,tank_tier=7": {
+      "model": {
+        "parent": "gtceu:block/machine/template/cube_all/sided",
+        "textures": {
           "all": "gtceu:block/casings/solid/machine_casing_robust_tungstensteel",
-          "overlay_front": "gtceu:block/multiblock/multiblock_tank/overlay_front_active"
+          "overlay_front": "tfg:block/machines/dynamic_tank/overlay_front"
         }
       }
     },
     "recipe_logic_status=working,tank_tier=0": {
       "model": {
-        "parent": "gtceu:block/machine/template/sided/sided",
+        "parent": "gtceu:block/machine/template/cube_all/sided",
         "textures": {
-          "bottom": "gtceu:block/casings/wood_wall/bottom",
-          "overlay_front": "gtceu:block/multiblock/multiblock_tank/overlay_front_active",
-          "side": "gtceu:block/casings/wood_wall/side",
-          "top": "gtceu:block/casings/wood_wall/top"
+          "all": "tfg:block/casings/dynamic_tank_wall",
+          "overlay_front": "tfg:block/machines/dynamic_tank/overlay_front"
         }
       }
     },
     "recipe_logic_status=working,tank_tier=1": {
       "model": {
-        "parent": "gtceu:block/machine/template/cube_all/sided",
+        "parent": "gtceu:block/machine/template/sided/sided",
         "textures": {
-          "all": "gtceu:block/casings/solid/machine_casing_bronze_plated_bricks",
-          "overlay_front": "gtceu:block/multiblock/multiblock_tank/overlay_front_active"
+          "bottom": "gtceu:block/casings/wood_wall/bottom",
+          "overlay_front": "tfg:block/machines/dynamic_tank/overlay_front",
+          "side": "gtceu:block/casings/wood_wall/side",
+          "top": "gtceu:block/casings/wood_wall/top"
         }
       }
     },
@@ -230,8 +257,8 @@
       "model": {
         "parent": "gtceu:block/machine/template/cube_all/sided",
         "textures": {
-          "all": "gtceu:block/casings/solid/machine_casing_solid_steel",
-          "overlay_front": "gtceu:block/multiblock/multiblock_tank/overlay_front_active"
+          "all": "gtceu:block/casings/solid/machine_casing_bronze_plated_bricks",
+          "overlay_front": "tfg:block/machines/dynamic_tank/overlay_front"
         }
       }
     },
@@ -239,8 +266,8 @@
       "model": {
         "parent": "gtceu:block/machine/template/cube_all/sided",
         "textures": {
-          "all": "gtceu:block/casings/solid/machine_casing_frost_proof",
-          "overlay_front": "gtceu:block/multiblock/multiblock_tank/overlay_front_active"
+          "all": "gtceu:block/casings/solid/machine_casing_solid_steel",
+          "overlay_front": "tfg:block/machines/dynamic_tank/overlay_front"
         }
       }
     },
@@ -248,8 +275,8 @@
       "model": {
         "parent": "gtceu:block/machine/template/cube_all/sided",
         "textures": {
-          "all": "gtceu:block/casings/solid/machine_casing_clean_stainless_steel",
-          "overlay_front": "gtceu:block/multiblock/multiblock_tank/overlay_front_active"
+          "all": "gtceu:block/casings/solid/machine_casing_frost_proof",
+          "overlay_front": "tfg:block/machines/dynamic_tank/overlay_front"
         }
       }
     },
@@ -257,8 +284,8 @@
       "model": {
         "parent": "gtceu:block/machine/template/cube_all/sided",
         "textures": {
-          "all": "gtceu:block/casings/solid/machine_casing_stable_titanium",
-          "overlay_front": "gtceu:block/multiblock/multiblock_tank/overlay_front_active"
+          "all": "gtceu:block/casings/solid/machine_casing_clean_stainless_steel",
+          "overlay_front": "tfg:block/machines/dynamic_tank/overlay_front"
         }
       }
     },
@@ -266,8 +293,17 @@
       "model": {
         "parent": "gtceu:block/machine/template/cube_all/sided",
         "textures": {
+          "all": "gtceu:block/casings/solid/machine_casing_stable_titanium",
+          "overlay_front": "tfg:block/machines/dynamic_tank/overlay_front"
+        }
+      }
+    },
+    "recipe_logic_status=working,tank_tier=7": {
+      "model": {
+        "parent": "gtceu:block/machine/template/cube_all/sided",
+        "textures": {
           "all": "gtceu:block/casings/solid/machine_casing_robust_tungstensteel",
-          "overlay_front": "gtceu:block/multiblock/multiblock_tank/overlay_front_active"
+          "overlay_front": "tfg:block/machines/dynamic_tank/overlay_front"
         }
       }
     }
