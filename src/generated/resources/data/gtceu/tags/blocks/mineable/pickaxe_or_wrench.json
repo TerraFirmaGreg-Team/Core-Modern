@@ -39,6 +39,7 @@
     "tfg:casings/combustion_exhaust_hv",
     "tfg:casings/steam_exhaust_lv",
     "tfg:casings/steam_exhaust_mv",
+    "tfg:casings/dynamic_tank_wall",
     "tfg:casings/crushing_wheels_red",
     "tfg:casings/machine_casing_ultraviolet",
     "tfg:casings/machine_casing_egh",
