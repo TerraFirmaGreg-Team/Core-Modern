@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "tank_tier=0": {
+      "model": "tfg:block/casings/dynamic_tank_wall"
+    },
+    "tank_tier=1": {
+      "model": "tfg:block/casings/dynamic_tank_wall_1"
+    },
+    "tank_tier=2": {
+      "model": "tfg:block/casings/dynamic_tank_wall_2"
+    },
+    "tank_tier=3": {
+      "model": "tfg:block/casings/dynamic_tank_wall_3"
+    },
+    "tank_tier=4": {
+      "model": "tfg:block/casings/dynamic_tank_wall_4"
+    },
+    "tank_tier=5": {
+      "model": "tfg:block/casings/dynamic_tank_wall_5"
+    },
+    "tank_tier=6": {
+      "model": "tfg:block/casings/dynamic_tank_wall_6"
+    },
+    "tank_tier=7": {
+      "model": "tfg:block/casings/dynamic_tank_wall_7"
+    }
+  }
+}

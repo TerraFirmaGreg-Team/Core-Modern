@@ -84,6 +84,7 @@ import su.terrafirmagreg.core.common.data.blocks.TFGBlocks;
 import su.terrafirmagreg.core.common.data.blocks.TFGBlocks_Asphalt;
 import su.terrafirmagreg.core.common.data.blocks.TFGBlocks_Casings;
 import su.terrafirmagreg.core.common.data.blocks.TFGBlocks_Girders;
+import su.terrafirmagreg.core.common.data.tfgt.multiblock.DynamicTank;
 import su.terrafirmagreg.core.common.tfgt.interdim_logistics.machine.InterplanetaryItemLauncherMachine;
 import su.terrafirmagreg.core.common.tfgt.interdim_logistics.machine.InterplanetaryItemReceiverMachine;
 import su.terrafirmagreg.core.common.tfgt.machine.TFGMachineInstanceFactories;
@@ -103,6 +104,7 @@ import su.terrafirmagreg.core.utils.TFGHelpers;
 public class TFGMultiMachines {
 
     public static void init() {
+        DynamicTank.init();
     }
 
     private static BlockState orientedBlockState(String namespace, String path, Direction dir) {
@@ -396,6 +398,7 @@ public class TFGMultiMachines {
             .rotationState(RotationState.NON_Y_AXIS)
             .allowExtendedFacing(false)
             .recipeType(TFGTRecipeTypes.COOLING_TOWER)
+            .recipeModifier(GTRecipeModifiers.OC_PERFECT_SUBTICK)
             .appearanceBlock(TFGBlocks_Casings.OSTRUM_CARBON_CASING)
 			.tooltips(
 					Component.translatable("tfg.tooltip.machine.cooling_tower_1"),
