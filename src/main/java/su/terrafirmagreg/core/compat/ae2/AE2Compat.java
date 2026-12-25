@@ -13,6 +13,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
+import net.minecraftforge.common.MinecraftForge;
 
 import appeng.api.networking.GridHelper;
 import appeng.api.networking.IGrid;
@@ -46,6 +47,7 @@ public class AE2Compat {
 
     public static void registerEvents() {
         GridHelper.addEventHandler(GridSpatialEvent.class, AE2Compat::onGridSpatialEvent);
+        MinecraftForge.EVENT_BUS.addListener(SpatialSwapHandler::onSpatialSwap);
         OrderTerminalMenu.init();
         WOTMenu.init();
         OrderAmountMenu.init();
