@@ -278,6 +278,18 @@ public class TFGBlocks_Casings {
         return Collections.unmodifiableMap(casings);
     }
 
+    public static final BlockEntry<DynamicTankWallBlock> DYNAMIC_TANK_WALL = TFGCore.REGISTRATE
+            .block("casings/dynamic_tank_wall", DynamicTankWallBlock::new)
+            .initialProperties(() -> Blocks.IRON_BLOCK)
+            .properties(p -> p.sound(SoundType.METAL).strength(5, 6).mapColor(MapColor.COLOR_LIGHT_GRAY)
+                    .isValidSpawn((s, l, ps, e) -> false))
+            .addLayer(() -> RenderType::solid)
+            .blockstate(ModelUtils.createDynamicTankWallModel(TFGCore.id("block/casings/dynamic_tank_wall")))
+            .tag(CustomTags.MINEABLE_WITH_CONFIG_VALID_PICKAXE_WRENCH, TFGTags.Blocks.Casings)
+            .item(BlockItem::new).tag(TFGTags.Items.Casings)
+            .build()
+            .register();
+
     private static BlockEntry<FormedActiveBlock> createFormedCasingBlock(String name, Supplier<? extends Block> formedAppearance,
             NonNullBiConsumer<DataGenContext<Block, FormedActiveBlock>, RegistrateBlockstateProvider> modelProvider) {
         return TFGCore.REGISTRATE.block(name, p -> new FormedActiveBlock(p, formedAppearance))

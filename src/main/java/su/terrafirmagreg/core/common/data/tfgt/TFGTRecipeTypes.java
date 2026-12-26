@@ -242,7 +242,7 @@ public class TFGTRecipeTypes {
             .register(TFGCore.id("me_assembler"), GTRecipeTypes.MULTIBLOCK)
             .setEUIO(IO.IN)
             .setMaxIOSize(9, 1, 3, 0)
-            .setSound(GTSoundEntries.ASSEMBLER)
+            .setSound(GTSoundEntries.COMPUTATION)
             .setHasResearchSlot(true)
             .onRecipeBuild(ResearchManager::createDefaultResearchRecipe)
             .UI(builder -> builder
@@ -255,7 +255,7 @@ public class TFGTRecipeTypes {
             .register(TFGCore.id("budding_charger"), GTRecipeTypes.MULTIBLOCK)
             .setEUIO(IO.IN)
             .setMaxIOSize(1, 0, 1, 0)
-            .setSound(GTSoundEntries.COMPRESSOR)
+            .setSound(GTSoundEntries.REPLICATOR)
             .UI(builder -> builder
                     .setProgressBar(GTGuiTextures.PROGRESS_ARROW)
                     .addRecipeUIModifier(TFGRecipeModifiers.BUDDING_CHARGER));
