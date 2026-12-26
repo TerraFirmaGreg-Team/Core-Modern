@@ -73,57 +73,55 @@ public class CollapseRecipe extends SimpleBlockRecipe
 			return false;
 
         final RandomSource random = level.getRandom();
-        if (!level.isClientSide() && level.isAreaLoaded(pos, 32))
+        if (!(!level.isClientSide() && level.isAreaLoaded(pos, 32)))
+            return false;
+        final boolean realCollapse = random.nextFloat() < TFCConfig.SERVER.collapseTriggerChance.get(),
+            fakeCollapse = !realCollapse && random.nextFloat() < TFCConfig.SERVER.collapseFakeTriggerChance.get();
+        if (!(realCollapse || fakeCollapse))
+            return false;
+
+        // Random radius
+        final int radX = (random.nextInt(5) + 4) / 2;
+        final int radY = (random.nextInt(3) + 2) / 2;
+        final int radZ = (random.nextInt(5) + 4) / 2;
+
+        final List<BlockPos> fakeCollapseStarts = new ArrayList<>();
+        for (BlockPos checking : Support.findUnsupportedPositions(level, pos.offset(-radX, -radY, -radZ), pos.offset(radX, radY, radZ))) // 9x5x9 max
         {
-            final boolean realCollapse = random.nextFloat() < TFCConfig.SERVER.collapseTriggerChance.get(),
-                fakeCollapse = !realCollapse && random.nextFloat() < TFCConfig.SERVER.collapseFakeTriggerChance.get();
-            if (realCollapse || fakeCollapse)
+            // Exclude the position being mined, as it's done before the mining is completed, which is unintuitive
+            if (!(!checking.equals(pos) && canStartCollapse(level, checking)))
+                continue;
+
+            if (fakeCollapse)
             {
-                // Random radius
-                final int radX = (random.nextInt(5) + 4) / 2;
-                final int radY = (random.nextInt(3) + 2) / 2;
-                final int radZ = (random.nextInt(5) + 4) / 2;
-
-                final List<BlockPos> fakeCollapseStarts = new ArrayList<>();
-                for (BlockPos checking : Support.findUnsupportedPositions(level, pos.offset(-radX, -radY, -radZ), pos.offset(radX, radY, radZ))) // 9x5x9 max
-                {
-                    // Exclude the position being mined, as it's done before the mining is completed, which is unintuitive
-                    if (!checking.equals(pos) && canStartCollapse(level, checking))
-                    {
-                        if (fakeCollapse)
-                        {
-                            fakeCollapseStarts.add(checking.immutable());
-                            continue;
-                        }
-                        if (startCollapse(level, checking))
-                        {
-                            level.playSound(null, pos, TFCSounds.ROCK_SLIDE_LONG.get(), SoundSource.BLOCKS, 1.0f, 1.0f);
-                        }
-                        return true; // Don't need to check other blocks, regardless of if we managed to collapse any blocks.
-                    }
-                }
-
-                if (!fakeCollapseStarts.isEmpty())
-                {
-                    // Play sound
-                    level.playSound(null, pos, TFCSounds.ROCK_SLIDE_LONG_FAKE.get(), SoundSource.BLOCKS, 1.0f, 1.0f);
-
-                    final List<BlockPos> startsToDisplay = fakeCollapseStarts.size() < 4 ?
-                        fakeCollapseStarts :
-                        Helpers.uniqueRandomSample(fakeCollapseStarts, Math.min(12, 3 + random.nextInt(fakeCollapseStarts.size() - 3)), random);
-                    // Use startsToDisplay instead of fakeCollapseStarts to match the behavior of real collapses only providing 'effected' blocks
-                    MinecraftForge.EVENT_BUS.post(new CollapseEvent(level, pos, startsToDisplay, 0D, true));
-                    for (BlockPos start : startsToDisplay)
-                    {
-                        final BlockState fakeStartState = level.getBlockState(start);
-                        level.levelEvent(null, LevelEvent.PARTICLES_DESTROY_BLOCK, start, Block.getId(fakeStartState));
-                    }
-
-                    return false; // No collapse actually occurred, just a fake one
-                }
+                fakeCollapseStarts.add(checking.immutable());
+                continue;
             }
+            if (startCollapse(level, checking))
+            {
+                level.playSound(null, pos, TFCSounds.ROCK_SLIDE_LONG.get(), SoundSource.BLOCKS, 1.0f, 1.0f);
+            }
+            return true; // Don't need to check other blocks, regardless of if we managed to collapse any blocks.
         }
-        return false;
+
+        if (fakeCollapseStarts.isEmpty())
+            return false;
+
+        // Play sound
+        level.playSound(null, pos, TFCSounds.ROCK_SLIDE_LONG_FAKE.get(), SoundSource.BLOCKS, 1.0f, 1.0f);
+
+        final List<BlockPos> startsToDisplay = fakeCollapseStarts.size() < 4 ?
+            fakeCollapseStarts :
+            Helpers.uniqueRandomSample(fakeCollapseStarts, Math.min(12, 3 + random.nextInt(fakeCollapseStarts.size() - 3)), random);
+        // Use startsToDisplay instead of fakeCollapseStarts to match the behavior of real collapses only providing 'effected' blocks
+        MinecraftForge.EVENT_BUS.post(new CollapseEvent(level, pos, startsToDisplay, 0D, true));
+        for (BlockPos start : startsToDisplay)
+        {
+            final BlockState fakeStartState = level.getBlockState(start);
+            level.levelEvent(null, LevelEvent.PARTICLES_DESTROY_BLOCK, start, Block.getId(fakeStartState));
+        }
+
+        return false; // No collapse actually occurred, just a fake one
     }
 
     /**
