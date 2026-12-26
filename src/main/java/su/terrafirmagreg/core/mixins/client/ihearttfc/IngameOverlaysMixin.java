@@ -38,7 +38,6 @@ public class IngameOverlaysMixin {
         return pixels <= 5 ? 0 : pixels >= 170 ? 14 : 7;
     }
 
-    // avoid needing to reference mojang obfuscated method, instead inject at end of renderTemperature which is functionally the same thing
     @Inject(method = "renderTemperature", at = @At(value = "HEAD", target = "Lnet/minecraft/client/gui/GuiGraphics;blit(Lnet/minecraft/resources/ResourceLocation;IIIIII)V", ordinal = 2), cancellable = true)
     private static void renderTemperature(ForgeGui gui, GuiGraphics graphics, float partialTicks, int width, int height, CallbackInfo ci) {
         float minTemp = -30f;
