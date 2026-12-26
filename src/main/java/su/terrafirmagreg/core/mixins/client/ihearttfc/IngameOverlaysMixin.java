@@ -9,7 +9,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import com.alekiponi.ihearttfc.IngameOverlays;
 import com.mojang.blaze3d.vertex.PoseStack;
 
-import net.dries007.tfc.client.ClimateRenderCache;
 import net.dries007.tfc.common.entities.livestock.horse.TFCHorse;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -42,7 +41,7 @@ public class IngameOverlaysMixin {
     // avoid needing to reference mojang obfuscated method, instead inject at end of renderTemperature which is functionally the same thing
     @Inject(method = "renderTemperature", at = @At(value = "HEAD", target = "Lnet/minecraft/client/gui/GuiGraphics;blit(Lnet/minecraft/resources/ResourceLocation;IIIIII)V", ordinal = 2), cancellable = true)
     private static void renderTemperature(ForgeGui gui, GuiGraphics graphics, float partialTicks, int width, int height, CallbackInfo ci) {
-        float minTemp = -30f; // 30.0 - 3 to account for the "-" and "+" on the temp bar
+        float minTemp = -30f;
         float maxTemp = 60f;
         int dimOffset = 0;
         int pixels;
@@ -72,25 +71,26 @@ public class IngameOverlaysMixin {
         final float currentTempPlayer = player
                 .getCapability(TemperatureCapability.CAPABILITY)
                 .map(TemperatureCapability::getTemperature)
-                .orElse(15.0f);
+                .orElse(Float.NaN);
         final float targetTempPlayer = player
                 .getCapability(TemperatureCapability.CAPABILITY)
                 .map(TemperatureCapability::getTargetTemperature)
-                .orElse(15.0f);
-        final float averageTempClimate = ClimateRenderCache.INSTANCE.getAverageTemperature();
-        final float currentTempClimate = ClimateRenderCache.INSTANCE.getTemperature();
+                .orElse(Float.NaN);
 
         // 1. draw bar
-        graphics.blit(TEXTURE_TFG, -92, 0, 0, 65 + dimOffset, 182, 5);
+        graphics.blit(TEXTURE_TFG, -92, 0, 0, 64 + dimOffset, 182, 5);
 
         // 2. muted - for now - because Tom doesn't like climate temperature
+        /*
+        final float averageTempClimate = ClimateRenderCache.INSTANCE.getAverageTemperature();
+        final float currentTempClimate = ClimateRenderCache.INSTANCE.getTemperature();
         if (false && !Float.isNaN(averageTempClimate) && !Float.isNaN(currentTempClimate) && player.isShiftKeyDown()) {
-
+        
             pixels = pixelTemp(averageTempClimate, minTemp, maxTemp);
             graphics.blit(TEXTURE_TFG, -92 + pixels, 2, arrowOffset(pixels), 31, 7, 5);
             pixels = pixelTemp(currentTempClimate, minTemp, maxTemp);
             graphics.blit(TEXTURE_TFG, -92 + pixels, -2, arrowOffset(pixels), 36, 7, 5);
-        }
+        } */
 
         // 3. target player temperature
         if (!Float.isNaN(targetTempPlayer) && Math.abs(targetTempPlayer - currentTempPlayer) > 2.5f) {
