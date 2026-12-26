@@ -29,16 +29,16 @@ public class IngameOverlaysMixin {
     private static final ResourceLocation TEXTURE_TFG = TFGCore.id("textures/gui/icons/overlay.png");
 
     @Unique
-    private static int pixelTemp(float temp, float minTemp, float maxTemp) {
+    private static int tfg$pixelTemp(float temp, float minTemp, float maxTemp) {
         return Mth.clamp((int) ((temp - minTemp) * 181 / (maxTemp - minTemp)) - 3, 4, 171);
     }
 
     @Unique
-    private static int arrowOffset(int pixels) {
+    private static int tfg$arrowOffset(int pixels) {
         return pixels <= 5 ? 0 : pixels >= 170 ? 14 : 7;
     }
 
-    @Inject(method = "renderTemperature", at = @At(value = "HEAD", target = "Lnet/minecraft/client/gui/GuiGraphics;blit(Lnet/minecraft/resources/ResourceLocation;IIIIII)V", ordinal = 2), cancellable = true)
+    @Inject(method = "renderTemperature", at = @At(value = "HEAD", target = "Lnet/minecraft/client/gui/GuiGraphics;blit(Lnet/minecraft/resources/ResourceLocation;IIIIII)V"), cancellable = true)
     private static void renderTemperature(ForgeGui gui, GuiGraphics graphics, float partialTicks, int width, int height, CallbackInfo ci) {
         float minTemp = -30f;
         float maxTemp = 60f;
@@ -93,14 +93,14 @@ public class IngameOverlaysMixin {
 
         // 3. target player temperature
         if (!Float.isNaN(targetTempPlayer) && Math.abs(targetTempPlayer - currentTempPlayer) > 2.5f) {
-            pixels = pixelTemp(targetTempPlayer, minTemp, maxTemp);
+            pixels = tfg$pixelTemp(targetTempPlayer, minTemp, maxTemp);
             int vOffest = targetTempPlayer > 25 ? 27 : targetTempPlayer < 5 ? 9 : 18; // change colour based on hazard
-            graphics.blit(TEXTURE_TFG, -92 + pixels, -2, arrowOffset(pixels), vOffest, 7, 5);
+            graphics.blit(TEXTURE_TFG, -92 + pixels, -2, tfg$arrowOffset(pixels), vOffest, 7, 5);
         }
 
         // 4. actual player temperature
-        pixels = pixelTemp(currentTempPlayer, minTemp, maxTemp);
-        graphics.blit(TEXTURE_TFG, -92 + pixels, -2, arrowOffset(pixels), 0, 7, 9);
+        pixels = tfg$pixelTemp(currentTempPlayer, minTemp, maxTemp);
+        graphics.blit(TEXTURE_TFG, -92 + pixels, -2, tfg$arrowOffset(pixels), 0, 7, 9);
         stack.popPose();
 
         ci.cancel();
