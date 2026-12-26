@@ -1,0 +1,6 @@
+{
+  "parent": "rnr:block/tamped_block",
+  "textures": {
+    "dirt": "tfc:block/sand/black"
+  }
+}
