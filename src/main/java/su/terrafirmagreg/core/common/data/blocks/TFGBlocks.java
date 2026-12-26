@@ -27,6 +27,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.*;
@@ -42,6 +43,7 @@ import net.minecraft.world.level.storage.loot.predicates.ExplosionCondition;
 import net.minecraft.world.level.storage.loot.providers.nbt.ContextNbtProvider;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
+import net.minecraftforge.common.Tags;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 
@@ -340,6 +342,28 @@ public final class TFGBlocks {
     public static final BlockEntry<StorageProviderBlock> STORAGE_PROVIDER = TFGCore.REGISTRATE.block("storage_provider", p -> new StorageProviderBlock())
             .setData(ProviderType.BLOCKSTATE, NonNullBiConsumer.noop())
             .item(BlockItem::new).setData(ProviderType.ITEM_MODEL, NonNullBiConsumer.noop()).build()
+            .register();
+
+    ///// Tinted Glass
+    // moved here from kubejs
+    public static final BlockEntry<TintedGlassBlock> SMOOTH_TINTED_GLASS = TFGCore.REGISTRATE.block("glass/smooth_tinted_glass", TintedGlassBlock::new)
+            .initialProperties(() -> Blocks.TINTED_GLASS)
+            .addLayer(() -> RenderType::translucent)
+            .properties(p -> p
+                    .isValidSpawn((state, level, pos, entity) -> false)
+                    .isRedstoneConductor((state, level, pos) -> false)
+                    .isSuffocating((state, level, pos) -> false)
+                    .isViewBlocking((state, level, pos) -> false)
+                    .requiresCorrectToolForDrops())
+            .tag(TFCTags.Blocks.MINEABLE_WITH_GLASS_SAW,
+                    BlockTags.IMPERMEABLE,
+                    Tags.Blocks.GLASS)
+            .defaultBlockstate()
+            .item(BlockItem::new)
+            .tag(Tags.Items.GLASS,
+                    Tags.Items.GLASS_TINTED,
+                    ItemTags.create(TFGCore.id("whitelisted/facades")))
+            .build()
             .register();
 
     public static <T extends Block> NonNullBiConsumer<RegistrateBlockLootTables, T> dropBetween(Supplier<Item> item, int min, int max) {
