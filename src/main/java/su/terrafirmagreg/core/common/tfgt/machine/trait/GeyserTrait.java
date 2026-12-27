@@ -22,9 +22,10 @@ import su.terrafirmagreg.core.common.tfgt.geyser.GeyserSeasons;
 import su.terrafirmagreg.core.common.tfgt.geyser.GeyserState;
 import su.terrafirmagreg.core.common.tfgt.geyser.GeyserType;
 import su.terrafirmagreg.core.common.tfgt.machine.multiblock.electric.GeyserHarvesterMachine;
+import su.terrafirmagreg.core.common.tfgt.machine.multiblock.part.IGeyserIntakePart;
 
 /**
- * Links a Geyser Harvester to the geyser under its Geyser Input Hatch.
+ * Links a Geyser Harvester to the geyser under its intake part ({@link IGeyserIntakePart}).
  * <p>
  * Every tick: moves the geyser state forward (the season sets the speed of the dormancy). During an eruption,
  * captures its flow into the protected reserve.
@@ -32,7 +33,7 @@ import su.terrafirmagreg.core.common.tfgt.machine.multiblock.electric.GeyserHarv
  * geyser fluid above {@link #DEGRADATION_THRESHOLD}.
  * <p>
  * The geyser fluid only enters if its co-product can leave through the output hatches at the same ratio.
- * The reserve is always reached through the harvester ({@link GeyserHarvesterMachine#getGeyserFluidStorage()}...),
+ * The reserve is always reached through the harvester ({@link GeyserHarvesterMachine#getReserve()}),
  * so a harvester can keep it somewhere else than the hatch (Mk2: in the controller).
  * The trait keeps nothing important itself, everything lasting lives in {@link GeyserSavedData}.
  */
@@ -118,12 +119,12 @@ public class GeyserTrait extends MachineTrait {
     public void detectGeyser() {
         geyserPos = null;
         geyserType = null;
-        var hatch = getHarvester().getGeyserHatch();
-        if (hatch == null)
+        var intake = getHarvester().getGeyserPart();
+        if (intake == null)
             return;
 
         Level level = getLevel();
-        BlockPos origin = hatch.getBlockPos();
+        BlockPos origin = intake.getIntakePos();
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int y = 1; y <= DETECTION_DEPTH; y++) {
             for (int x = -DETECTION_RADIUS; x <= DETECTION_RADIUS; x++) {
@@ -191,14 +192,14 @@ public class GeyserTrait extends MachineTrait {
      */
 
     private int capture(GeyserHarvesterMachine harvester, GeyserState state, GeyserType type, int offered) {
-        var storage = harvester.getGeyserFluidStorage();
+        var reserve = harvester.getReserve();
         Fluid geyserFluid = type.getGeyserFluid();
         Fluid coProduct = type.getCoProductFluid();
-        if (storage == null || offered <= 0 || geyserFluid == null || coProduct == null)
+        if (reserve == null || offered <= 0 || geyserFluid == null || coProduct == null)
             return 0;
 
-        int free = Math.max(0, harvester.getReserveCapacity() - harvester.getStoredAmount());
-        int amount = Math.min(offered, Math.min(harvester.getIntakeRate(), free));
+        long free = Math.max(0, harvester.getReserveCapacity() - reserve.getStoredAmount());
+        int amount = (int) Math.min(Math.min(offered, harvester.getIntakeRate()), free);
         if (amount <= 0)
             return 0;
 
@@ -217,11 +218,11 @@ public class GeyserTrait extends MachineTrait {
         if (amount <= 0)
             return 0;
 
-        amount = storage.fill(new FluidStack(geyserFluid, amount), FluidAction.SIMULATE);
+        amount = (int) reserve.fillGeyserFluid(geyserFluid, amount, FluidAction.SIMULATE);
         if (amount <= 0)
             return 0;
 
-        storage.fill(new FluidStack(geyserFluid, amount), FluidAction.EXECUTE);
+        reserve.fillGeyserFluid(geyserFluid, amount, FluidAction.EXECUTE);
         long total = carry + (long) amount;
         int coProductOut = (int) (total / perCoProduct);
         state.setCoProductCarry((int) (total % perCoProduct));
@@ -232,28 +233,22 @@ public class GeyserTrait extends MachineTrait {
 
     /**
      * The geyser fluid above the threshold slowly turns into degraded fluid though it never goes below the threshold.
-     * The degraded fluid keeps its room in the reserve until it can be removed either by a recipe or destroying the hatch.
+     * The degraded fluid keeps its room in the reserve until it can be removed either by a recipe or destroying the
+     * reserve (the hatch for the Mk1 and the tank for the Mk2).
      */
 
     private void degrade(GeyserHarvesterMachine harvester, GeyserType type) {
-        var geyserStorage = harvester.getGeyserFluidStorage();
-        var degradedStorage = harvester.getDegradedFluidStorage();
+        var reserve = harvester.getReserve();
         Fluid degradedFluid = type.getDegradedFluid();
-        if (geyserStorage == null || degradedStorage == null || degradedFluid == null)
+        if (reserve == null || degradedFluid == null)
             return;
 
-        int threshold = (int) (harvester.getReserveCapacity() * DEGRADATION_THRESHOLD);
-        int excess = geyserStorage.getFluidAmount() - threshold;
+        long threshold = (long) (harvester.getReserveCapacity() * DEGRADATION_THRESHOLD);
+        long excess = reserve.getGeyserFluidAmount() - threshold;
         if (excess <= 0)
             return;
 
-        int amount = Math.max(1, (int) (excess * DEGRADATION_RATE));
-        amount = degradedStorage.fill(new FluidStack(degradedFluid, amount), FluidAction.SIMULATE);
-        if (amount <= 0)
-            return;
-
-        geyserStorage.drain(amount, FluidAction.EXECUTE);
-        degradedStorage.fill(new FluidStack(degradedFluid, amount), FluidAction.EXECUTE);
+        reserve.degrade(degradedFluid, Math.max(1, (long) (excess * DEGRADATION_RATE)));
     }
 
     // GUI

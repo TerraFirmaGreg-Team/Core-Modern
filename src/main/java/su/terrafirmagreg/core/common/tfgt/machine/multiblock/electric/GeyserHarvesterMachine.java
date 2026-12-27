@@ -14,7 +14,6 @@ import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.part.MultiblockPartMachine;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableFluidTank;
-import com.gregtechceu.gtceu.api.transfer.fluid.CustomFluidTank;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
 
 import net.minecraft.ChatFormatting;
@@ -32,7 +31,9 @@ import lombok.Getter;
 import su.terrafirmagreg.core.common.tfgt.geyser.GeyserEruptionSize;
 import su.terrafirmagreg.core.common.tfgt.geyser.GeyserPhase;
 import su.terrafirmagreg.core.common.tfgt.geyser.GeyserType;
+import su.terrafirmagreg.core.common.tfgt.geyser.IGeyserReserve;
 import su.terrafirmagreg.core.common.tfgt.machine.multiblock.part.GeyserInputHatchPartMachine;
+import su.terrafirmagreg.core.common.tfgt.machine.multiblock.part.IGeyserIntakePart;
 import su.terrafirmagreg.core.common.tfgt.machine.trait.GeyserTrait;
 
 /**
@@ -44,8 +45,10 @@ import su.terrafirmagreg.core.common.tfgt.machine.trait.GeyserTrait;
  * <p>
  * This class is for the Mk1. The Mk2 extend it and override the hooks
  * <p>- capacity: {@link #getMaxGeyserHatchTier()}, {@link #getReserveCapacity()}, {@link #getIntakeRate()}
- * <p>- storage: {@link #getGeyserFluidStorage()}, {@link #getDegradedFluidStorage()}
- * (Mk1: the hatch, Mk2: a reserve owned by the controller and sized by its substructure)
+ * <p>- storage: {@link #getReserve()}
+ * (Mk1: the Geyser Input Hatch, Mk2: a reserve owned by the controller and sized by its tank substructure)
+ * <p>
+ * Only the main structure is handled here, the Mk2 handles its tank substructure itself.
  */
 
 public class GeyserHarvesterMachine extends WorkableElectricMultiblockMachine {
@@ -55,7 +58,7 @@ public class GeyserHarvesterMachine extends WorkableElectricMultiblockMachine {
 
     @Getter
     @Nullable
-    private GeyserInputHatchPartMachine geyserHatch = null;
+    private IGeyserIntakePart geyserPart = null;
     private final List<NotifiableFluidTank> outputTanks = new ArrayList<>();
 
     public GeyserHarvesterMachine(BlockEntityCreationInfo info) {
@@ -66,12 +69,14 @@ public class GeyserHarvesterMachine extends WorkableElectricMultiblockMachine {
     @Override
     public void formStructure(@NotNull String substructureName) {
         super.formStructure(substructureName);
-        geyserHatch = null;
+        if (!DEFAULT_STRUCTURE.equals(substructureName))
+            return;
+        geyserPart = null;
         outputTanks.clear();
 
         for (MultiblockPartMachine part : getParts()) {
-            if (part instanceof GeyserInputHatchPartMachine hatch) {
-                geyserHatch = hatch;
+            if (part instanceof IGeyserIntakePart intake) {
+                geyserPart = intake;
                 continue;
             }
             for (var handlerList : part.getRecipeHandlers()) {
@@ -90,7 +95,8 @@ public class GeyserHarvesterMachine extends WorkableElectricMultiblockMachine {
     @Override
     public void invalidateStructure(String name) {
         super.invalidateStructure(name);
-        stopGeyser();
+        if (DEFAULT_STRUCTURE.equals(name))
+            stopGeyser();
     }
 
     @Override
@@ -101,7 +107,7 @@ public class GeyserHarvesterMachine extends WorkableElectricMultiblockMachine {
 
     private void stopGeyser() {
         geyser.stop();
-        geyserHatch = null;
+        geyserPart = null;
         outputTanks.clear();
     }
 
@@ -118,15 +124,15 @@ public class GeyserHarvesterMachine extends WorkableElectricMultiblockMachine {
     }
 
     public int getEffectiveHatchTier() {
-        return geyserHatch == null ? 0 : Math.min(geyserHatch.getTier(), getMaxGeyserHatchTier());
+        return geyserPart == null ? 0 : Math.min(geyserPart.getTier(), getMaxGeyserHatchTier());
     }
 
     /**
      * Total room for geyser fluid + degraded fluid.
      */
 
-    public int getReserveCapacity() {
-        return geyserHatch == null ? 0 : GeyserInputHatchPartMachine.getCapacityForTier(getEffectiveHatchTier());
+    public long getReserveCapacity() {
+        return getReserve() == null ? 0 : GeyserInputHatchPartMachine.getCapacityForTier(getEffectiveHatchTier());
     }
 
     /**
@@ -134,47 +140,39 @@ public class GeyserHarvesterMachine extends WorkableElectricMultiblockMachine {
      */
 
     public int getIntakeRate() {
-        return geyserHatch == null ? 0 : GeyserInputHatchPartMachine.getIntakeForTier(getEffectiveHatchTier());
+        return geyserPart == null ? 0 : GeyserInputHatchPartMachine.getIntakeForTier(getEffectiveHatchTier());
     }
 
     /*
-     * Storage hooks for Mk2
+     * Storage hook for Mk2
      */
 
     /**
-     * Where the geyser fluid is stored. For the Mk1, it's slot 0 of the Geyser Input Hatch.
+     * Where the geyser fluid and the degraded fluid are stored. For the Mk1 we use the Geyser Input Hatch.
      */
 
     @Nullable
-    public CustomFluidTank getGeyserFluidStorage() {
-        return geyserHatch == null ? null : geyserHatch.getGeyserFluidStorage();
+    public IGeyserReserve getReserve() {
+        return geyserPart instanceof GeyserInputHatchPartMachine hatch ? hatch : null;
     }
 
-    /**
-     * Where the degraded fluid is stored. For the Mk1, it's slot 0 of the Geyser Input Hatch.
-     */
-
-    @Nullable
-    public CustomFluidTank getDegradedFluidStorage() {
-        return geyserHatch == null ? null : geyserHatch.getDegradedFluidStorage();
+    public long getStoredGeyserFluid() {
+        var reserve = getReserve();
+        return reserve == null ? 0 : reserve.getGeyserFluidAmount();
     }
 
-    public int getStoredGeyserFluid() {
-        var storage = getGeyserFluidStorage();
-        return storage == null ? 0 : storage.getFluidAmount();
-    }
-
-    public int getStoredDegradedFluid() {
-        var storage = getDegradedFluidStorage();
-        return storage == null ? 0 : storage.getFluidAmount();
+    public long getStoredDegradedFluid() {
+        var reserve = getReserve();
+        return reserve == null ? 0 : reserve.getDegradedFluidAmount();
     }
 
     /**
      * @return geyser fluid + degraded fluid, both share {@link #getReserveCapacity()}
      */
 
-    public int getStoredAmount() {
-        return getStoredGeyserFluid() + getStoredDegradedFluid();
+    public long getStoredAmount() {
+        var reserve = getReserve();
+        return reserve == null ? 0 : reserve.getStoredAmount();
     }
 
     /**
@@ -192,7 +190,7 @@ public class GeyserHarvesterMachine extends WorkableElectricMultiblockMachine {
     }
 
     /*
-    * GUI
+     * GUI
      */
 
     @Override
@@ -203,9 +201,9 @@ public class GeyserHarvesterMachine extends WorkableElectricMultiblockMachine {
         IntSyncValue phaseSync = new IntSyncValue(geyser::getPhaseOrdinal);
         IntSyncValue eruptionSizeSync = new IntSyncValue(geyser::getEruptionSizeOrdinal);
         IntSyncValue seasonSync = new IntSyncValue(geyser::getSeasonPercent);
-        IntSyncValue reserveSync = new IntSyncValue(this::getStoredGeyserFluid);
-        IntSyncValue degradedSync = new IntSyncValue(this::getStoredDegradedFluid);
-        IntSyncValue capacitySync = new IntSyncValue(this::getReserveCapacity);
+        LongSyncValue reserveSync = new LongSyncValue(this::getStoredGeyserFluid);
+        LongSyncValue degradedSync = new LongSyncValue(this::getStoredDegradedFluid);
+        LongSyncValue capacitySync = new LongSyncValue(this::getReserveCapacity);
         IntSyncValue intakeSync = new IntSyncValue(this::getIntakeRate);
         LongSyncValue lastCapturedSync = new LongSyncValue(geyser::getLastEruptionCaptured);
         LongSyncValue lastCapturableSync = new LongSyncValue(geyser::getLastEruptionCapturable);
@@ -271,9 +269,9 @@ public class GeyserHarvesterMachine extends WorkableElectricMultiblockMachine {
                 .setEnabledIf(w -> typeSync.getIntValue() >= 0));
 
         widgets.add(Text.dynamic(() -> Component.translatable("tfg.machine.geyser_harvester.reserve",
-                Component.literal(FormattingUtil.formatNumbers(reserveSync.getIntValue() + degradedSync.getIntValue()))
+                Component.literal(FormattingUtil.formatNumbers(reserveSync.getLongValue() + degradedSync.getLongValue()))
                         .withStyle(ChatFormatting.BLUE),
-                Component.literal(FormattingUtil.formatNumbers(capacitySync.getIntValue()))
+                Component.literal(FormattingUtil.formatNumbers(capacitySync.getLongValue()))
                         .withStyle(ChatFormatting.BLUE))
                 .withStyle(ChatFormatting.GRAY)).asWidget()
                 .tooltip(t -> t.addLine(Text.lang("tfg.machine.geyser_harvester.reserve.tooltip",
@@ -281,10 +279,10 @@ public class GeyserHarvesterMachine extends WorkableElectricMultiblockMachine {
                         .withStyle(ChatFormatting.GRAY))));
 
         widgets.add(Text.dynamic(() -> Component.translatable("tfg.machine.geyser_harvester.degraded",
-                Component.literal(FormattingUtil.formatNumbers(degradedSync.getIntValue()))
+                Component.literal(FormattingUtil.formatNumbers(degradedSync.getLongValue()))
                         .withStyle(ChatFormatting.RED))
                 .withStyle(ChatFormatting.GRAY)).asWidget()
-                .setEnabledIf(w -> degradedSync.getIntValue() > 0));
+                .setEnabledIf(w -> degradedSync.getLongValue() > 0));
 
         widgets.add(Text.dynamic(() -> Component.translatable("tfg.machine.geyser_harvester.intake",
                 Component.literal(FormattingUtil.formatNumbers(intakeSync.getIntValue()))

@@ -494,6 +494,23 @@ public class TFGMachines {
                     .register(),
             GTValues.tiersBetween(GTValues.IV, GTValues.UV));
 
+    public static final MachineDefinition[] GEYSER_INTAKE_HATCH = GTMachineUtils.registerTieredMachines(REGISTRATE,
+            "geyser_intake_hatch",
+            GeyserIntakeHatchPartMachine::new,
+            (tier, builder) -> builder
+                    .langValue(GTValues.VNF[tier] + " Geyser Intake Hatch")
+                    .rotationState(RotationState.ALL)
+                    .abilities(TFGPartAbility.GEYSER_INTAKE)
+                    .modelProperty(GTMachineModelProperties.IS_FORMED, false)
+                    .colorOverlayTieredHullModel(GTCEu.id("block/overlay/machine/overlay_pipe_in_emissive"), null,
+                            GTCEu.id("block/overlay/machine/" + OVERLAY_FLUID_HATCH_INPUT))
+                    .tooltips(
+                            Component.translatable("tfg.machine.geyser_intake_hatch.tooltip"),
+                            Component.translatable("tfg.machine.geyser_input_hatch.intake",
+                                    FormattingUtil.formatNumbers(GeyserInputHatchPartMachine.getIntakeForTier(tier))))
+                    .register(),
+            GTValues.tiersBetween(GTValues.IV, GTValues.UV));
+
     // Copy directly from GTm
     private static void rotorState(MachineModelBuilder<BlockModelBuilder> builder, BlockModelProvider models,
             ResourceLocation model, boolean spinning, boolean emissive) {

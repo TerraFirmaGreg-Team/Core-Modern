@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "tfg:block/machine/geyser_harvester_mk2",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "tfg:block/machine/geyser_harvester_mk2"
+    },
+    "facing=south": {
+      "model": "tfg:block/machine/geyser_harvester_mk2",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "tfg:block/machine/geyser_harvester_mk2",
+      "y": 270
+    }
+  }
+}

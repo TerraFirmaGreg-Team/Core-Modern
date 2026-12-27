@@ -11,10 +11,15 @@ import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableFluidTank;
 import com.gregtechceu.gtceu.api.transfer.fluid.CustomFluidTank;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.FluidHatchPartMachine;
+import com.gregtechceu.gtceu.utils.GTMath;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidType;
+import net.minecraftforge.fluids.capability.IFluidHandler.FluidAction;
 
 import brachy.modularui.api.drawable.Text;
 import brachy.modularui.api.widget.IWidget;
@@ -27,8 +32,10 @@ import brachy.modularui.widget.ParentWidget;
 import brachy.modularui.widgets.layout.Flow;
 import brachy.modularui.widgets.slot.FluidSlot;
 
+import su.terrafirmagreg.core.common.tfgt.geyser.IGeyserReserve;
+
 /**
- * Protected reserve of the Geyser Harvester.
+ * Protected reserve of the Geyser Harvester Mk1.
  * <p>
  * Absolutely nothing can fill or drain from it. The capability IO is {@link IO#NONE}
  * Only the geyser fills it (through the GeyserTrait) and only a recipe can drain it.
@@ -41,7 +48,7 @@ import brachy.modularui.widgets.slot.FluidSlot;
 
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
-public class GeyserInputHatchPartMachine extends FluidHatchPartMachine {
+public class GeyserInputHatchPartMachine extends FluidHatchPartMachine implements IGeyserIntakePart, IGeyserReserve {
 
     public static final int GEYSER_FLUID_SLOT = 0;
     public static final int DEGRADED_FLUID_SLOT = 1;
@@ -74,12 +81,42 @@ public class GeyserInputHatchPartMachine extends FluidHatchPartMachine {
         return tank.getStorages()[DEGRADED_FLUID_SLOT];
     }
 
-    /**
-     * @return geyser fluid + degraded fluid, both share the reserve capacity
+    @Override
+    public BlockPos getIntakePos() {
+        return getBlockPos();
+    }
+
+    /*
+     * Reserve
      */
 
-    public int getStoredAmount() {
-        return getGeyserFluidStorage().getFluidAmount() + getDegradedFluidStorage().getFluidAmount();
+    @Override
+    public long getGeyserFluidAmount() {
+        return getGeyserFluidStorage().getFluidAmount();
+    }
+
+    @Override
+    public long getDegradedFluidAmount() {
+        return getDegradedFluidStorage().getFluidAmount();
+    }
+
+    @Override
+    public long fillGeyserFluid(Fluid fluid, long amount, FluidAction action) {
+        return getGeyserFluidStorage().fill(new FluidStack(fluid, GTMath.saturatedCast(amount)), action);
+    }
+
+    @Override
+    public long degrade(Fluid degradedFluid, long amount) {
+        var geyserStorage = getGeyserFluidStorage();
+        var degradedStorage = getDegradedFluidStorage();
+        int moved = (int) Math.min(amount, geyserStorage.getFluidAmount());
+        moved = degradedStorage.fill(new FluidStack(degradedFluid, moved), FluidAction.SIMULATE);
+        if (moved <= 0)
+            return 0;
+
+        geyserStorage.drain(moved, FluidAction.EXECUTE);
+        degradedStorage.fill(new FluidStack(degradedFluid, moved), FluidAction.EXECUTE);
+        return moved;
     }
 
     /**

@@ -10,5 +10,6 @@ public class TFGPartAbility {
     public static final PartAbility STEAM_FLUID_INPUT = new PartAbility("steam_fluid_input");
     public static final PartAbility STEAM_FLUID_OUTPUT = new PartAbility("steam_fluid_output");
     public static final PartAbility GEYSER_INPUT = new PartAbility("geyser_input");
+    public static final PartAbility GEYSER_INTAKE = new PartAbility("geyser_intake");
 
 }
