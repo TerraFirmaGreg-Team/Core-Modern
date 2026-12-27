@@ -221,8 +221,8 @@ public class TFGBlocks_Earth {
     public static BlockEntry<DryingBricksBlock> PODZOL_DRYING_BRICKS;
     public static BlockEntry<CoarseDirtBlock> PODZOL_COARSE;
     public static BlockEntry<ConnectedDuffBlock> PODZOL_DUFF;
-    public static BlockEntry<TampedSoilBlock> TAMPED_SOIL_PODZOL = createTampedSoil("podzol", () -> OXISOL_DIRT.get());
-    public static BlockEntry<TampedMudBlock> TAMPED_MUD_PODZOL = createTampedMud("podzol", OXISOL_MUD);
+    public static BlockEntry<TampedSoilBlock> TAMPED_SOIL_PODZOL = createTampedSoil("podzol", () -> PODZOL_DIRT.get());
+    public static BlockEntry<TampedMudBlock> TAMPED_MUD_PODZOL = createTampedMud("podzol", PODZOL_MUD);
 
     public static BlockEntry<TampedSoilBlock> TAMPED_MARS_DIRT = createTampedSoil("mars_dirt", () -> TFGBlocks_Mars.MARS_DIRT.get());
 
@@ -271,11 +271,11 @@ public class TFGBlocks_Earth {
             ModBlocks.VENUS_SAND);
 
     // Tamped TFG Sand
-    // loot tables set in kjs because blocks are created in kjs
+    // TODO add original Venus sands to the loot table in 0.14
     public static BlockEntry<TampedSandBlock> TAMPED_SAND_FLUORAPATITE_BLUE = createTampedSand("fluorapatite/blue",
             MapColor.COLOR_BLUE,
             TFGCore.id("block/planets/venus/sand_fluorapatite_blue"),
-            () -> Blocks.SAND); // placeholder loot table, overwritten by kjs
+            () -> Blocks.SAND);
     public static BlockEntry<TampedSandBlock> TAMPED_SAND_FLUORAPATITE_GREEN = createTampedSand("fluorapatite/green",
             MapColor.COLOR_GREEN,
             TFGCore.id("block/planets/venus/sand_fluorapatite_green"),
