@@ -1,5 +1,6 @@
 package su.terrafirmagreg.core.mixins.client.iris;
 
+import net.dries007.tfc.util.climate.BiomeBasedClimateModel;
 import org.joml.Vector2f;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -106,7 +107,10 @@ public class IrisModernExclusiveUniformsMixin {
         var dim = level.dimension();
         if (dim == Level.OVERWORLD) {
             var climate = Climate.model(level);
-            return ((OverworldClimateModel) climate).getTemperatureScale();
+            if (climate instanceof OverworldClimateModel owClimate)
+                return owClimate.getTemperatureScale();
+            else
+                return 20_000f;
         }
         // These need to match kubejs/startup_scripts/tfg/worldgen/register_climates.js
         else if (dim == Planet.MOON) {
