@@ -11,7 +11,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "tfg:tamped/mud/alfisol"
+          "name": "tfg:mud/alfisol"
         }
       ],
       "rolls": 1.0

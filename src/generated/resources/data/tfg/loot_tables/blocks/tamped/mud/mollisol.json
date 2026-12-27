@@ -11,7 +11,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "tfg:tamped/mud/mollisol"
+          "name": "tfg:mud/mollisol"
         }
       ],
       "rolls": 1.0

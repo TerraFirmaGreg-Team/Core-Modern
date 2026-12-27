@@ -11,7 +11,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "tfg:tamped/dirt/podzol"
+          "name": "tfg:dirt/podzol"
         }
       ],
       "rolls": 1.0
