@@ -11,7 +11,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "tfg:tamped/dirt/mars_dirt"
+          "name": "tfg:grass/mars_dirt"
         }
       ],
       "rolls": 1.0

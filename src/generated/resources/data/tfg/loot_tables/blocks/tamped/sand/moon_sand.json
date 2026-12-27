@@ -11,7 +11,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "tfg:tamped/sand/moon_sand"
+          "name": "ad_astra:moon_sand"
         }
       ],
       "rolls": 1.0

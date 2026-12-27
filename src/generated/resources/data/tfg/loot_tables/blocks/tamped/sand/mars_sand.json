@@ -11,7 +11,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "tfg:tamped/sand/mars_sand"
+          "name": "ad_astra:mars_sand"
         }
       ],
       "rolls": 1.0

@@ -11,7 +11,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "tfg:tamped/sand/venus_sand"
+          "name": "ad_astra:venus_sand"
         }
       ],
       "rolls": 1.0

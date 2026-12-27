@@ -11,7 +11,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "tfg:tamped/sand/red"
+          "name": "tfc:sand/red"
         }
       ],
       "rolls": 1.0

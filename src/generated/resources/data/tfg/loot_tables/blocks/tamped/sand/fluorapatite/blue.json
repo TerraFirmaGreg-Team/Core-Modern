@@ -11,7 +11,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "tfg:tamped/sand/fluorapatite/blue"
+          "name": "minecraft:sand"
         }
       ],
       "rolls": 1.0

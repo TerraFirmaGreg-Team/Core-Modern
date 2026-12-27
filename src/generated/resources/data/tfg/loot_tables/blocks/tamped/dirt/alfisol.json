@@ -11,7 +11,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "tfg:tamped/dirt/alfisol"
+          "name": "tfg:dirt/alfisol"
         }
       ],
       "rolls": 1.0
