@@ -1,6 +1,5 @@
 package su.terrafirmagreg.core.mixins.client.iris;
 
-import net.dries007.tfc.util.climate.BiomeBasedClimateModel;
 import org.joml.Vector2f;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;

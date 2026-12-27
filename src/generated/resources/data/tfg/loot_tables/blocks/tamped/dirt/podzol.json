@@ -11,7 +11,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "tfg:dirt/oxisol"
+          "name": "tfg:dirt/podzol"
         }
       ],
       "rolls": 1.0
