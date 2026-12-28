@@ -11,10 +11,7 @@
         "parent": "gtceu:block/machine/template/cube_all/sided",
         "textures": {
           "all": "tfg:block/casings/ptfe_calorite_casing",
-          "overlay_back": "gtceu:block/generators/naquadah_reactor_fluid/overlay_back",
-          "overlay_front": "gtceu:block/generators/naquadah_reactor_fluid/overlay_front",
-          "overlay_side": "gtceu:block/generators/naquadah_reactor_fluid/overlay_side",
-          "overlay_top": "gtceu:block/generators/naquadah_reactor_fluid/overlay_top"
+          "overlay_front": "tfg:block/machines/geyser_harvester/overlay_front"
         }
       }
     },
@@ -23,10 +20,8 @@
         "parent": "gtceu:block/machine/template/cube_all/sided",
         "textures": {
           "all": "tfg:block/casings/ptfe_calorite_casing",
-          "overlay_back": "gtceu:block/generators/naquadah_reactor_fluid/overlay_back",
-          "overlay_front": "gtceu:block/generators/naquadah_reactor_fluid/overlay_front",
-          "overlay_side": "gtceu:block/generators/naquadah_reactor_fluid/overlay_side",
-          "overlay_top": "gtceu:block/generators/naquadah_reactor_fluid/overlay_top"
+          "overlay_front": "tfg:block/machines/geyser_harvester/overlay_front_paused",
+          "overlay_front_emissive": "tfg:block/machines/geyser_harvester/overlay_front_paused_emissive"
         }
       }
     },
@@ -35,10 +30,8 @@
         "parent": "gtceu:block/machine/template/cube_all/sided",
         "textures": {
           "all": "tfg:block/casings/ptfe_calorite_casing",
-          "overlay_back": "gtceu:block/generators/naquadah_reactor_fluid/overlay_back_active",
-          "overlay_front": "gtceu:block/generators/naquadah_reactor_fluid/overlay_front_active",
-          "overlay_side": "gtceu:block/generators/naquadah_reactor_fluid/overlay_side_active",
-          "overlay_top": "gtceu:block/generators/naquadah_reactor_fluid/overlay_top_active"
+          "overlay_front": "tfg:block/machines/geyser_harvester/overlay_front_active",
+          "overlay_front_emissive": "tfg:block/machines/geyser_harvester/overlay_front_active_emissive"
         }
       }
     },
@@ -47,10 +40,8 @@
         "parent": "gtceu:block/machine/template/cube_all/sided",
         "textures": {
           "all": "tfg:block/casings/ptfe_calorite_casing",
-          "overlay_back": "gtceu:block/generators/naquadah_reactor_fluid/overlay_back_active",
-          "overlay_front": "gtceu:block/generators/naquadah_reactor_fluid/overlay_front_active",
-          "overlay_side": "gtceu:block/generators/naquadah_reactor_fluid/overlay_side_active",
-          "overlay_top": "gtceu:block/generators/naquadah_reactor_fluid/overlay_top_active"
+          "overlay_front": "tfg:block/machines/geyser_harvester/overlay_front_active",
+          "overlay_front_emissive": "tfg:block/machines/geyser_harvester/overlay_front_active_emissive"
         }
       }
     }

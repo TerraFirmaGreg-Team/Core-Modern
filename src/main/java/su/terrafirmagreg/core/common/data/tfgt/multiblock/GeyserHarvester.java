@@ -7,13 +7,13 @@ import static com.gregtechceu.gtceu.api.multiblock.Predicates.blocks;
 import static com.gregtechceu.gtceu.api.multiblock.Predicates.controller;
 import static su.terrafirmagreg.core.TFGCore.REGISTRATE;
 
-import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.data.RotationState;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.multiblock.Predicates;
 import com.gregtechceu.gtceu.api.multiblock.pattern.MultiblockPatternBuilder;
 import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
 import com.gregtechceu.gtceu.common.data.GTRecipeModifiers;
+import com.gregtechceu.gtceu.common.data.models.GTMachineModels;
 
 import net.minecraft.network.chat.Component;
 
@@ -25,6 +25,7 @@ import su.terrafirmagreg.core.common.data.tfgt.TFGPartAbility;
 import su.terrafirmagreg.core.common.data.tfgt.TFGTRecipeTypes;
 import su.terrafirmagreg.core.common.tfgt.machine.multiblock.electric.GeyserHarvesterMachine;
 import su.terrafirmagreg.core.common.tfgt.machine.multiblock.electric.GeyserHarvesterMk2Machine;
+import su.terrafirmagreg.core.common.tfgt.machine.render.GeyserReserveFluidRender;
 import su.terrafirmagreg.core.utils.TFGHelpers;
 
 public class GeyserHarvester {
@@ -48,7 +49,7 @@ public class GeyserHarvester {
                     Component.translatable("tfg.tooltip.machine.geyser_harvester_3"))
             .workableCasingModel(
                     TFGCore.id("block/casings/ptfe_calorite_casing"),
-                    GTCEu.id("block/generators/naquadah_reactor_fluid"))
+                    TFGCore.id("block/machines/geyser_harvester"))
             .pattern(definition -> MultiblockPatternBuilder.start(RelativeDirection.BACK, RelativeDirection.UP, RelativeDirection.RIGHT)
                     .slice("BBAAABB", "A     A", "A     A", "A     A", "ABAAABA", "       ", "       ", "       ", "       ", "       ", "       ", "       ")
                     .slice("BCAAACB", "  FXF  ", "  FAF  ", "  FAF  ", "BBBBBBB", " A   A ", " A   A ", " A   A ", " AAAAA ", "       ", "       ", "       ")
@@ -84,9 +85,11 @@ public class GeyserHarvester {
                     Component.translatable("tfg.tooltip.machine.geyser_harvester_1"),
                     Component.translatable("tfg.tooltip.machine.geyser_harvester_2"),
                     Component.translatable("tfg.tooltip.machine.geyser_harvester_3"))
-            .workableCasingModel(
-                    TFGCore.id("block/casings/desh_calorite_casing"),
-                    GTCEu.id("block/generators/naquadah_reactor_fluid"))
+            .hasBER(true)
+            .model(GTMachineModels.createWorkableCasingMachineModel(
+                            TFGCore.id("block/casings/desh_calorite_casing"),
+                            TFGCore.id("block/machines/geyser_harvester"))
+                    .andThen(b -> b.addDynamicRenderer(GeyserReserveFluidRender::makeRender)))
             .pattern(definition -> MultiblockPatternBuilder.start(RelativeDirection.BACK, RelativeDirection.UP, RelativeDirection.RIGHT)
                     .slice("AAA       AAA", "             ", "             ", "             ", "             ", "             ", "             ", "             ", "             ", "             ", "             ", "             ", "             ", "             ", "             ", "             ", "             ", "             ", "             ", "             ")
                     .slice("AAADDDDDDDAAA", " A         A ", " A         A ", " A         A ", " A         A ", " AAAAAAAAAAA ", "   A     A   ", "   A     A   ", "   A     A   ", "   A     A   ", "   A     A   ", "   A     A   ", "   A     A   ", "   A     A   ", "             ", "             ", "             ", "             ", "             ", "             ")

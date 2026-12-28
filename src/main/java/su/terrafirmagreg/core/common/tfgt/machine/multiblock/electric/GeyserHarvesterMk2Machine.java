@@ -116,9 +116,23 @@ public class GeyserHarvesterMk2Machine extends GeyserHarvesterMachine {
     private int[] reserveInterior = new int[6];
     private final LongSet walls = new LongOpenHashSet();
 
+    @Getter
+    @SyncToClient
+    private FluidStack renderGeyserFluid = FluidStack.EMPTY;
+    @Getter
+    @SyncToClient
+    private int renderGeyserFill = 0;
+    @Getter
+    @SyncToClient
+    private FluidStack renderDegradedFluid = FluidStack.EMPTY;
+    @Getter
+    @SyncToClient
+    private int renderDegradedFill = 0;
+
     public GeyserHarvesterMk2Machine(BlockEntityCreationInfo info) {
         super(info);
         this.reserveTank = attachTrait(new NotifiableFluidTank(2, 0, IO.IN, IO.NONE));
+        reserveTank.addChangedListener(this::updateReserveRender);
     }
 
     /*
@@ -249,6 +263,7 @@ public class GeyserHarvesterMk2Machine extends GeyserHarvesterMachine {
         updateWalls(tier.getWallTier());
         setReserveTankCapacity(reserveCapacity);
         trimReserve();
+        updateReserveRender();
     }
 
     /**
@@ -260,6 +275,50 @@ public class GeyserHarvesterMk2Machine extends GeyserHarvesterMachine {
     private void setReserveTankCapacity(int capacity) {
         for (CustomFluidTank storage : reserveTank.getStorages())
             storage.setCapacity(capacity);
+    }
+
+    /*
+     * Render
+     */
+
+    private void updateReserveRender() {
+        if (isRemote())
+            return;
+
+        CustomFluidTank geyserStorage = reserveTank.getStorages()[0];
+        CustomFluidTank degradedStorage = reserveTank.getStorages()[1];
+
+        FluidStack geyserFluid = renderTemplate(geyserStorage.getFluid());
+        if (!geyserFluid.isFluidEqual(renderGeyserFluid)) {
+            renderGeyserFluid = geyserFluid;
+            getSyncDataHolder().markClientSyncFieldDirty("renderGeyserFluid");
+        }
+        int geyserFill = renderFill(geyserStorage.getFluidAmount());
+        if (geyserFill != renderGeyserFill) {
+            renderGeyserFill = geyserFill;
+            getSyncDataHolder().markClientSyncFieldDirty("renderGeyserFill");
+        }
+
+        FluidStack degradedFluid = renderTemplate(degradedStorage.getFluid());
+        if (!degradedFluid.isFluidEqual(renderDegradedFluid)) {
+            renderDegradedFluid = degradedFluid;
+            getSyncDataHolder().markClientSyncFieldDirty("renderDegradedFluid");
+        }
+        int degradedFill = renderFill(degradedStorage.getFluidAmount());
+        if (degradedFill != renderDegradedFill) {
+            renderDegradedFill = degradedFill;
+            getSyncDataHolder().markClientSyncFieldDirty("renderDegradedFill");
+        }
+    }
+
+    private static FluidStack renderTemplate(FluidStack fluid) {
+        return fluid.isEmpty() ? FluidStack.EMPTY : new FluidStack(fluid, 1000);
+    }
+
+    private int renderFill(int amount) {
+        if (reserveCapacity <= 0 || amount <= 0)
+            return 0;
+        return (int) Math.min(1000, ((long) amount * 1000 + reserveCapacity - 1) / reserveCapacity);
     }
 
     private void failReserve(Component error) {
