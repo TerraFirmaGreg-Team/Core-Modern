@@ -26,34 +26,32 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.client.model.data.ModelData;
 
-import su.terrafirmagreg.core.common.tfgt.machine.multiblock.electric.DynamicTankMachine;
-
 /**
- * Renders the hatches of a {@link DynamicTankMachine} with the casing of its current tier.
+ * Renders the parts of a multiblock with the block given by the partAppearance of its definition.
  * Copy of GTm BoilerMultiPartRender without the firebox.
  */
 
-public class DynamicTankPartRender extends DynamicRender<DynamicTankMachine, DynamicTankPartRender>
+public class PartAppearanceRender extends DynamicRender<MultiblockControllerMachine, PartAppearanceRender>
         implements IControllerModelRenderer {
     public static DynamicRender<?, ?> makeRender() {
-        return new DynamicTankPartRender();
+        return new PartAppearanceRender();
     }
 
-    public static final Codec<DynamicTankPartRender> CODEC = Codec.unit(DynamicTankPartRender::new);
-    public static final DynamicRenderType<DynamicTankMachine, DynamicTankPartRender> TYPE = new DynamicRenderType<>(DynamicTankPartRender.CODEC);
+    public static final Codec<PartAppearanceRender> CODEC = Codec.unit(PartAppearanceRender::new);
+    public static final DynamicRenderType<MultiblockControllerMachine, PartAppearanceRender> TYPE = new DynamicRenderType<>(PartAppearanceRender.CODEC);
 
     @Override
-    public @NotNull DynamicRenderType<DynamicTankMachine, DynamicTankPartRender> getType() {
+    public @NotNull DynamicRenderType<MultiblockControllerMachine, PartAppearanceRender> getType() {
         return TYPE;
     }
 
     @Override
-    public void render(DynamicTankMachine machine, float partialTick, PoseStack poseStack, MultiBufferSource buffer,
+    public void render(MultiblockControllerMachine machine, float partialTick, PoseStack poseStack, MultiBufferSource buffer,
             int packedLight, int packedOverlay) {
     }
 
     @Override
-    public boolean shouldRender(DynamicTankMachine machine, Vec3 cameraPos) {
+    public boolean shouldRender(MultiblockControllerMachine machine, Vec3 cameraPos) {
         return false;
     }
 
@@ -67,10 +65,7 @@ public class DynamicTankPartRender extends DynamicRender<DynamicTankMachine, Dyn
     public void renderPartModel(List<BakedQuad> quads, MultiblockControllerMachine controller,
             MultiblockPartMachine part, Direction frontFacing, @Nullable Direction side, RandomSource rand,
             ModelData modelData, @Nullable RenderType renderType) {
-        if (!(controller instanceof DynamicTankMachine tank))
-            return;
-
-        BlockState casing = tank.getCasingState();
+        BlockState casing = controller.getDefinition().getPartAppearance().getPartAppearance(controller, part, side);
         BakedModel model = RenderUtil.getModelForState(casing);
         modelData = model.getModelData(controller.getLevel(), part.getBlockPos(), casing, modelData);
         quads.addAll(model.getQuads(casing, side, rand, modelData, renderType));

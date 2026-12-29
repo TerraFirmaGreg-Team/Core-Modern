@@ -22,7 +22,7 @@ import net.minecraftforge.client.model.generators.BlockModelBuilder;
 
 import su.terrafirmagreg.core.common.tfgt.machine.multiblock.electric.DynamicTankMachine;
 import su.terrafirmagreg.core.common.tfgt.machine.render.DynamicTankFluidRender;
-import su.terrafirmagreg.core.common.tfgt.machine.render.DynamicTankPartRender;
+import su.terrafirmagreg.core.common.tfgt.machine.render.PartAppearanceRender;
 
 @SuppressWarnings({ "unused", "SpellCheckingInspection" })
 
@@ -61,7 +61,7 @@ public class DynamicTank {
                 .modelProperty(tierProperty, 0)
                 .model(createTieredCasingModel(tiers, tierProperty, GTCEu.id("block/multiblock/multiblock_tank"))
                         .andThen(b -> b.addDynamicRenderer(DynamicTankFluidRender::makeRender))
-                        .andThen(b -> b.addDynamicRenderer(DynamicTankPartRender::makeRender)))
+                        .andThen(b -> b.addDynamicRenderer(PartAppearanceRender::makeRender)))
                 .register();
     }
 

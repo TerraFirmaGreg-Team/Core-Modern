@@ -1,0 +1,55 @@
+{
+  "parent": "minecraft:block/block",
+  "dynamic_renders": [
+    {
+      "type": "tfg:part_appearance"
+    }
+  ],
+  "loader": "gtceu:machine",
+  "machine": "tfg:circuit_manufacturer",
+  "texture_overrides": {
+    "all": "tfg:block/casings/machine_casing_desh_ptfe"
+  },
+  "variants": {
+    "recipe_logic_status=idle": {
+      "model": {
+        "parent": "gtceu:block/machine/template/cube_all/sided",
+        "textures": {
+          "all": "tfg:block/casings/machine_casing_desh_ptfe",
+          "overlay_front": "gtceu:block/multiblock/distillation_tower/overlay_front",
+          "overlay_front_emissive": "gtceu:block/multiblock/distillation_tower/overlay_front_emissive"
+        }
+      }
+    },
+    "recipe_logic_status=suspend": {
+      "model": {
+        "parent": "gtceu:block/machine/template/cube_all/sided",
+        "textures": {
+          "all": "tfg:block/casings/machine_casing_desh_ptfe",
+          "overlay_front": "gtceu:block/multiblock/distillation_tower/overlay_front_paused",
+          "overlay_front_emissive": "gtceu:block/multiblock/distillation_tower/overlay_front_paused_emissive"
+        }
+      }
+    },
+    "recipe_logic_status=waiting": {
+      "model": {
+        "parent": "gtceu:block/machine/template/cube_all/sided",
+        "textures": {
+          "all": "tfg:block/casings/machine_casing_desh_ptfe",
+          "overlay_front": "gtceu:block/multiblock/distillation_tower/overlay_front_active",
+          "overlay_front_emissive": "gtceu:block/multiblock/distillation_tower/overlay_front_active_emissive"
+        }
+      }
+    },
+    "recipe_logic_status=working": {
+      "model": {
+        "parent": "gtceu:block/machine/template/cube_all/sided",
+        "textures": {
+          "all": "tfg:block/casings/machine_casing_desh_ptfe",
+          "overlay_front": "gtceu:block/multiblock/distillation_tower/overlay_front_active",
+          "overlay_front_emissive": "gtceu:block/multiblock/distillation_tower/overlay_front_active_emissive"
+        }
+      }
+    }
+  }
+}

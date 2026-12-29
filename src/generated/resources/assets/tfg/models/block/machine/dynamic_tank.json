@@ -5,7 +5,7 @@
       "type": "tfg:dynamic_tank_fluid"
     },
     {
-      "type": "tfg:dynamic_tank_parts"
+      "type": "tfg:part_appearance"
     }
   ],
   "loader": "gtceu:machine",
