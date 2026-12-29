@@ -401,7 +401,6 @@ public class TFGMultiMachines {
             .rotationState(RotationState.NON_Y_AXIS)
             .allowExtendedFacing(false)
             .recipeType(TFGTRecipeTypes.COOLING_TOWER)
-            .recipeModifier(GTRecipeModifiers.OC_PERFECT_SUBTICK)
             .appearanceBlock(TFGBlocks_Casings.OSTRUM_CARBON_CASING)
 			.tooltips(
 					Component.translatable("tfg.tooltip.machine.cooling_tower_1"),

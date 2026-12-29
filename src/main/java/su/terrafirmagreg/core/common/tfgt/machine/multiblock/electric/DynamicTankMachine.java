@@ -76,6 +76,7 @@ import lombok.Setter;
 import su.terrafirmagreg.core.api.pattern.TFGPredicates;
 import su.terrafirmagreg.core.common.block.DynamicTankWallBlock;
 import su.terrafirmagreg.core.common.data.blocks.TFGBlocks_Casings;
+import su.terrafirmagreg.core.common.data.tfgt.multiblock.DynamicTank;
 
 /**
  * The controller goes anywhere on the front face (except the edges) while the size is found by scanning the interior.
@@ -123,6 +124,10 @@ public class DynamicTankMachine extends MultiblockControllerMachine implements I
     private final Map<Integer, Supplier<? extends Block>> casings = new HashMap<>();
     // Model property of the controller we need one variant per tier so the controller has a texture for all of them
     private final IntegerProperty tierProperty;
+
+    public IFluidHandlerModifiable getTank() {
+        return cache;
+    }
 
     @SaveField
     @Getter
@@ -262,6 +267,7 @@ public class DynamicTankMachine extends MultiblockControllerMachine implements I
         updateWalls(0);
         walls.clear();
         tier = -1;
+        updateTierRenderState();
         getSyncDataHolder().markClientSyncFieldDirty("tier");
     }
 
@@ -281,7 +287,7 @@ public class DynamicTankMachine extends MultiblockControllerMachine implements I
         if (renderState == null)
             return;
         if (renderState.hasProperty(tierProperty))
-            setRenderState(renderState.setValue(tierProperty, tier));
+            setRenderState(renderState.setValue(tierProperty, tier + 1));
     }
 
     private void updateWalls(int wallTier) {
@@ -311,7 +317,9 @@ public class DynamicTankMachine extends MultiblockControllerMachine implements I
     // Allow to do partAppearance so the hatches look like the casing tier
 
     public BlockState getCasingState() {
-        return tiers.get(Math.max(tier, 0)).casing().get().defaultBlockState();
+        if (tier < 0)
+            return TFGBlocks_Casings.DYNAMIC_TANK_WALL.get().defaultBlockState();
+        return tiers.get(tier).casing().get().defaultBlockState();
     }
 
     private void stopHatches() {
@@ -441,6 +449,7 @@ public class DynamicTankMachine extends MultiblockControllerMachine implements I
                 .where('E', blocks(casingBlocks))
                 .where('W', blocks(TFGBlocks_Casings.DYNAMIC_TANK_WALL.get())
                         .or(blockTag(Tags.Blocks.GLASS))
+                        .or(blocks(DynamicTank.DYNAMIC_TANK_VALVE.getBlock()))
                         .or(abilities(PartAbility.IMPORT_FLUIDS, PartAbility.EXPORT_FLUIDS)))
                 .where('#', air())
                 .predicateProvider(DynamicTankMachine::getPredicateKey)
@@ -495,7 +504,7 @@ public class DynamicTankMachine extends MultiblockControllerMachine implements I
         };
     }
 
-    protected class FluidCache extends MachineTrait implements IFluidHandler {
+    protected class FluidCache extends MachineTrait implements IFluidHandlerModifiable {
 
         private final Predicate<FluidStack> filter = f -> (!isLocked() || getLockedFluid().isFluidEqual(f)) &&
                 (propertyFilter == null || propertyFilter.test(f));
@@ -507,6 +516,13 @@ public class DynamicTankMachine extends MultiblockControllerMachine implements I
         @Override
         public FluidStack getFluidInTank(int tank) {
             return new FluidStack(stored, GTMath.saturatedCast(storedAmount));
+        }
+
+        @Override
+        public void setFluidInTank(int tank, FluidStack stack) {
+            stored = stack.isEmpty() ? FluidStack.EMPTY : new FluidStack(stack, 1000);
+            storedAmount = stack.isEmpty() ? 0 : Math.min(maxAmount, stack.getAmount());
+            onFluidChanged();
         }
 
         @Override
