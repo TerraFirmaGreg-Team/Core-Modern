@@ -89,7 +89,7 @@ public class CollapseRecipe extends SimpleBlockRecipe
         for (BlockPos checking : Support.findUnsupportedPositions(level, pos.offset(-radX, -radY, -radZ), pos.offset(radX, radY, radZ))) // 9x5x9 max
         {
             // Exclude the position being mined, as it's done before the mining is completed, which is unintuitive
-            if (!(!checking.equals(pos) && canStartCollapse(level, checking)))
+            if (checking.equals(pos) || !canStartCollapse(level, checking))
                 continue;
 
             if (fakeCollapse)
@@ -170,18 +170,16 @@ public class CollapseRecipe extends SimpleBlockRecipe
             {
                 BlockPos posAt = pos.above(y);
                 BlockState stateAt = level.getBlockState(posAt);
-                if (foundEmpty && Helpers.isBlock(stateAt, TFCTags.Blocks.CAN_COLLAPSE))
+                final boolean condition = // due to short-circuit this works
+                        foundEmpty && Helpers.isBlock(stateAt, TFCTags.Blocks.CAN_COLLAPSE) &&
+                        posAt.distSqr(centerPos) < radiusSquared && random.nextFloat() < TFCConfig.SERVER.collapsePropagateChance.get() && // Check for a possible collapse
+                        collapseBlock(level, posAt, stateAt, true); // Trigger destruction (!), since our previous check only was 'non-full-blocks'
+
+                if (condition)
                 {
-                    // Check for a possible collapse
-                    if (posAt.distSqr(centerPos) < radiusSquared && random.nextFloat() < TFCConfig.SERVER.collapsePropagateChance.get())
-                    {
-                        if (collapseBlock(level, posAt, stateAt, true)) // Trigger destruction, since our previous check only was 'non-full-blocks'
-                        {
-                            // This column has started to collapse. Mark the next block above as unstable for the "follow up"
-                            secondaryPositions.add(posAt.above());
-                            break;
-                        }
-                    }
+                    // This column has started to collapse. Mark the next block above as unstable for the "follow up"
+                    secondaryPositions.add(posAt.above());
+                    break;
                 }
                 // Any non-solid block below might be a candidate for a collapse, since we just break stuff like slabs and stairs that would otherwise count as a solid surface above.
                 foundEmpty = !stateAt.isCollisionShapeFullBlock(level, posAt);
