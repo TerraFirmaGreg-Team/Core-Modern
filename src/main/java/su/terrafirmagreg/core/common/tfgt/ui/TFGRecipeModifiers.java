@@ -5,13 +5,17 @@ import com.gregtechceu.gtceu.api.recipe.gui.RecipeUIModifier;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
+import net.minecraftforge.fluids.FluidStack;
 
 import brachy.modularui.api.drawable.Text;
+import brachy.modularui.drawable.GuiTextures;
 import brachy.modularui.integration.recipeviewer.RecipeSlotRole;
 import brachy.modularui.integration.recipeviewer.RecipeViewerSlotWidget;
+import brachy.modularui.integration.recipeviewer.entry.fluid.FluidTagList;
 import brachy.modularui.widgets.layout.Flow;
 
 import su.terrafirmagreg.core.api.pattern.TFGPredicates;
+import su.terrafirmagreg.core.common.data.tfgt.multiblock.CircuitManufacturer;
 
 public class TFGRecipeModifiers {
 
@@ -44,6 +48,25 @@ public class TFGRecipeModifiers {
                 .recipeSlotRole(RecipeSlotRole.RENDER_ONLY)
                 .value(block.asItem().getDefaultInstance()));
 
+        widget.textComponents.child(row);
+    };
+
+    public static final RecipeUIModifier CIRCUIT_MANUFACTURER = (recipe, widget) -> {
+        Flow row = Flow.row().coverChildren().childPadding(2);
+        row.child(RecipeViewerSlotWidget.create(ItemStack.class)
+                .recipeSlotRole(RecipeSlotRole.RENDER_ONLY)
+                .value(CircuitManufacturer.CIRCUIT_MANUFACTURER.asStack()));
+
+        for (var tier : CircuitManufacturer.GAS_TIERS) {
+            FluidTagList gas = new FluidTagList();
+            gas.add(tier.gas(), 1000, null);
+            row.child(RecipeViewerSlotWidget.create(FluidStack.class)
+                    .recipeSlotRole(RecipeSlotRole.RENDER_ONLY)
+                    .value(gas)
+                    .background(GuiTextures.SLOT_FLUID));
+            row.child(Text.lang("tfg.recipe.circuit_manufacturer.gas_bonus", tier.parallelPerAmp()).asWidget()
+                    .tooltip(t -> t.addLine(Text.lang("tfg.recipe.circuit_manufacturer.gas_bonus.tooltip", tier.parallelPerAmp()))));
+        }
         widget.textComponents.child(row);
     };
 }

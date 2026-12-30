@@ -27,7 +27,7 @@ import su.terrafirmagreg.core.common.data.blocks.TFGBlocks_Casings;
 import su.terrafirmagreg.core.common.tfgt.machine.multiblock.electric.DynamicTankMachine;
 import su.terrafirmagreg.core.common.tfgt.machine.multiblock.part.DynamicTankValvePartMachine;
 import su.terrafirmagreg.core.common.tfgt.machine.render.DynamicTankFluidRender;
-import su.terrafirmagreg.core.common.tfgt.machine.render.DynamicTankPartRender;
+import su.terrafirmagreg.core.common.tfgt.machine.render.PartAppearanceRender;
 
 @SuppressWarnings({ "unused", "SpellCheckingInspection" })
 
@@ -73,7 +73,7 @@ public class DynamicTank {
                 .model(createTieredCasingModel(tiers, tierProperty, TFGCore.id("block/casings/dynamic_tank_wall"),
                         TFGCore.id("block/machines/dynamic_tank"))
                         .andThen(b -> b.addDynamicRenderer(DynamicTankFluidRender::makeRender))
-                        .andThen(b -> b.addDynamicRenderer(DynamicTankPartRender::makeRender)))
+                        .andThen(b -> b.addDynamicRenderer(PartAppearanceRender::makeRender)))
                 .register();
     }
 
