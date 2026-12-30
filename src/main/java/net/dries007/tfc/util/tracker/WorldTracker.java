@@ -30,7 +30,6 @@ import net.minecraftforge.network.PacketDistributor;
 import net.dries007.tfc.client.TFCSounds;
 import net.dries007.tfc.common.TFCTags;
 import net.dries007.tfc.common.entities.misc.TFCFallingBlockEntity;
-import net.dries007.tfc.common.recipes.CollapseRecipe;
 import net.dries007.tfc.common.recipes.LandslideRecipe;
 import net.dries007.tfc.config.TFCConfig;
 import net.dries007.tfc.network.PacketHandler;
@@ -184,7 +183,7 @@ public class WorldTracker implements ICapabilitySerializable<CompoundTag>
                     BlockState stateAt = level.getBlockState(posAt);
                     if (Helpers.isBlock(stateAt, TFCTags.Blocks.CAN_COLLAPSE) && TFCFallingBlockEntity.canFallInDirection(level, posAt, Direction.DOWN) && posAt.distSqr(collapse.centerPos) < collapse.radiusSquared && random.nextFloat() < TFCConfig.SERVER.collapsePropagateChance.get())
                     {
-                        if (CollapseRecipe.collapseBlock(level, posAt, stateAt))
+                        if (CollapseTracker.collapseBlock(level, posAt, stateAt))
                         {
                             // This column has started to collapse. Mark the next block above as unstable for the "follow up"
                             updatedPositions.add(posAt.above());

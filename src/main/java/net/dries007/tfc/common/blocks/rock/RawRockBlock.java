@@ -7,6 +7,8 @@
 package net.dries007.tfc.common.blocks.rock;
 
 import java.util.List;
+
+import net.dries007.tfc.util.tracker.CollapseTracker;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -20,7 +22,6 @@ import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
-import net.dries007.tfc.common.recipes.CollapseRecipe;
 import net.dries007.tfc.util.Support;
 
 /**
@@ -50,7 +51,7 @@ public class RawRockBlock extends RotatedPillarBlock
         {
             // Rarity reduced from 16 (gravel/sand particles) -> 64 - partially as the support check is expensive, partially because this will be fairly common, and we don't want to do it more than necessary
             // `canStartCollapse` does all the relatively 'cheap' checks such as is this block supported below - `isSupported` does the expensive ones
-            if (CollapseRecipe.canStartCollapse(level, pos) && !Support.isSupported(level, pos))
+            if (CollapseTracker.canStartCollapse(level, pos) && !Support.isSupported(level, pos))
             {
                 final double x = pos.getX() + random.nextDouble();
                 final double y = pos.getY() - 0.05D;
