@@ -4,8 +4,10 @@ import com.simibubi.create.content.decoration.girder.GirderBlock;
 import com.simibubi.create.foundation.data.CreateRegistrate;
 import com.simibubi.create.foundation.data.SharedProperties;
 import com.tterrag.registrate.providers.DataGenContext;
+import com.tterrag.registrate.providers.ProviderType;
 import com.tterrag.registrate.providers.RegistrateBlockstateProvider;
 import com.tterrag.registrate.util.entry.BlockEntry;
+import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
 
 import net.createmod.catnip.placement.PlacementHelpers;
 import net.minecraft.resources.ResourceLocation;
@@ -40,6 +42,13 @@ public class TFGBlocks_Girders {
         GIRDERS.add(COPPER_TRUSS);
         GIRDERS.add(STEEL_TRUSS);
         GIRDERS.add(ZINC_TRUSS);
+
+        GIRDERS.add(TIN_ALLOY_BRACE);
+        GIRDERS.add(BRASS_BRACE);
+        GIRDERS.add(COPPER_BRACE);
+        GIRDERS.add(METAL_BRACE);
+        GIRDERS.add(ZINC_BRACE);
+        GIRDERS.add(ROPE_BRACE);
     }
 
     public static final BlockEntry<TFGGirderBlock> TIN_ALLOY_BEAM = TFGCore.REGISTRATE
@@ -208,6 +217,84 @@ public class TFGBlocks_Girders {
             .tag(TFGTags.Items.GIRDER).build()
             .register();
 
+    public static final BlockEntry<TFGGirderBlock> TIN_ALLOY_BRACE = TFGCore.REGISTRATE
+            .block("girder/wood/tin_alloy_brace", p -> new TFGGirderBlock(p, PlacementHelpers.register(new TFGGirderPlacementHelper(TFGBlocks_Girders.TIN_ALLOY_BRACE)), false))
+            .initialProperties(SharedProperties::wooden)
+            .properties(p -> p.mapColor(MapColor.COLOR_GRAY).sound(SoundType.WOOD))
+            .setData(ProviderType.BLOCKSTATE, NonNullBiConsumer.noop())
+            .tag(TFGTags.Blocks.GIRDER, TFGTags.Blocks.PAVING_GIRDER, BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.MINEABLE_WITH_AXE)
+            .onRegister(CreateRegistrate.blockModel(() -> TFGGirderConnectedBeamModel::new))
+            .item().model((ctx, prov) -> {
+                prov.withExistingParent(ctx.getName(), TFGCore.id("block/girder/wood/item")).texture("0", TFGCore.id("block/girder/pole/tin_alloy_brace"));
+            })
+            .tag(TFGTags.Items.GIRDER).build()
+            .register();
+
+    public static final BlockEntry<TFGGirderBlock> BRASS_BRACE = TFGCore.REGISTRATE
+            .block("girder/wood/brass_brace", p -> new TFGGirderBlock(p, PlacementHelpers.register(new TFGGirderPlacementHelper(TFGBlocks_Girders.BRASS_BRACE)), false))
+            .initialProperties(SharedProperties::wooden)
+            .properties(p -> p.mapColor(MapColor.COLOR_GRAY).sound(SoundType.WOOD))
+            .setData(ProviderType.BLOCKSTATE, NonNullBiConsumer.noop())
+            .tag(TFGTags.Blocks.GIRDER, TFGTags.Blocks.PAVING_GIRDER, BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.MINEABLE_WITH_AXE)
+            .onRegister(CreateRegistrate.blockModel(() -> TFGGirderConnectedBeamModel::new))
+            .item().model((ctx, prov) -> {
+                prov.withExistingParent(ctx.getName(), TFGCore.id("block/girder/wood/item")).texture("0", TFGCore.id("block/girder/pole/brass_brace"));
+            })
+            .tag(TFGTags.Items.GIRDER).build()
+            .register();
+
+    public static final BlockEntry<TFGGirderBlock> COPPER_BRACE = TFGCore.REGISTRATE
+            .block("girder/wood/copper_brace", p -> new TFGGirderBlock(p, PlacementHelpers.register(new TFGGirderPlacementHelper(TFGBlocks_Girders.COPPER_BRACE)), false))
+            .initialProperties(SharedProperties::wooden)
+            .properties(p -> p.mapColor(MapColor.COLOR_GRAY).sound(SoundType.WOOD))
+            .setData(ProviderType.BLOCKSTATE, NonNullBiConsumer.noop())
+            .tag(TFGTags.Blocks.GIRDER, TFGTags.Blocks.PAVING_GIRDER, BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.MINEABLE_WITH_AXE)
+            .onRegister(CreateRegistrate.blockModel(() -> TFGGirderConnectedBeamModel::new))
+            .item().model((ctx, prov) -> {
+                prov.withExistingParent(ctx.getName(), TFGCore.id("block/girder/wood/item")).texture("0", TFGCore.id("block/girder/pole/copper_brace"));
+            })
+            .tag(TFGTags.Items.GIRDER).build()
+            .register();
+
+    public static final BlockEntry<TFGGirderBlock> METAL_BRACE = TFGCore.REGISTRATE
+            .block("girder/wood/metal_brace", p -> new TFGGirderBlock(p, PlacementHelpers.register(new TFGGirderPlacementHelper(TFGBlocks_Girders.METAL_BRACE)), false))
+            .initialProperties(SharedProperties::wooden)
+            .properties(p -> p.mapColor(MapColor.COLOR_GRAY).sound(SoundType.WOOD))
+            .setData(ProviderType.BLOCKSTATE, NonNullBiConsumer.noop())
+            .tag(TFGTags.Blocks.GIRDER, TFGTags.Blocks.PAVING_GIRDER, BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.MINEABLE_WITH_AXE)
+            .onRegister(CreateRegistrate.blockModel(() -> TFGGirderConnectedBeamModel::new))
+            .item().model((ctx, prov) -> {
+                prov.withExistingParent(ctx.getName(), TFGCore.id("block/girder/wood/item")).texture("0", TFGCore.id("block/girder/pole/metal_brace"));
+            })
+            .tag(TFGTags.Items.GIRDER).build()
+            .register();
+
+    public static final BlockEntry<TFGGirderBlock> ZINC_BRACE = TFGCore.REGISTRATE
+            .block("girder/wood/zinc_brace", p -> new TFGGirderBlock(p, PlacementHelpers.register(new TFGGirderPlacementHelper(TFGBlocks_Girders.ZINC_BRACE)), false))
+            .initialProperties(SharedProperties::wooden)
+            .properties(p -> p.mapColor(MapColor.COLOR_GRAY).sound(SoundType.WOOD))
+            .setData(ProviderType.BLOCKSTATE, NonNullBiConsumer.noop())
+            .tag(TFGTags.Blocks.GIRDER, TFGTags.Blocks.PAVING_GIRDER, BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.MINEABLE_WITH_AXE)
+            .onRegister(CreateRegistrate.blockModel(() -> TFGGirderConnectedBeamModel::new))
+            .item().model((ctx, prov) -> {
+                prov.withExistingParent(ctx.getName(), TFGCore.id("block/girder/wood/item")).texture("0", TFGCore.id("block/girder/pole/zinc_brace"));
+            })
+            .tag(TFGTags.Items.GIRDER).build()
+            .register();
+
+    public static final BlockEntry<TFGGirderBlock> ROPE_BRACE = TFGCore.REGISTRATE
+            .block("girder/wood/rope_brace", p -> new TFGGirderBlock(p, PlacementHelpers.register(new TFGGirderPlacementHelper(TFGBlocks_Girders.ROPE_BRACE)), false))
+            .initialProperties(SharedProperties::wooden)
+            .properties(p -> p.mapColor(MapColor.COLOR_GRAY).sound(SoundType.WOOD))
+            .setData(ProviderType.BLOCKSTATE, NonNullBiConsumer.noop())
+            .tag(TFGTags.Blocks.GIRDER, TFGTags.Blocks.PAVING_GIRDER, BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.MINEABLE_WITH_AXE)
+            .onRegister(CreateRegistrate.blockModel(() -> TFGGirderConnectedBeamModel::new))
+            .item().model((ctx, prov) -> {
+                prov.withExistingParent(ctx.getName(), TFGCore.id("block/girder/wood/item")).texture("0", TFGCore.id("block/girder/pole/rope_brace"));
+            })
+            .tag(TFGTags.Items.GIRDER).build()
+            .register();
+
     private static void buildGirderBeamBlockStateEntry(DataGenContext<Block, ? extends Block> context, RegistrateBlockstateProvider provider, ResourceLocation texLoc, ResourceLocation poleTexLoc,
             ResourceLocation poleCtTexLoc) {
         var builder = provider.getMultipartBuilder(context.getEntry());
@@ -313,7 +400,40 @@ public class TFGBlocks_Girders {
         provider.models().withExistingParent(context.getName() + "/segment_middle_alt", TFGCore.id("block/girder/truss/segment_middle_alt")).texture("0", texLoc).texture("particle", texLoc);
     }
 
-    public static boolean isAnyGirder(BlockState state) {
-        return GIRDERS.contains(state.getBlock());
+    private static volatile java.util.Set<Block> GIRDER_BLOCKS;
+
+    private static java.util.Set<Block> girderBlocks() {
+        java.util.Set<Block> s = GIRDER_BLOCKS;
+        if (s == null) {
+            s = java.util.Set.of(
+                    TIN_ALLOY_BEAM.get(),
+                    BRASS_BEAM.get(),
+                    WROUGHT_IRON_BEAM.get(),
+                    COPPER_BEAM.get(),
+                    ZINC_BEAM.get(),
+                    TIN_ALLOY_TRUSS.get(),
+                    BRASS_TRUSS.get(),
+                    WROUGHT_IRON_TRUSS.get(),
+                    COPPER_TRUSS.get(),
+                    STEEL_TRUSS.get(),
+                    ZINC_TRUSS.get(),
+                    TIN_ALLOY_BRACE.get(),
+                    BRASS_BRACE.get(),
+                    COPPER_BRACE.get(),
+                    METAL_BRACE.get(),
+                    ZINC_BRACE.get(),
+                    ROPE_BRACE.get());
+            GIRDER_BLOCKS = s;
+        }
+        return s;
     }
+
+    public static boolean isAnyGirder(BlockState state) {
+        return girderBlocks().contains(state.getBlock());
+    }
+
+    public static boolean isAnyEncasedShaft(BlockState state) {
+        return false;
+    }
+
 }

@@ -106,7 +106,10 @@ public class IrisModernExclusiveUniformsMixin {
         var dim = level.dimension();
         if (dim == Level.OVERWORLD) {
             var climate = Climate.model(level);
-            return ((OverworldClimateModel) climate).getTemperatureScale();
+            if (climate instanceof OverworldClimateModel owClimate)
+                return owClimate.getTemperatureScale();
+            else
+                return 20_000f;
         }
         // These need to match kubejs/startup_scripts/tfg/worldgen/register_climates.js
         else if (dim == Planet.MOON) {

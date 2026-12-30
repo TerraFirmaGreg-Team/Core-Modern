@@ -10,12 +10,21 @@ import java.util.function.Function;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import com.simibubi.create.content.kinetics.base.IRotate;
+import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
+import electrolyte.greate.foundation.client.models.GreateModelUtils;
+import net.createmod.catnip.render.CachedBuffers;
+import net.createmod.catnip.render.SuperByteBuffer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 
 import net.dries007.tfc.client.RenderHelpers;
 import net.dries007.tfc.common.blockentities.BellowsBlockEntity;
@@ -37,6 +46,9 @@ public class BellowsBlockEntityRenderer implements BlockEntityRenderer<BellowsBl
 
     private static final float indentBase = 0.0125f;
     private static final float indentFactor = 1.8f;
+
+    // How far the shaft reaches in from the back. The back of the bellows slides along it, and it ends short of the front
+    private static final float shaftLength = 0.75f;
 
     public static float[][] getVertices(float minX, float minY, float minZ, float maxX, float maxY, float maxZ, float changeX, float changeY)
     {
@@ -70,6 +82,34 @@ public class BellowsBlockEntityRenderer implements BlockEntityRenderer<BellowsBl
     @Override
     public void render(BellowsBlockEntity bellows, float partialTicks, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay)
     {
+        final Level level = bellows.getLevel();
+
+        if (level == null)
+        {
+            return;
+        }
+
+        final BlockState state = bellows.getBlockState();
+        final Direction back = state.getValue(BellowsBlock.FACING).getOpposite();
+        final BlockPos behindPos = bellows.getBlockPos().relative(back);
+        final BlockState behindState = level.getBlockState(behindPos);
+
+        // If a shaft meets the bellows from behind, then render it continuing into the bellows
+        if (behindState.getBlock() instanceof IRotate behind && behind.hasShaftTowards(level, behindPos, behindState, back.getOpposite()))
+        {
+            final SuperByteBuffer shaft = CachedBuffers.partialFacing(GreateModelUtils.getPartialModel(state.getBlock(), "/shaft_half"), state, back);
+            final float backX = 0.5f + 0.5f * back.getStepX();
+            final float backZ = 0.5f + 0.5f * back.getStepZ();
+
+            // The half shaft is stretched from the back face to the length needed
+            poseStack.pushPose();
+            poseStack.translate(backX, 0, backZ);
+            poseStack.scale(back.getStepX() != 0 ? shaftLength * 2 : 1, 1, back.getStepZ() != 0 ? shaftLength * 2 : 1);
+            poseStack.translate(-backX, 0, -backZ);
+            KineticBlockEntityRenderer.standardKineticRotationTransform(shaft, bellows, packedLight).renderInto(poseStack, bufferSource.getBuffer(RenderType.cutoutMipped()));
+            poseStack.popPose();
+        }
+
         int meta = bellows.getBlockState().getValue(BellowsBlock.FACING).get2DDataValue();
 
         poseStack.pushPose();
@@ -97,7 +137,7 @@ public class BellowsBlockEntityRenderer implements BlockEntityRenderer<BellowsBl
         float widthPerSection = (width - headWidth) / planeCount;
         float currentWidth = headWidth;
         float lastWidth = currentWidth;
-        float change = indentBase * (indentFactor / width);
+        float change = Math.min(indentBase * (indentFactor / width), 0.375f); // Capped, or the sides stretch past the frame
         for (int i = 0; i < planeCount; i++)
         {
             boolean isIndented = i % 2 == 0;

@@ -6,6 +6,11 @@
 
 package net.dries007.tfc.common.blocks.devices;
 
+import com.gregtechceu.gtceu.api.data.chemical.material.Material;
+import com.simibubi.create.content.kinetics.base.KineticBlock;
+import com.simibubi.create.foundation.block.IBE;
+import electrolyte.greate.GreateValues;
+import electrolyte.greate.content.kinetics.simpleRelays.ITieredBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -16,11 +21,13 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
@@ -33,10 +40,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import net.dries007.tfc.common.blockentities.BellowsBlockEntity;
 import net.dries007.tfc.common.blockentities.TFCBlockEntities;
-import net.dries007.tfc.common.blocks.ExtendedProperties;
 import net.dries007.tfc.util.Helpers;
 
-public class BellowsBlock extends DeviceBlock
+public class BellowsBlock extends KineticBlock implements IBE<BellowsBlockEntity>, ITieredBlock
 {
     private static VoxelShape createShapeFor(Direction direction, float extension)
     {
@@ -61,20 +67,55 @@ public class BellowsBlock extends DeviceBlock
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     private static final VoxelShape[] COMPLETE_SHAPES = Helpers.computeHorizontalShapes(d -> createShapeFor(d, 0.875f));
 
-    private final ExtendedProperties properties;
+    private int tier;
 
-    public BellowsBlock(ExtendedProperties properties)
+    public BellowsBlock(Properties properties)
     {
-        super(properties, InventoryRemoveBehavior.NOOP);
-        this.properties = properties;
+        super(properties);
 
         registerDefaultState(getStateDefinition().any().setValue(FACING, Direction.NORTH));
     }
 
     @Override
-    public ExtendedProperties getExtendedProperties()
+    public Direction.Axis getRotationAxis(BlockState state)
     {
-        return properties;
+        return state.getValue(FACING).getAxis();
+    }
+
+    @Override
+    public boolean hasShaftTowards(LevelReader level, BlockPos pos, BlockState state, Direction face)
+    {
+        return face == state.getValue(FACING).getOpposite();
+    }
+
+    @Override
+    public int getTier()
+    {
+        return tier;
+    }
+
+    @Override
+    public void setTier(int tier)
+    {
+        this.tier = tier;
+    }
+
+    @Override
+    public Material getMaterial()
+    {
+        return GreateValues.TM[tier];
+    }
+
+    @Override
+    public Class<BellowsBlockEntity> getBlockEntityClass()
+    {
+        return BellowsBlockEntity.class;
+    }
+
+    @Override
+    public BlockEntityType<? extends BellowsBlockEntity> getBlockEntityType()
+    {
+        return TFCBlockEntities.BELLOWS.get();
     }
 
     @Override

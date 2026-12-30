@@ -6,10 +6,16 @@
 
 package net.dries007.tfc.common.blocks.devices;
 
+import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Constants;
+import com.simibubi.create.content.kinetics.base.KineticBlock;
+import com.simibubi.create.foundation.block.IBE;
+import electrolyte.greate.GreateValues;
+import electrolyte.greate.content.kinetics.simpleRelays.ITieredBlock;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -17,7 +23,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
@@ -39,14 +47,13 @@ import net.dries007.tfc.client.TFCSounds;
 import net.dries007.tfc.common.TFCTags;
 import net.dries007.tfc.common.blockentities.QuernBlockEntity;
 import net.dries007.tfc.common.blockentities.TFCBlockEntities;
-import net.dries007.tfc.common.blocks.ExtendedProperties;
 import net.dries007.tfc.common.blocks.TFCBlockStateProperties;
 import net.dries007.tfc.common.capabilities.Capabilities;
 import net.dries007.tfc.util.Helpers;
 
 import static net.dries007.tfc.common.blockentities.QuernBlockEntity.*;
 
-public class QuernBlock extends DeviceBlock implements IHighlightHandler
+public class QuernBlock extends KineticBlock implements IBE<QuernBlockEntity>, IHighlightHandler, ITieredBlock
 {
     private static final VoxelShape BASE_SHAPE = box(0.0D, 0.0D, 0.0D, 16.0D, 10.0D, 16.0D);
     private static final AABB BASE_AABB = BASE_SHAPE.bounds().inflate(0.01D);
@@ -114,10 +121,54 @@ public class QuernBlock extends DeviceBlock implements IHighlightHandler
 
     public static final BooleanProperty HAS_HANDSTONE = TFCBlockStateProperties.HAS_HANDSTONE;
 
-    public QuernBlock(ExtendedProperties properties)
+    private int tier;
+
+    public QuernBlock(Properties properties)
     {
-        super(properties, InventoryRemoveBehavior.DROP);
+        super(properties);
         registerDefaultState(getStateDefinition().any().setValue(HAS_HANDSTONE, false));
+    }
+
+    @Override
+    public Direction.Axis getRotationAxis(BlockState state)
+    {
+        return Direction.Axis.Y;
+    }
+
+    @Override
+    public boolean hasShaftTowards(LevelReader level, BlockPos pos, BlockState state, Direction face)
+    {
+        return face == Direction.UP;
+    }
+
+    @Override
+    public int getTier()
+    {
+        return tier;
+    }
+
+    @Override
+    public void setTier(int tier)
+    {
+        this.tier = tier;
+    }
+
+    @Override
+    public Material getMaterial()
+    {
+        return GreateValues.TM[tier];
+    }
+
+    @Override
+    public Class<QuernBlockEntity> getBlockEntityClass()
+    {
+        return QuernBlockEntity.class;
+    }
+
+    @Override
+    public BlockEntityType<? extends QuernBlockEntity> getBlockEntityType()
+    {
+        return TFCBlockEntities.QUERN.get();
     }
 
     @Override

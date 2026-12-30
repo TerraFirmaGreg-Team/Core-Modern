@@ -8,10 +8,14 @@ package net.dries007.tfc.common.blockentities;
 
 import java.util.List;
 
+import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
+import electrolyte.greate.GreateValues;
+import electrolyte.greate.content.kinetics.simpleRelays.ITieredKineticBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
@@ -23,15 +27,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.Nullable;
 
 import net.dries007.tfc.client.TFCSounds;
-import net.dries007.tfc.common.blockentities.rotation.CrankshaftBlockEntity;
 import net.dries007.tfc.common.blocks.devices.BellowsBlock;
 import net.dries007.tfc.common.blocks.devices.IBellowsConsumer;
-import net.dries007.tfc.util.rotation.Rotation;
 
-public class BellowsBlockEntity extends TFCBlockEntity
+public class BellowsBlockEntity extends KineticBlockEntity implements ITieredKineticBlockEntity
 {
     // Constants used for all TFC bellows related devices
     public static final int BELLOWS_AIR = 200;
@@ -42,9 +43,8 @@ public class BellowsBlockEntity extends TFCBlockEntity
 
     public static void tickBoth(Level level, BlockPos pos, BlockState state, BellowsBlockEntity bellows)
     {
-        final @Nullable Rotation networkRotation = bellows.getCrankRotation();
         final float extension = bellows.getExtensionLength(1f);
-        if (extension > MAX_EXTENSION - 0.05f && !bellows.justPushed && bellows.lastPushed + 20 < level.getGameTime() && networkRotation != null)
+        if (extension > MAX_EXTENSION - 0.05f && !bellows.justPushed && bellows.lastPushed + 20 < level.getGameTime() && bellows.isConnectedToNetwork())
         {
             bellows.doPush();
 
@@ -52,7 +52,7 @@ public class BellowsBlockEntity extends TFCBlockEntity
             // which we can infer from the speed (assuming it does not speed up or slow down significantly
             // This prevents really slow moving bellows from triggering this push twice
             bellows.justPushed = true;
-            bellows.lastPushed = level.getGameTime() - 20 + Math.max(20, (int) (0.8f * Mth.TWO_PI / networkRotation.speed()));
+            bellows.lastPushed = level.getGameTime() - 20 + Math.max(20, (int) (0.8f * Mth.TWO_PI / bellows.getRotationSpeed()));
         }
         else if (bellows.justPushed)
         {
@@ -80,12 +80,14 @@ public class BellowsBlockEntity extends TFCBlockEntity
         }
     }
 
+    private final int tier;
     private long lastPushed = 0L;
     private boolean justPushed = false;
 
     public BellowsBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state)
     {
         super(type, pos, state);
+        this.tier = ((BellowsBlock) state.getBlock()).getTier();
     }
 
     public BellowsBlockEntity(BlockPos pos, BlockState state)
@@ -93,36 +95,35 @@ public class BellowsBlockEntity extends TFCBlockEntity
         this(TFCBlockEntities.BELLOWS.get(), pos, state);
     }
 
+    @Override
+    public void tick()
+    {
+        super.tick();
+        tickBoth(level, worldPosition, getBlockState(), this);
+    }
+
     public boolean isConnectedToNetwork()
     {
-        return getCrankRotation() != null;
+        return getSpeed() != 0;
     }
 
-    @Nullable
-    public Rotation getCrankRotation()
+    public float getRotationSpeed()
     {
-        final CrankshaftBlockEntity crank = getCrankBlockEntity();
-        return crank == null ? null : crank.getRotationNode().rotation();
-    }
-
-    @Nullable
-    public CrankshaftBlockEntity getCrankBlockEntity()
-    {
-        return level == null ? null : CrankshaftBlockEntity.getCrankShaftAt(level, worldPosition, getBlockState().getValue(BellowsBlock.FACING).getOpposite());
+        return Mth.abs(getSpeed()) * Mth.PI / 600f; // RPM to radians per tick
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag)
+    protected void write(CompoundTag tag, boolean clientPacket)
     {
-        super.saveAdditional(tag);
+        super.write(tag, clientPacket);
         tag.putLong("pushed", lastPushed);
         tag.putBoolean("justPushed", justPushed);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag)
+    protected void read(CompoundTag tag, boolean clientPacket)
     {
-        super.loadAdditional(tag);
+        super.read(tag, clientPacket);
         lastPushed = tag.getLong("pushed");
         justPushed = tag.getBoolean("justPushed");
     }
@@ -134,12 +135,11 @@ public class BellowsBlockEntity extends TFCBlockEntity
             return MIN_EXTENSION;
         }
 
-        // If connected to a rotating crankshaft, we infer an extension length from the length of the shaft extension.
-        // The shaft compresses the extension length by the length the shaft has extended
-        final CrankshaftBlockEntity entity = getCrankBlockEntity();
-        if (entity != null)
+        // If connected to a rotating shaft, the extension follows the shaft's rotation
+        if (isConnectedToNetwork())
         {
-            return Mth.clamp(MIN_EXTENSION + entity.getExtensionLength(partialTick), MIN_EXTENSION, MAX_EXTENSION);
+            final float angle = (float) ((level.getGameTime() + partialTick) * (double) getRotationSpeed() % Mth.TWO_PI);
+            return MIN_EXTENSION + (MAX_EXTENSION - MIN_EXTENSION) * 0.5f * (1f + Mth.sin(angle));
         }
 
         // Otherwise, we fall back to the last pushed time, indicating the player is controlling this block
@@ -207,7 +207,7 @@ public class BellowsBlockEntity extends TFCBlockEntity
         {
             lastPushed = level.getGameTime();
             justPushed = true;
-            markForSync();
+            notifyUpdate();
             afterPush();
         }
     }
@@ -224,6 +224,13 @@ public class BellowsBlockEntity extends TFCBlockEntity
 
         level.playSound(null, worldPosition, TFCSounds.BELLOWS_BLOW.get(), SoundSource.BLOCKS, 1, 1 + ((level.random.nextFloat() - level.random.nextFloat()) / 16));
         level.addParticle(ParticleTypes.POOF, facingPos.getX() + 0.5f - 0.3f * direction.getStepX(), facingPos.getY() + 0.5f, facingPos.getZ() + 0.5f - 0.3f * direction.getStepZ(), 0, 0.005D, 0);
+    }
+
+    @Override
+    public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking)
+    {
+        super.addToGoggleTooltip(tooltip, isPlayerSneaking);
+        return ITieredKineticBlockEntity.super.addToGoggleTooltip(tooltip, isPlayerSneaking, GreateValues.TM[tier], capacity, stress);
     }
 
     public int getTicksSincePushed()

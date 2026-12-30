@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "tfg:block/glass/smooth_tinted_glass"
+    }
+  }
+}

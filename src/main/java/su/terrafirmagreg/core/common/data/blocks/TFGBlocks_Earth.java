@@ -44,6 +44,8 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraftforge.common.Tags;
 
+import earth.terrarium.adastra.common.registry.ModBlocks;
+
 import su.terrafirmagreg.core.TFGCore;
 import su.terrafirmagreg.core.common.block.*;
 import su.terrafirmagreg.core.common.data.TFGPlant;
@@ -174,8 +176,8 @@ public class TFGBlocks_Earth {
     public static BlockEntry<DryingBricksBlock> ALFISOL_DRYING_BRICKS;
     public static BlockEntry<CoarseDirtBlock> ALFISOL_COARSE;
     public static BlockEntry<ConnectedDuffBlock> ALFISOL_DUFF;
-    public static BlockEntry<TampedSoilBlock> TAMPED_SOIL_ALFISOL = createTampedSoil("alfisol");
-    public static BlockEntry<TampedMudBlock> TAMPED_MUD_ALFISOL = createTampedMud("alfisol");
+    public static BlockEntry<TampedSoilBlock> TAMPED_SOIL_ALFISOL = createTampedSoil("alfisol", () -> ALFISOL_DIRT.get());
+    public static BlockEntry<TampedMudBlock> TAMPED_MUD_ALFISOL = createTampedMud("alfisol", ALFISOL_MUD);
     // Mollisol (normally Andisol is the volcanic one, but we're already using that texture for Silty Loam)
     public static final BlockEntry<MudBlock> MOLLISOL_MUD = createMud("mud/mollisol");
     public static final BlockEntry<RotatedPillarBlock> MOLLISOL_MUDDY_ROOTS = createMuddyRoots("muddy_roots/mollisol");
@@ -189,8 +191,8 @@ public class TFGBlocks_Earth {
     public static BlockEntry<DryingBricksBlock> MOLLISOL_DRYING_BRICKS;
     public static BlockEntry<CoarseDirtBlock> MOLLISOL_COARSE;
     public static BlockEntry<ConnectedDuffBlock> MOLLISOL_DUFF;
-    public static BlockEntry<TampedSoilBlock> TAMPED_SOIL_MOLLISOL = createTampedSoil("mollisol");
-    public static BlockEntry<TampedMudBlock> TAMPED_MUD_MOLLISOL = createTampedMud("mollisol");
+    public static BlockEntry<TampedSoilBlock> TAMPED_SOIL_MOLLISOL = createTampedSoil("mollisol", () -> MOLLISOL_DIRT.get());
+    public static BlockEntry<TampedMudBlock> TAMPED_MUD_MOLLISOL = createTampedMud("mollisol", MOLLISOL_MUD);
     // Oxisol
     public static final BlockEntry<MudBlock> OXISOL_MUD = createMud("mud/oxisol");
     public static final BlockEntry<RotatedPillarBlock> OXISOL_MUDDY_ROOTS = createMuddyRoots("muddy_roots/oxisol");
@@ -204,8 +206,8 @@ public class TFGBlocks_Earth {
     public static BlockEntry<DryingBricksBlock> OXISOL_DRYING_BRICKS;
     public static BlockEntry<CoarseDirtBlock> OXISOL_COARSE;
     public static BlockEntry<ConnectedDuffBlock> OXISOL_DUFF;
-    public static BlockEntry<TampedSoilBlock> TAMPED_SOIL_OXISOL = createTampedSoil("oxisol");
-    public static BlockEntry<TampedMudBlock> TAMPED_MUD_OXISOL = createTampedMud("oxisol");
+    public static BlockEntry<TampedSoilBlock> TAMPED_SOIL_OXISOL = createTampedSoil("oxisol", () -> OXISOL_DIRT.get());
+    public static BlockEntry<TampedMudBlock> TAMPED_MUD_OXISOL = createTampedMud("oxisol", OXISOL_MUD);
     // Podzol
     public static final BlockEntry<MudBlock> PODZOL_MUD = createMud("mud/podzol");
     public static final BlockEntry<RotatedPillarBlock> PODZOL_MUDDY_ROOTS = createMuddyRoots("muddy_roots/podzol");
@@ -219,8 +221,87 @@ public class TFGBlocks_Earth {
     public static BlockEntry<DryingBricksBlock> PODZOL_DRYING_BRICKS;
     public static BlockEntry<CoarseDirtBlock> PODZOL_COARSE;
     public static BlockEntry<ConnectedDuffBlock> PODZOL_DUFF;
-    public static BlockEntry<TampedSoilBlock> TAMPED_SOIL_PODZOL = createTampedSoil("podzol");
-    public static BlockEntry<TampedMudBlock> TAMPED_MUD_PODZOL = createTampedMud("podzol");
+    public static BlockEntry<TampedSoilBlock> TAMPED_SOIL_PODZOL = createTampedSoil("podzol", () -> PODZOL_DIRT.get());
+    public static BlockEntry<TampedMudBlock> TAMPED_MUD_PODZOL = createTampedMud("podzol", PODZOL_MUD);
+
+    public static BlockEntry<TampedSoilBlock> TAMPED_MARS_DIRT = createTampedSoil("mars_dirt", () -> TFGBlocks_Mars.MARS_DIRT.get());
+
+    // Tamped TFC Sand
+    public static BlockEntry<TampedSandBlock> TAMPED_SAND_BROWN = createTampedSand("brown",
+            SandBlockType.BROWN.getMaterialColor(),
+            ResourceLocation.fromNamespaceAndPath("tfc", "block/sand/brown"),
+            () -> TFCBlocks.SAND.get(SandBlockType.BROWN).get());
+    public static BlockEntry<TampedSandBlock> TAMPED_SAND_WHITE = createTampedSand("white",
+            SandBlockType.WHITE.getMaterialColor(),
+            ResourceLocation.fromNamespaceAndPath("tfc", "block/sand/white"),
+            () -> TFCBlocks.SAND.get(SandBlockType.WHITE).get());
+    public static BlockEntry<TampedSandBlock> TAMPED_SAND_BLACK = createTampedSand("black",
+            SandBlockType.BLACK.getMaterialColor(),
+            ResourceLocation.fromNamespaceAndPath("tfc", "block/sand/black"),
+            () -> TFCBlocks.SAND.get(SandBlockType.BLACK).get());
+    public static BlockEntry<TampedSandBlock> TAMPED_SAND_RED = createTampedSand("red",
+            SandBlockType.RED.getMaterialColor(),
+            ResourceLocation.fromNamespaceAndPath("tfc", "block/sand/red"),
+            () -> TFCBlocks.SAND.get(SandBlockType.RED).get());
+    public static BlockEntry<TampedSandBlock> TAMPED_SAND_YELLOW = createTampedSand("yellow",
+            SandBlockType.YELLOW.getMaterialColor(),
+            ResourceLocation.fromNamespaceAndPath("tfc", "block/sand/yellow"),
+            () -> TFCBlocks.SAND.get(SandBlockType.YELLOW).get());
+    public static BlockEntry<TampedSandBlock> TAMPED_SAND_GREEN = createTampedSand("green",
+            SandBlockType.GREEN.getMaterialColor(),
+            ResourceLocation.fromNamespaceAndPath("tfc", "block/sand/green"),
+            () -> TFCBlocks.SAND.get(SandBlockType.GREEN).get());
+    public static BlockEntry<TampedSandBlock> TAMPED_SAND_PINK = createTampedSand("pink",
+            SandBlockType.PINK.getMaterialColor(),
+            ResourceLocation.fromNamespaceAndPath("tfc", "block/sand/pink"),
+            () -> TFCBlocks.SAND.get(SandBlockType.PINK).get());
+
+    // Tamped Ad Astra Sand
+    public static BlockEntry<TampedSandBlock> TAMPED_SAND_MOON = createTampedSand("moon_sand",
+            MapColor.COLOR_LIGHT_GRAY,
+            ResourceLocation.fromNamespaceAndPath("ad_astra", "block/moon_sand"),
+            ModBlocks.MOON_SAND);
+    public static BlockEntry<TampedSandBlock> TAMPED_SAND_MARS = createTampedSand("mars_sand",
+            MapColor.COLOR_ORANGE,
+            ResourceLocation.fromNamespaceAndPath("ad_astra", "block/mars_sand"),
+            ModBlocks.MARS_SAND);
+    public static BlockEntry<TampedSandBlock> TAMPED_SAND_VENUS = createTampedSand("venus_sand",
+            MapColor.COLOR_ORANGE,
+            ResourceLocation.fromNamespaceAndPath("ad_astra", "block/venus_sand"),
+            ModBlocks.VENUS_SAND);
+
+    // Tamped TFG Sand
+    // TODO add original Venus sands to the loot table in 0.14
+    public static BlockEntry<TampedSandBlock> TAMPED_SAND_FLUORAPATITE_BLUE = createTampedSand("fluorapatite/blue",
+            MapColor.COLOR_BLUE,
+            TFGCore.id("block/planets/venus/sand_fluorapatite_blue"),
+            () -> Blocks.SAND);
+    public static BlockEntry<TampedSandBlock> TAMPED_SAND_FLUORAPATITE_GREEN = createTampedSand("fluorapatite/green",
+            MapColor.COLOR_GREEN,
+            TFGCore.id("block/planets/venus/sand_fluorapatite_green"),
+            () -> Blocks.SAND);
+    public static BlockEntry<TampedSandBlock> TAMPED_SAND_FLUORAPATITE_BROWN = createTampedSand("fluorapatite/brown",
+            MapColor.COLOR_BROWN,
+            TFGCore.id("block/planets/venus/sand_fluorapatite_brown"),
+            () -> Blocks.SAND);
+    public static BlockEntry<TampedSandBlock> TAMPED_SAND_FLUORAPATITE_ORANGE = createTampedSand("fluorapatite/orange",
+            MapColor.COLOR_ORANGE,
+            TFGCore.id("block/planets/venus/sand_fluorapatite_orange"),
+            () -> Blocks.SAND);
+    public static BlockEntry<TampedSandBlock> TAMPED_SAND_FLUORAPATITE_WHITE = createTampedSand("fluorapatite/white",
+            MapColor.QUARTZ,
+            TFGCore.id("block/planets/venus/sand_fluorapatite_white"),
+            () -> Blocks.SAND);
+    public static BlockEntry<TampedSandBlock> TAMPED_SAND_FLUORAPATITE_YELLOW = createTampedSand("fluorapatite/yellow",
+            MapColor.COLOR_YELLOW,
+            TFGCore.id("block/planets/venus/sand_fluorapatite_yellow"),
+            () -> Blocks.SAND);
+
+    // Tamped Hematitic Sand (Minecraft Red Sand)
+    public static BlockEntry<TampedSandBlock> TAMPED_SAND_HEMATITIC = createTampedSand("red_sand",
+            MapColor.COLOR_ORANGE,
+            ResourceLocation.fromNamespaceAndPath("minecraft", "block/red_sand"),
+            () -> Blocks.RED_SAND);
 
     // Oil-based blocks for fluid vein indicators
 
@@ -512,7 +593,8 @@ public class TFGBlocks_Earth {
                 .register();
     }
 
-    private static BlockEntry<TampedSoilBlock> createTampedSoil(String dirtBlock) {
+    private static BlockEntry<TampedSoilBlock> createTampedSoil(String dirtBlock,
+            Supplier<? extends DirtBlock> original) {
         return TFGCore.REGISTRATE.block("tamped/dirt/" + dirtBlock, TampedSoilBlock::new)
                 .properties(p -> p
                         .mapColor(MapColor.DIRT)
@@ -522,14 +604,17 @@ public class TFGBlocks_Earth {
                 .blockstate((blockTampedSoilBlockDataGenContext, registrateBlockstateProvider) -> {
                     var model = registrateBlockstateProvider.models()
                             .withExistingParent(blockTampedSoilBlockDataGenContext.getName(), ResourceLocation.fromNamespaceAndPath("rnr", "block/tamped_block"))
-                            .texture("dirt", TFGCore.id("block/dirt/" + dirtBlock));
+                            // Mars dirt has the id grass/mars_dirt and not dirt/mars_dirt
+                            .texture("dirt", TFGCore.id((dirtBlock.equals("mars_dirt") ? "block/grass/" : "block/dirt/") + dirtBlock));
                     registrateBlockstateProvider.simpleBlock(blockTampedSoilBlockDataGenContext.getEntry(), model);
                 })
+                .loot((ctx, prov) -> ctx.dropOther(prov, original.get()))
                 .simpleItem()
                 .register();
     }
 
-    private static BlockEntry<TampedMudBlock> createTampedMud(String mudBlock) {
+    private static BlockEntry<TampedMudBlock> createTampedMud(String mudBlock,
+            Supplier<? extends MudBlock> original) {
         return TFGCore.REGISTRATE.block("tamped/mud/" + mudBlock, TampedMudBlock::new)
                 .properties(p -> p
                         .mapColor(MapColor.DIRT)
@@ -542,6 +627,26 @@ public class TFGBlocks_Earth {
                             .texture("dirt", TFGCore.id("block/mud/" + mudBlock));
                     registrateBlockstateProvider.simpleBlock(blockTampedSoilBlockDataGenContext.getEntry(), model);
                 })
+                .loot((ctx, prov) -> ctx.dropOther(prov, original.get()))
+                .simpleItem()
+                .register();
+    }
+
+    private static BlockEntry<TampedSandBlock> createTampedSand(String sandBlock, MapColor mapColor, ResourceLocation texture,
+            Supplier<? extends Block> original) {
+        return TFGCore.REGISTRATE.block("tamped/sand/" + sandBlock, TampedSandBlock::new)
+                .properties(p -> p
+                        .mapColor(mapColor)
+                        .strength(3.0F)
+                        .sound(SoundType.SAND))
+                .tag(TFCTags.Blocks.CAN_LANDSLIDE, TFCTags.Blocks.SUPPORTS_LANDSLIDE, BlockTags.MINEABLE_WITH_SHOVEL)
+                .blockstate((blockTampedSoilBlockDataGenContext, registrateBlockstateProvider) -> {
+                    var model = registrateBlockstateProvider.models()
+                            .withExistingParent(blockTampedSoilBlockDataGenContext.getName(), ResourceLocation.fromNamespaceAndPath("rnr", "block/tamped_block"))
+                            .texture("dirt", texture);
+                    registrateBlockstateProvider.simpleBlock(blockTampedSoilBlockDataGenContext.getEntry(), model);
+                })
+                .loot((ctx, prov) -> ctx.dropOther(prov, original.get()))
                 .simpleItem()
                 .register();
     }

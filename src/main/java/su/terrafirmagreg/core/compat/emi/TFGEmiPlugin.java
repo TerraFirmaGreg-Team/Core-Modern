@@ -3,12 +3,14 @@ package su.terrafirmagreg.core.compat.emi;
 import java.util.Arrays;
 import java.util.Set;
 
+import com.eerussianguy.beneath.common.blocks.BeneathBlocks;
 import com.eerussianguy.firmalife.common.blocks.FLBlocks;
 import com.eerussianguy.firmalife.common.util.Plantable;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.data.GTBlocks;
 import com.gregtechceu.gtceu.common.data.GTItems;
 
+import net.dries007.tfc.common.TFCTags;
 import net.dries007.tfc.common.items.TFCItems;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -26,15 +28,19 @@ import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.SlotWidget;
 import dev.emi.emi.api.widget.TextureWidget;
 import dev.emi.emi.api.widget.WidgetHolder;
+import vazkii.patchouli.common.item.PatchouliItems;
 
 import su.terrafirmagreg.core.TFGCore;
 import su.terrafirmagreg.core.common.data.TFGRecipeTypes;
 import su.terrafirmagreg.core.common.data.TFGRegistries;
 import su.terrafirmagreg.core.common.data.blocks.TFGBlocks;
 import su.terrafirmagreg.core.common.data.blocks.TFGBlocks_Create;
+import su.terrafirmagreg.core.common.data.items.TFGItems;
 import su.terrafirmagreg.core.common.data.tfgt.TFGMultiMachines;
+import su.terrafirmagreg.core.common.item.wearable.LiquidFuelJetpack;
 import su.terrafirmagreg.core.common.recipe.ArtisanRecipe;
 import su.terrafirmagreg.core.common.recipe.GasBurnerFuelRecipe;
+import su.terrafirmagreg.core.common.recipe.UnposterRecipe;
 import su.terrafirmagreg.core.common.recipe.repair.ItemRepairRecipe;
 import su.terrafirmagreg.core.common.tfgt.machine.multiblock.steam.TFGLargeBoilerMachine;
 import su.terrafirmagreg.core.compat.ae2.terminal.OrderTerminalMenu;
@@ -70,6 +76,12 @@ public class TFGEmiPlugin implements EmiPlugin {
 
     public static final EmiRecipeCategory GREENHOUSE_PLANTABLE = new EmiRecipeCategory(TFGCore.id("greenhouse_plantable"),
             EmiStack.of(FLBlocks.LARGE_PLANTER.get()));
+
+    public static final EmiRecipeCategory UNPOSTABLE = new EmiRecipeCategory(TFGCore.id("unpostable"),
+            EmiStack.of(BeneathBlocks.UNPOSTER.get()));
+
+    public static final EmiRecipeCategory FIELD_GUIDE = new EmiRecipeCategory(TFGCore.id("field_guide"),
+            EmiStack.of(PatchouliItems.BOOK));
 
     @Override
     public void register(EmiRegistry emiRegistry) {
@@ -122,9 +134,11 @@ public class TFGEmiPlugin implements EmiPlugin {
         emiRegistry.addWorkstation(COMBUSTION_ENGINE, EmiStack.of(TFGBlocks_Create.ALUMINIUM_COMBUSTION_ENGINE.asItem()));
         emiRegistry.addWorkstation(COMBUSTION_ENGINE, EmiStack.of(TFGBlocks_Create.STAINLESS_STEEL_COMBUSTION_ENGINE.asItem()));
         emiRegistry.addWorkstation(COMBUSTION_ENGINE, EmiStack.of(TFGBlocks_Create.TITANIUM_COMBUSTION_ENGINE.asItem()));
+        emiRegistry.addWorkstation(COMBUSTION_ENGINE, EmiStack.of(TFGItems.LIQUID_FUEL_JETPACK));
 
         for (var fuel : Minecraft.getInstance().level.registryAccess().registryOrThrow(TFGRegistries.FUEL_TYPE)) {
             emiRegistry.addRecipe(new CombustionEngineRecipe(fuel));
+            LiquidFuelJetpack.registerFuel(fuel);
         }
 
         //Block Interactions
@@ -183,6 +197,17 @@ public class TFGEmiPlugin implements EmiPlugin {
             emiRegistry.addWorkstation(GREENHOUSE_PLANTABLE, EmiStack.of(GreenhousePlantableEmiRecipe.resolvePlanterBlock(plantable.getPlanterType())));
             emiRegistry.addRecipe(new GreenhousePlantableEmiRecipe(plantable));
         }
+
+        emiRegistry.addCategory(UNPOSTABLE);
+        emiRegistry.addWorkstation(UNPOSTABLE, EmiStack.of(BeneathBlocks.UNPOSTER.get()));
+        for (UnposterRecipe recipe : emiRegistry.getRecipeManager().getAllRecipesFor(TFGRecipeTypes.UNPOSTER.get()).stream().toList()) {
+            emiRegistry.addRecipe(new UnposterEmiRecipe(recipe));
+        }
+
+        emiRegistry.addCategory(FIELD_GUIDE);
+        emiRegistry.addWorkstation(FIELD_GUIDE, EmiStack.of(PatchouliItems.BOOK));
+        emiRegistry.addWorkstation(FIELD_GUIDE, EmiIngredient.of(TFCTags.Items.LECTERNS));
+        FieldGuideInfoLoader.load().forEach(emiRegistry::addRecipe);
     }
 
     private static final Set<ResourceLocation> LEGACY_FLUID_VEINS = Set.of(

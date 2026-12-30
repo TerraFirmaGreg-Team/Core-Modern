@@ -1,5 +1,6 @@
 package su.terrafirmagreg.core.compat.emi.widgets;
 
+import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 
@@ -32,6 +33,32 @@ public class EmiBlockWidget extends Widget {
     private final float rotX;
     private final float rotY;
     private final int light;
+    private final boolean noShade;
+
+    /**
+     * Renders a block in EMI using a given blockstate.
+     * @param blockState The blockstate to render.
+     * @param x X-position on screen.
+     * @param y Y-position on screen.
+     * @param z Z-position on screen. (Brings the display forward and backward in relation to other widgets)
+     * @param scale The scale of the block render.
+     * @param rotX The rotation of the block render on the X-axis.
+     * @param rotY The rotation of the block render on the Y-axis.
+     * @param light The light value of the block render. (Use {@link LightTexture} for premade values.)
+     * @param noShade If the render should not have shading.
+     */
+    public EmiBlockWidget(BlockState blockState, int x, int y, int z, float scale, float rotX, float rotY, int light, boolean noShade) {
+        this.x = x;
+        this.y = y;
+        this.z = z;
+        this.blockState = blockState != null ? blockState : Blocks.AIR.defaultBlockState();
+        this.scale = scale;
+        this.rotX = rotX;
+        this.rotY = rotY;
+        this.bounds = new Bounds(x, y, (int) scale, (int) scale);
+        this.light = light;
+        this.noShade = noShade;
+    }
 
     /**
      * Renders a block in EMI using a given blockstate.
@@ -54,6 +81,7 @@ public class EmiBlockWidget extends Widget {
         this.rotY = rotY;
         this.bounds = new Bounds(x, y, (int) scale, (int) scale);
         this.light = light;
+        this.noShade = false;
     }
 
     /**
@@ -76,6 +104,7 @@ public class EmiBlockWidget extends Widget {
         this.rotY = rotY;
         this.bounds = new Bounds(x, y, (int) scale, (int) scale);
         this.light = LightTexture.FULL_BLOCK;
+        this.noShade = false;
     }
 
     /**
@@ -96,6 +125,7 @@ public class EmiBlockWidget extends Widget {
         this.rotY = 45f;
         this.bounds = new Bounds(x, y, (int) scale, (int) scale);
         this.light = LightTexture.FULL_BLOCK;
+        this.noShade = false;
     }
 
     /**
@@ -115,6 +145,7 @@ public class EmiBlockWidget extends Widget {
         this.rotY = 45f;
         this.bounds = new Bounds(x, y, (int) scale, (int) scale);
         this.light = LightTexture.FULL_BLOCK;
+        this.noShade = false;
     }
 
     /**
@@ -133,6 +164,7 @@ public class EmiBlockWidget extends Widget {
         this.rotY = 45f;
         this.bounds = new Bounds(x, y, (int) scale, (int) scale);
         this.light = LightTexture.FULL_BLOCK;
+        this.noShade = false;
     }
 
     @Override
@@ -161,6 +193,10 @@ public class EmiBlockWidget extends Widget {
 
         MultiBufferSource.BufferSource bufferSource = graphics.bufferSource();
 
+        if (noShade) {
+            Lighting.setupForFlatItems();
+        }
+
         Minecraft.getInstance().getBlockRenderer().renderSingleBlock(
                 this.blockState,
                 poseStack,
@@ -171,6 +207,10 @@ public class EmiBlockWidget extends Widget {
                 renderType);
 
         bufferSource.endBatch(renderType);
+
+        if (noShade) {
+            Lighting.setupFor3DItems();
+        }
 
         poseStack.popPose();
     }

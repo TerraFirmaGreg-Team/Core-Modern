@@ -114,7 +114,7 @@ public class TFGGirderWrenchBehavior {
         // the shaft out by looking at the middle 50%.
         BlockState hovered = world.getBlockState(pos);
         List<Pair<Direction, Action>> reachable;
-        if (TFGBlocks_Girders.isAnyGirder(hovered)) {
+        if (TFGBlocks_Girders.isAnyEncasedShaft(hovered)) {
             double hitY = result.getLocation().y - pos.getY();
             reachable = validDirections.stream()
                     .filter(pair -> {
@@ -151,7 +151,7 @@ public class TFGGirderWrenchBehavior {
         BlockState blockState = level.getBlockState(pos);
 
         boolean isGirder = TFGBlocks_Girders.isAnyGirder(blockState);
-        boolean isEncasedShaft = TFGBlocks_Girders.isAnyGirder(blockState);
+        boolean isEncasedShaft = TFGBlocks_Girders.isAnyEncasedShaft(blockState);
 
         if (!isGirder && !isEncasedShaft)
             return Collections.emptyList();
@@ -217,7 +217,7 @@ public class TFGGirderWrenchBehavior {
             return true;
 
         boolean isGirder = TFGBlocks_Girders.isAnyGirder(state);
-        boolean isEncasedShaft = TFGBlocks_Girders.isAnyGirder(state);
+        boolean isEncasedShaft = TFGBlocks_Girders.isAnyEncasedShaft(state);
 
         if (isGirder && !state.getValue(GirderBlock.X) && !state.getValue(GirderBlock.Z))
             return false;

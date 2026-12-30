@@ -1,0 +1,6 @@
+{
+  "parent": "rnr:block/tamped_block",
+  "textures": {
+    "dirt": "tfg:block/planets/venus/sand_fluorapatite_brown"
+  }
+}
