@@ -22,10 +22,7 @@ import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.common.MinecraftForge;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 /**
  * Class that deals with collapse logic only - so that transformation logic (check CollapseRecipe) is decoupled from
@@ -40,6 +37,73 @@ public class CollapseTracker {
     {
         this.level = level;// inherits the level from WorldTracker
         this.collapsesInProgress = new ArrayList<>();
+    }
+
+    public void tick()
+    {
+        if (!collapsesInProgress.isEmpty() && level.getRandom().nextInt(10) == 0)
+        {
+            for (Collapse collapse : collapsesInProgress)
+            {
+                tickCollapse(level, collapse);
+            }
+            collapsesInProgress.removeIf(collapse -> collapse.nextPositions.isEmpty());
+        }
+    }
+
+    public static void tickCollapse(Level level, Collapse collapse)
+    {
+        Set<BlockPos> updatedPositions = new HashSet<>();
+        for (BlockPos posAt : collapse.nextPositions)
+        {
+            // Check the current position for collapsing
+            BlockState stateAt = level.getBlockState(posAt);
+            if (
+                    Helpers.isBlock(stateAt, TFCTags.Blocks.CAN_COLLAPSE) &&
+                    TFCFallingBlockEntity.canFallInDirection(level, posAt, Direction.DOWN) &&
+                    posAt.distSqr(collapse.centerPos) < collapse.radiusSquared &&
+                    level.getRandom().nextFloat() < TFCConfig.SERVER.collapsePropagateChance.get()
+            )
+            {
+                if (CollapseTracker.collapseBlock(level, posAt, stateAt))
+                {
+                    // This column has started to collapse. Mark the next block above as unstable for the "follow up"
+                    updatedPositions.add(posAt.above());
+                }
+            }
+        }
+        collapse.nextPositions.clear();
+        if (!updatedPositions.isEmpty())
+        {
+            level.playSound(null, collapse.centerPos, TFCSounds.ROCK_SLIDE_SHORT.get(), SoundSource.BLOCKS, 0.6f, 1.0f);
+            collapse.nextPositions.addAll(updatedPositions);
+            collapse.radiusSquared *= 0.8; // lower radius each successive time
+        }
+    }
+
+    public void addCollapseData(Collapse collapse)
+    {
+        collapsesInProgress.add(collapse);
+        MinecraftForge.EVENT_BUS.post(new CollapseEvent(level, collapse.centerPos, collapse.nextPositions, collapse.radiusSquared, false));
+    }
+
+    public void addCollapsePositions(BlockPos centerPos, Collection<BlockPos> positions)
+    {
+        List<BlockPos> collapsePositions = new ArrayList<>();
+        double maxRadiusSquared = 0;
+        for (BlockPos pos : positions)
+        {
+            double distSquared = pos.distSqr(centerPos);
+            if (distSquared > maxRadiusSquared)
+            {
+                maxRadiusSquared = distSquared;
+            }
+            if (level.getRandom().nextFloat() < TFCConfig.SERVER.collapseExplosionPropagateChance.get())
+            {
+                collapsePositions.add(pos.above()); // Check the above position
+            }
+        }
+        addCollapseData(new Collapse(centerPos, collapsePositions, maxRadiusSquared));
     }
 
     /**

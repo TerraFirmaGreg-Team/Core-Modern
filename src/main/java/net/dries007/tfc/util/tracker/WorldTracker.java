@@ -63,12 +63,12 @@ public class WorldTracker implements ICapabilitySerializable<CompoundTag>
     }
 
     private final Level level;
-    private final Random random;
     private final LazyOptional<WorldTracker> capability;
 
     private final BufferedList<TickEntry> landslideTicks;
     private final BufferedList<BlockPos> isolatedPositions;
     private final List<Collapse> collapsesInProgress;
+    private final CollapseTracker collapseTracker;
 
     private final ClimateModel defaultClimateModel = new BiomeBasedClimateModel();
     @Nullable private ClimateModel climateModel;
@@ -81,11 +81,11 @@ public class WorldTracker implements ICapabilitySerializable<CompoundTag>
     public WorldTracker(Level level)
     {
         this.level = level;
-        this.random = new Random();
         this.capability = LazyOptional.of(() -> this);
         this.climateModel = null;
         this.landslideTicks = new BufferedList<>();
         this.isolatedPositions = new BufferedList<>();
+        this.collapseTracker = new CollapseTracker(level);
         this.collapsesInProgress = new ArrayList<>();
         this.rotationManager = new RotationNetworkManager();
     }
@@ -100,10 +100,15 @@ public class WorldTracker implements ICapabilitySerializable<CompoundTag>
         isolatedPositions.add(pos);
     }
 
+    // there must be a good way to make it @Deprecated, but it involves making collapseTracker public or smth
     public void addCollapseData(Collapse collapse)
     {
-        collapsesInProgress.add(collapse);
-        MinecraftForge.EVENT_BUS.post(new CollapseEvent(level, collapse.centerPos, collapse.nextPositions, collapse.radiusSquared, false));
+        collapseTracker.addCollapseData(collapse);
+    }
+
+    public void addCollapsePositions(BlockPos centerPos, Collection<BlockPos> positions)
+    {
+        collapseTracker.addCollapsePositions(centerPos, positions);
     }
 
     public void setClimateModel(ClimateModel climateModel)
@@ -114,25 +119,6 @@ public class WorldTracker implements ICapabilitySerializable<CompoundTag>
     public ClimateModel getClimateModel()
     {
         return climateModel == null ? defaultClimateModel : climateModel;
-    }
-
-    public void addCollapsePositions(BlockPos centerPos, Collection<BlockPos> positions)
-    {
-        List<BlockPos> collapsePositions = new ArrayList<>();
-        double maxRadiusSquared = 0;
-        for (BlockPos pos : positions)
-        {
-            double distSquared = pos.distSqr(centerPos);
-            if (distSquared > maxRadiusSquared)
-            {
-                maxRadiusSquared = distSquared;
-            }
-            if (random.nextFloat() < TFCConfig.SERVER.collapseExplosionPropagateChance.get())
-            {
-                collapsePositions.add(pos.above()); // Check the above position
-            }
-        }
-        addCollapseData(new Collapse(centerPos, collapsePositions, maxRadiusSquared));
     }
 
     public void setWeatherData(long rainDuration, float rainIntensity)
@@ -172,34 +158,7 @@ public class WorldTracker implements ICapabilitySerializable<CompoundTag>
      */
     public void tick()
     {
-        if (!collapsesInProgress.isEmpty() && random.nextInt(10) == 0)
-        {
-            for (Collapse collapse : collapsesInProgress)
-            {
-                Set<BlockPos> updatedPositions = new HashSet<>();
-                for (BlockPos posAt : collapse.nextPositions)
-                {
-                    // Check the current position for collapsing
-                    BlockState stateAt = level.getBlockState(posAt);
-                    if (Helpers.isBlock(stateAt, TFCTags.Blocks.CAN_COLLAPSE) && TFCFallingBlockEntity.canFallInDirection(level, posAt, Direction.DOWN) && posAt.distSqr(collapse.centerPos) < collapse.radiusSquared && random.nextFloat() < TFCConfig.SERVER.collapsePropagateChance.get())
-                    {
-                        if (CollapseTracker.collapseBlock(level, posAt, stateAt))
-                        {
-                            // This column has started to collapse. Mark the next block above as unstable for the "follow up"
-                            updatedPositions.add(posAt.above());
-                        }
-                    }
-                }
-                collapse.nextPositions.clear();
-                if (!updatedPositions.isEmpty())
-                {
-                    level.playSound(null, collapse.centerPos, TFCSounds.ROCK_SLIDE_SHORT.get(), SoundSource.BLOCKS, 0.6f, 1.0f);
-                    collapse.nextPositions.addAll(updatedPositions);
-                    collapse.radiusSquared *= 0.8; // lower radius each successive time
-                }
-            }
-            collapsesInProgress.removeIf(collapse -> collapse.nextPositions.isEmpty());
-        }
+        collapseTracker.tick();
 
         landslideTicks.flush();
         Iterator<TickEntry> tickIterator = landslideTicks.listIterator();
