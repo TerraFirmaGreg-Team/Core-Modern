@@ -18,8 +18,11 @@ import net.minecraft.world.phys.AABB;
 import it.unimi.dsi.fastutil.longs.Long2ByteOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import it.unimi.dsi.fastutil.longs.LongSet;
+import it.unimi.dsi.fastutil.longs.LongSets;
 
 import su.terrafirmagreg.core.common.data.TFGTags;
+import su.terrafirmagreg.core.common.data.tfgt.multiblock.Cleanroom;
 
 /**
  * Flood fill algorithm for environment room detection.
@@ -81,6 +84,15 @@ public class FloodFill {
      * @return RoomScan containing the room data
      */
     public static RoomScan fill(AsyncBlockReader reader, BlockPos start, int maxBlocks, int maxHorizontalDimension, PassMode passMode) {
+        return fill(reader, start, maxBlocks, maxHorizontalDimension, passMode, LongSets.EMPTY_SET);
+    }
+
+    /**
+     * Performs a DFS flood fill that never enters some positions.
+     * It's called by the {@link Cleanroom} so only the doors can let atmosphere go through
+     * @param walls Positions considered as solid
+     */
+    public static RoomScan fill(AsyncBlockReader reader, BlockPos start, int maxBlocks, int maxHorizontalDimension, PassMode passMode, LongSet walls) {
         State state = new State();
 
         // Init
@@ -96,7 +108,7 @@ public class FloodFill {
             long posLong = state.frontier.popLong();
 
             // Skip if already processed
-            if (state.envelope.contains(posLong)) {
+            if (state.envelope.contains(posLong) || walls.contains(posLong)) {
                 continue;
             }
 

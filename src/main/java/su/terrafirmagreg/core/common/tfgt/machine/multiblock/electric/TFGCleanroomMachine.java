@@ -56,10 +56,12 @@ import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 
 import su.terrafirmagreg.core.common.data.TFGTags;
 import su.terrafirmagreg.core.common.data.tfgt.multiblock.Cleanroom;
+import su.terrafirmagreg.core.common.environment.AsyncBlockReader;
 import su.terrafirmagreg.core.common.environment.DimEnvManager;
 import su.terrafirmagreg.core.common.environment.DimensionEnvironment;
 import su.terrafirmagreg.core.common.environment.EnclosedRoomEnergyCurve;
 import su.terrafirmagreg.core.common.environment.EnvironmentSystem;
+import su.terrafirmagreg.core.common.environment.FloodFill;
 import su.terrafirmagreg.core.common.environment.IEnvironmentMachine;
 import su.terrafirmagreg.core.common.environment.OxygenProvider;
 import su.terrafirmagreg.core.common.environment.RoomScan;
@@ -78,6 +80,10 @@ public class TFGCleanroomMachine extends CleanroomMachine implements IEnvironmen
     /** Multiplier of EU usage until the Room is clean */
     private static final double GAS_PURGE_MULTIPLIER = 10.0;
 
+    /** Biggest closed space a door can open on without resetting the room */
+    private static final int AIRLOCK_MAX_BLOCKS = 64;
+    private static final int DOOR_CHECK_TICKS = 5;
+
     private final List<NotifiableFluidTank> gasHatches = new ArrayList<>();
 
     @SaveField
@@ -91,6 +97,12 @@ public class TFGCleanroomMachine extends CleanroomMachine implements IEnvironmen
     private boolean missingGas = false;
 
     private RoomScan room = RoomScan.empty();
+
+    /** The whole room except its doors as we want the flood fill to fail if no airlock */
+    private final LongOpenHashSet walls = new LongOpenHashSet();
+    /** Blocks inside the room next to a door */
+    private final Set<BlockPos> doorEntrances = new HashSet<>();
+    private boolean openToOutside = false;
 
     @Nullable
     private DimEnvManager manager = null;
@@ -131,6 +143,8 @@ public class TFGCleanroomMachine extends CleanroomMachine implements IEnvironmen
         }
 
         room = createRoom();
+        findDoors();
+        checkDoors();
         if (getLevel() instanceof ServerLevel serverLevel) {
             manager = EnvironmentSystem.getManager(serverLevel);
             atmosphereProvider = manager.getOrCreateProvider(getBlockPos());
@@ -146,6 +160,7 @@ public class TFGCleanroomMachine extends CleanroomMachine implements IEnvironmen
         gasHatches.clear();
         gasAccumulator = 0.0;
         missingGas = false;
+        openToOutside = false;
         removeAtmosphere();
     }
 
@@ -187,6 +202,42 @@ public class TFGCleanroomMachine extends CleanroomMachine implements IEnvironmen
         return new RoomScan(interior, envelope, RoomScan.Status.SEALED, null, null, box.expandTowards(1, 1, 1), chunks);
     }
 
+    private void findDoors() {
+        walls.clear();
+        walls.addAll(room.envelope());
+        doorEntrances.clear();
+        for (long posLong : room.envelope()) {
+            BlockPos pos = BlockPos.of(posLong);
+            if (room.containsInterior(pos) || !getLevel().getBlockState(pos).is(CustomTags.CLEANROOM_DOORS))
+                continue;
+            walls.remove(posLong);
+            for (Direction direction : Direction.values()) {
+                BlockPos entrance = pos.relative(direction);
+                if (room.containsInterior(entrance))
+                    doorEntrances.add(entrance);
+            }
+        }
+    }
+
+    /**
+     * Same flood fill as the OxygenDistributor but it only checks what is behind the doors.
+     * A closed door stops it right away and an airlock keeps it sealed.
+     * Check {@value #AIRLOCK_MAX_BLOCKS} for the max size
+     */
+
+    private boolean isOpenToOutside() {
+        if (doorEntrances.isEmpty() || !(getLevel() instanceof ServerLevel serverLevel))
+            return false;
+        var reader = new AsyncBlockReader(serverLevel);
+        for (BlockPos entrance : doorEntrances) {
+            var scan = FloodFill.fill(reader, entrance, AIRLOCK_MAX_BLOCKS, AIRLOCK_MAX_BLOCKS, FloodFill.PassMode.DIRECTIONAL, walls);
+            // If there is an unloaded chunk we don't do anything and wait for the next scan so the cleanroom dosn't reset itself on world loading
+            if (!scan.isSealed() && scan.status() != RoomScan.Status.ESCAPED_UNLOADED)
+                return true;
+        }
+        return false;
+    }
+
     private boolean isClean() {
         return getTrait(CleanroomProviderTrait.class).isActive();
     }
@@ -196,15 +247,24 @@ public class TFGCleanroomMachine extends CleanroomMachine implements IEnvironmen
     @Override
     public boolean onWorking() {
         checkTargetGas();
+        if (getOffsetTimer() % DOOR_CHECK_TICKS == 0)
+            checkDoors();
         missingGas = !consumeGas();
         return super.onWorking();
     }
 
-    // Without its gas the room gets dirty instead of clean
+    /** Restarts the cleaning from 0 when a door is open without an airlock behind */
+    private void checkDoors() {
+        openToOutside = isOpenToOutside();
+        if (openToOutside)
+            super.adjustCleanAmount(-100);
+    }
+
+    // Without its gas or with an open door the room gets dirty instead of clean
 
     @Override
     public void adjustCleanAmount(int amount) {
-        super.adjustCleanAmount(missingGas ? -Math.abs(amount) : amount);
+        super.adjustCleanAmount(missingGas || openToOutside ? -Math.abs(amount) : amount);
     }
 
     /** Restarts the cleaning from 0 when the player asked for another gas */
@@ -322,6 +382,8 @@ public class TFGCleanroomMachine extends CleanroomMachine implements IEnvironmen
     }
 
     private Component getGasLine() {
+        if (openToOutside)
+            return Component.translatable("tfg.machine.cleanroom.open_door").withStyle(ChatFormatting.RED);
         if (missingGas)
             return Component.translatable("tfg.machine.cleanroom.no_gas").withStyle(ChatFormatting.RED);
         if (currentGas.isEmpty())
