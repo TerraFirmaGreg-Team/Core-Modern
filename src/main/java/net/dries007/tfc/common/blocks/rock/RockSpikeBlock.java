@@ -7,6 +7,8 @@
 package net.dries007.tfc.common.blocks.rock;
 
 import java.util.Locale;
+
+import net.dries007.tfc.util.tracker.CollapseTracker;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -36,7 +38,6 @@ import net.dries007.tfc.common.blocks.TFCBlockStateProperties;
 import net.dries007.tfc.common.fluids.FluidHelpers;
 import net.dries007.tfc.common.fluids.FluidProperty;
 import net.dries007.tfc.common.fluids.IFluidLoggable;
-import net.dries007.tfc.common.recipes.CollapseRecipe;
 import net.dries007.tfc.util.Helpers;
 import su.terrafirmagreg.core.common.data.TFGBlockProperties;
 
@@ -179,7 +180,7 @@ public class RockSpikeBlock extends Block implements IFluidLoggable, IFallableBl
         }
 
         // No support, so either collapse, or break
-        if (Helpers.isBlock(this, TFCTags.Blocks.CAN_COLLAPSE) && CollapseRecipe.collapseBlock(level, pos, state))
+        if (Helpers.isBlock(this, TFCTags.Blocks.CAN_COLLAPSE) && CollapseTracker.collapseBlock(level, pos, state))
         {
             // Additionally, run a tick on the block below, on the exact same tick.
             // This ensures the whole spike collapses at the same time, rather than the upper parts destroying the bottom parts.

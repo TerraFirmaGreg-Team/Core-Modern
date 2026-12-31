@@ -8,6 +8,7 @@ package net.dries007.tfc.common.items;
 
 import java.util.function.Function;
 import com.mojang.datafixers.util.Either;
+import net.dries007.tfc.util.tracker.CollapseTracker;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -24,7 +25,6 @@ import net.minecraftforge.items.ItemHandlerHelper;
 import net.dries007.tfc.common.TFCTags;
 import net.dries007.tfc.common.capabilities.player.PlayerData;
 import net.dries007.tfc.common.recipes.ChiselRecipe;
-import net.dries007.tfc.common.recipes.CollapseRecipe;
 import net.dries007.tfc.config.TFCConfig;
 import net.dries007.tfc.util.Helpers;
 import net.dries007.tfc.util.advancements.TFCAdvancements;
@@ -54,7 +54,7 @@ public class ChiselItem extends ToolItem
                 {
                     if (TFCConfig.SERVER.enableChiselsStartCollapses.get())
                     {
-                        if (Helpers.isBlock(state, TFCTags.Blocks.CAN_TRIGGER_COLLAPSE) && CollapseRecipe.tryTriggerCollapse(level, pos))
+                        if (Helpers.isBlock(state, TFCTags.Blocks.CAN_TRIGGER_COLLAPSE) && CollapseTracker.tryTriggerCollapse(level, pos))
                         {
                             return InteractionResult.SUCCESS; // Abort chiseling
                         }

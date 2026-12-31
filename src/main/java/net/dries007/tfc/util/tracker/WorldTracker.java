@@ -16,27 +16,20 @@ import net.minecraft.nbt.LongArrayTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ICapabilitySerializable;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.network.PacketDistributor;
 
-import net.dries007.tfc.client.TFCSounds;
 import net.dries007.tfc.common.TFCTags;
-import net.dries007.tfc.common.entities.misc.TFCFallingBlockEntity;
-import net.dries007.tfc.common.recipes.CollapseRecipe;
 import net.dries007.tfc.common.recipes.LandslideRecipe;
-import net.dries007.tfc.config.TFCConfig;
 import net.dries007.tfc.network.PacketHandler;
 import net.dries007.tfc.network.RainfallUpdatePacket;
 import net.dries007.tfc.util.Helpers;
-import net.dries007.tfc.util.events.CollapseEvent;
 import net.dries007.tfc.util.calendar.Calendars;
 import net.dries007.tfc.util.climate.BiomeBasedClimateModel;
 import net.dries007.tfc.util.climate.Climate;
@@ -64,12 +57,11 @@ public class WorldTracker implements ICapabilitySerializable<CompoundTag>
     }
 
     private final Level level;
-    private final Random random;
     private final LazyOptional<WorldTracker> capability;
 
     private final BufferedList<TickEntry> landslideTicks;
     private final BufferedList<BlockPos> isolatedPositions;
-    private final List<Collapse> collapsesInProgress;
+    private final CollapseTracker collapseTracker;
 
     private final ClimateModel defaultClimateModel = new BiomeBasedClimateModel();
     @Nullable private ClimateModel climateModel;
@@ -82,12 +74,11 @@ public class WorldTracker implements ICapabilitySerializable<CompoundTag>
     public WorldTracker(Level level)
     {
         this.level = level;
-        this.random = new Random();
         this.capability = LazyOptional.of(() -> this);
         this.climateModel = null;
         this.landslideTicks = new BufferedList<>();
         this.isolatedPositions = new BufferedList<>();
-        this.collapsesInProgress = new ArrayList<>();
+        this.collapseTracker = new CollapseTracker(level);
         this.rotationManager = new RotationNetworkManager();
     }
 
@@ -101,10 +92,15 @@ public class WorldTracker implements ICapabilitySerializable<CompoundTag>
         isolatedPositions.add(pos);
     }
 
+    // there must be a good way to make it @Deprecated, but it involves making collapseTracker public or smth
     public void addCollapseData(Collapse collapse)
     {
-        collapsesInProgress.add(collapse);
-        MinecraftForge.EVENT_BUS.post(new CollapseEvent(level, collapse.centerPos, collapse.nextPositions, collapse.radiusSquared, false));
+        collapseTracker.addCollapseData(collapse);
+    }
+
+    public void addCollapsePositions(BlockPos centerPos, Collection<BlockPos> positions)
+    {
+        collapseTracker.addCollapsePositions(centerPos, positions);
     }
 
     public void setClimateModel(ClimateModel climateModel)
@@ -115,25 +111,6 @@ public class WorldTracker implements ICapabilitySerializable<CompoundTag>
     public ClimateModel getClimateModel()
     {
         return climateModel == null ? defaultClimateModel : climateModel;
-    }
-
-    public void addCollapsePositions(BlockPos centerPos, Collection<BlockPos> positions)
-    {
-        List<BlockPos> collapsePositions = new ArrayList<>();
-        double maxRadiusSquared = 0;
-        for (BlockPos pos : positions)
-        {
-            double distSquared = pos.distSqr(centerPos);
-            if (distSquared > maxRadiusSquared)
-            {
-                maxRadiusSquared = distSquared;
-            }
-            if (random.nextFloat() < TFCConfig.SERVER.collapseExplosionPropagateChance.get())
-            {
-                collapsePositions.add(pos.above()); // Check the above position
-            }
-        }
-        addCollapseData(new Collapse(centerPos, collapsePositions, maxRadiusSquared));
     }
 
     public void setWeatherData(long rainDuration, float rainIntensity)
@@ -173,34 +150,7 @@ public class WorldTracker implements ICapabilitySerializable<CompoundTag>
      */
     public void tick()
     {
-        if (!collapsesInProgress.isEmpty() && random.nextInt(10) == 0)
-        {
-            for (Collapse collapse : collapsesInProgress)
-            {
-                Set<BlockPos> updatedPositions = new HashSet<>();
-                for (BlockPos posAt : collapse.nextPositions)
-                {
-                    // Check the current position for collapsing
-                    BlockState stateAt = level.getBlockState(posAt);
-                    if (Helpers.isBlock(stateAt, TFCTags.Blocks.CAN_COLLAPSE) && TFCFallingBlockEntity.canFallInDirection(level, posAt, Direction.DOWN) && posAt.distSqr(collapse.centerPos) < collapse.radiusSquared && random.nextFloat() < TFCConfig.SERVER.collapsePropagateChance.get())
-                    {
-                        if (CollapseRecipe.collapseBlock(level, posAt, stateAt))
-                        {
-                            // This column has started to collapse. Mark the next block above as unstable for the "follow up"
-                            updatedPositions.add(posAt.above());
-                        }
-                    }
-                }
-                collapse.nextPositions.clear();
-                if (!updatedPositions.isEmpty())
-                {
-                    level.playSound(null, collapse.centerPos, TFCSounds.ROCK_SLIDE_SHORT.get(), SoundSource.BLOCKS, 0.6f, 1.0f);
-                    collapse.nextPositions.addAll(updatedPositions);
-                    collapse.radiusSquared *= 0.8; // lower radius each successive time
-                }
-            }
-            collapsesInProgress.removeIf(collapse -> collapse.nextPositions.isEmpty());
-        }
+        collapseTracker.tick();
 
         landslideTicks.flush();
         Iterator<TickEntry> tickIterator = landslideTicks.listIterator();
@@ -264,12 +214,7 @@ public class WorldTracker implements ICapabilitySerializable<CompoundTag>
         LongArrayTag isolatedNbt = new LongArrayTag(isolatedPositions.stream().mapToLong(BlockPos::asLong).toArray());
         nbt.put("isolatedPositions", isolatedNbt);
 
-        ListTag collapseNbt = new ListTag();
-        for (Collapse collapse : collapsesInProgress)
-        {
-            collapseNbt.add(collapse.serializeNBT());
-        }
-        nbt.put("collapsesInProgress", collapseNbt);
+        nbt.put("collapsesInProgress", collapseTracker.serializeNBT());
 
         nbt.putLong("rainStartTick", rainStartTick);
         nbt.putLong("rainEndTick", rainEndTick);
@@ -284,7 +229,6 @@ public class WorldTracker implements ICapabilitySerializable<CompoundTag>
         if (nbt != null)
         {
             landslideTicks.clear();
-            collapsesInProgress.clear();
             isolatedPositions.clear();
 
             ListTag landslideNbt = nbt.getList("landslideTicks", Tag.TAG_COMPOUND);
@@ -297,10 +241,7 @@ public class WorldTracker implements ICapabilitySerializable<CompoundTag>
             Arrays.stream(isolatedNbt).mapToObj(BlockPos::of).forEach(isolatedPositions::add);
 
             ListTag collapseNbt = nbt.getList("collapsesInProgress", Tag.TAG_COMPOUND);
-            for (int i = 0; i < collapseNbt.size(); i++)
-            {
-                collapsesInProgress.add(new Collapse(collapseNbt.getCompound(i)));
-            }
+            collapseTracker.deserializeNBT(collapseNbt);
 
             rainStartTick = nbt.getLong("rainStartTick");
             rainEndTick = nbt.getLong("rainEndTick");
