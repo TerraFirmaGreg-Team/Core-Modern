@@ -61,7 +61,6 @@ public class WorldTracker implements ICapabilitySerializable<CompoundTag>
 
     private final BufferedList<TickEntry> landslideTicks;
     private final BufferedList<BlockPos> isolatedPositions;
-    private final List<Collapse> collapsesInProgress;
     private final CollapseTracker collapseTracker;
 
     private final ClimateModel defaultClimateModel = new BiomeBasedClimateModel();
@@ -80,7 +79,6 @@ public class WorldTracker implements ICapabilitySerializable<CompoundTag>
         this.landslideTicks = new BufferedList<>();
         this.isolatedPositions = new BufferedList<>();
         this.collapseTracker = new CollapseTracker(level);
-        this.collapsesInProgress = new ArrayList<>();
         this.rotationManager = new RotationNetworkManager();
     }
 
@@ -216,12 +214,7 @@ public class WorldTracker implements ICapabilitySerializable<CompoundTag>
         LongArrayTag isolatedNbt = new LongArrayTag(isolatedPositions.stream().mapToLong(BlockPos::asLong).toArray());
         nbt.put("isolatedPositions", isolatedNbt);
 
-        ListTag collapseNbt = new ListTag();
-        for (Collapse collapse : collapsesInProgress)
-        {
-            collapseNbt.add(collapse.serializeNBT());
-        }
-        nbt.put("collapsesInProgress", collapseNbt);
+        nbt.put("collapsesInProgress", collapseTracker.serializeNBT());
 
         nbt.putLong("rainStartTick", rainStartTick);
         nbt.putLong("rainEndTick", rainEndTick);
@@ -236,7 +229,6 @@ public class WorldTracker implements ICapabilitySerializable<CompoundTag>
         if (nbt != null)
         {
             landslideTicks.clear();
-            collapsesInProgress.clear();
             isolatedPositions.clear();
 
             ListTag landslideNbt = nbt.getList("landslideTicks", Tag.TAG_COMPOUND);
@@ -249,10 +241,7 @@ public class WorldTracker implements ICapabilitySerializable<CompoundTag>
             Arrays.stream(isolatedNbt).mapToObj(BlockPos::of).forEach(isolatedPositions::add);
 
             ListTag collapseNbt = nbt.getList("collapsesInProgress", Tag.TAG_COMPOUND);
-            for (int i = 0; i < collapseNbt.size(); i++)
-            {
-                collapsesInProgress.add(new Collapse(collapseNbt.getCompound(i)));
-            }
+            collapseTracker.deserializeNBT(collapseNbt);
 
             rainStartTick = nbt.getLong("rainStartTick");
             rainEndTick = nbt.getLong("rainEndTick");

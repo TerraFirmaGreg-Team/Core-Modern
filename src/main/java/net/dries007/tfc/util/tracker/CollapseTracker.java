@@ -12,6 +12,7 @@ import net.dries007.tfc.util.Support;
 import net.dries007.tfc.util.events.CollapseEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
@@ -21,6 +22,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.common.util.INBTSerializable;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 
@@ -28,7 +31,7 @@ import java.util.*;
  * Class that deals with collapse logic only - so that transformation logic (check CollapseRecipe) is decoupled from
  * the actual logic that deals with collapses
  */
-public class CollapseTracker {
+public class CollapseTracker implements INBTSerializable<ListTag> {
 
     private final Level level;
     private final List<Collapse> collapsesInProgress;
@@ -270,6 +273,30 @@ public class CollapseTracker {
             return true;
         }
         return false;
+    }
+
+    @Override
+    public ListTag serializeNBT()
+    {
+        ListTag collapseNbt = new ListTag();
+        for (Collapse collapse : collapsesInProgress)
+        {
+            collapseNbt.add(collapse.serializeNBT());
+        }
+        return collapseNbt;
+    }
+
+    @Override
+    public void deserializeNBT(@Nullable ListTag collapseNbt)
+    {
+        if (collapseNbt != null)
+        {
+            collapsesInProgress.clear();
+            for (int i = 0; i < collapseNbt.size(); i++)
+            {
+                collapsesInProgress.add(new Collapse(collapseNbt.getCompound(i)));
+            }
+        }
     }
 
 }
